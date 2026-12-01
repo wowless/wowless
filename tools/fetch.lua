@@ -112,7 +112,12 @@ local function processTocDir(dir)
 end
 
 for db in pairs(dofile('runtime/' .. product .. '_dblist.lua')) do
-  save(path.join('db2', db .. '.db2'), fetch(fdids[db:lower()]))
+  local content = fetch(fdids[db:lower()])
+  if content then
+    save(path.join('db2', db .. '.db2'), content)
+  else
+    print('skipping db2 not served for this build: ' .. db)
+  end
 end
 
 for line in processFile('Interface/ui-toc-list.txt'):gmatch('[^\r\n]+') do

@@ -36,7 +36,9 @@ local function factory(theProduct)
     for k, v in pairs(defs) do
       local success, msg = pcall(function()
         local data = require('pl.file').read(('extracts/%s/db2/%s.db2'):format(theProduct, k))
-        assert(data, 'missing db2 for ' .. k)
+        if not data then
+          return -- not served for this build (see tools/fetch.lua): the table stays empty
+        end
         for row in require('tools.db2').rows(data, v) do
           local values = {}
           for fk in ipairs(v) do
