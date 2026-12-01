@@ -17,6 +17,10 @@ function debug.newsecurefunction(f) end
 ---@param taint string?
 function debug.setnewclosuretaint(taint) end
 
+---@param obj any
+---@param taint string?
+function debug.setobjecttaint(obj, taint) end
+
 ---@param enabled boolean
 function debug.setprofilingenabled(enabled) end
 
@@ -25,6 +29,11 @@ function debug.setstacktaint(taint) end
 
 ---@param mode string
 function debug.settaintmode(mode) end
+
+---@param value any
+---@param taint string?
+---@return any value
+function debug.setvaluetaint(value, taint) end
 
 ---[Documentation](https://warcraft.wiki.gg/wiki/API_issecure)
 ---@return boolean secure
