@@ -51,6 +51,23 @@ G.testsuite.uiobjects = function()
       }
     end,
 
+    Button = function()
+      return {
+        Click = function()
+          local b = CreateFrame('Button')
+          local log = {}
+          b:SetScript('OnClick', function(_, button, down)
+            table.insert(log, tostring(button) .. ' ' .. tostring(down))
+          end)
+          check0(b:Click('RightButton', true))
+          assertEquals('RightButton true', table.concat(log, ','))
+          b:Disable()
+          check0(b:Click('RightButton', true))
+          assertEquals('RightButton true', table.concat(log, ','))
+        end,
+      }
+    end,
+
     EditBox = function()
       return {
         fontobject = function()

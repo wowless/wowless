@@ -806,7 +806,7 @@ return function(
       elseif e.type == 'binding' then -- TODO do this another way
         -- TODO interpret all binding attributes
         if not e.attr.debug then -- TODO support debug bindings
-          local bfn = 'return function(keystate) ' .. e.text .. ' end'
+          local bfn = 'return function(keystate) ' .. (e.text or '') .. ' end'
           bindings[e.attr.name] = loadstr(bfn, ctx.filename, e.line)()
         end
       elseif e.type == 'fontfamily' then -- TODO do this another way
