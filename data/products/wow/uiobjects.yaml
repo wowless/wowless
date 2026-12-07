@@ -260,6 +260,11 @@ Actor:
       outputs:
       - name: preferringCollisionBounds
         type: boolean
+    IsShowingFloatingProjectedTextures:
+      inputs:
+      outputs:
+      - name: isShowing
+        type: boolean
     IsSlotAllowed:
       inputs:
       - name: inventorySlots
@@ -445,6 +450,13 @@ Actor:
       outputs:
       - name: success
         type: boolean
+    SetModelByUnitCreatureDisplayID:
+      inputs:
+      - name: unit
+        type: unit
+      outputs:
+      - name: success
+        type: boolean
     SetObeyHideInTransmogFlag:
       impl:
         setter:
@@ -538,6 +550,11 @@ Actor:
       - name: category
         type:
           enum: TransmogOutfitSlotOptionSheatheCategory
+      outputs:
+    SetShowFloatingProjectedTextures:
+      inputs:
+      - name: show
+        type: boolean
       outputs:
     SetSpellVisualKit:
       inputs:
@@ -2446,6 +2463,7 @@ Cooldown:
     SetSwipeTexture:
       inputs:
       - name: texture
+        nilable: true
         type: FileAsset
       - name: colorR
         nilable: true
@@ -5513,6 +5531,11 @@ Minimap:
       - name: asset
         type: TextureAsset
       outputs:
+    SetUsingSoftCursor:
+      inputs:
+      - name: usingSoftCursor
+        type: boolean
+      outputs:
     SetZoom:
       impl:
         setter:
@@ -7170,6 +7193,18 @@ Region:
         name: enable
         type: boolean
       outputs:
+    FocusEnter:
+      inputs:
+      - default: true
+        name: fromMouseMotion
+        type: boolean
+      outputs:
+    FocusExit:
+      inputs:
+      - default: true
+        name: fromMouseMotion
+        type: boolean
+      outputs:
     GetBottom:
       impl:
         uiobjectimpl: Region/GetBottom
@@ -7468,6 +7503,18 @@ Region:
       outputs:
       - name: isValid
         type: boolean
+    MouseDown:
+      inputs:
+      - default: LeftButton
+        name: button
+        type: string
+      outputs:
+    MouseUp:
+      inputs:
+      - default: LeftButton
+        name: button
+        type: string
+      outputs:
     SetAllPoints:
       impl:
         uiobjectimpl: Region/SetAllPoints

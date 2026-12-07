@@ -225,6 +225,9 @@ autoquestprogress:
 autoquestwatch:
   account: true
   default: '1'
+autorangedcombat:
+  character: true
+  default: '1'
 autoselfcast:
   character: true
   default: '1'
@@ -242,9 +245,15 @@ bankautodepositreagents:
 bankconfirmtabcleanup:
   account: true
   default: '1'
+battletagnamemasking:
+  default: '0'
 beckontriggereventlog:
   default: '0'
 behaviortree:
+  default: '0'
+blizzcon2026coldswapfeatureenabled:
+  default: '1'
+blizzcon2026experience:
   default: '0'
 blockchannelinvites:
   character: true
@@ -252,6 +261,10 @@ blockchannelinvites:
 blocktrades:
   character: true
   default: '0'
+bloomenable:
+  default: '0'
+bloomusermult:
+  default: '1.000000'
 bodyquota:
   default: '100'
 breakuplargenumbers:
@@ -427,8 +440,6 @@ caavoice:
 caavolume:
   account: true
   default: '100'
-cacaobilateralsimilaritydistancesigma:
-  default: '0.01'
 calendarshowbattlegrounds:
   character: true
   default: '1'
@@ -476,6 +487,9 @@ camerafollowonstick:
 camerafollowpitchdeadzone:
   account: true
   default: '5.000000'
+camerafollowpitchoffset:
+  account: true
+  default: '15.000000'
 camerafollowpitchspeed:
   account: true
   default: '1.000000'
@@ -1363,7 +1377,15 @@ camerazoomspeed:
 camerazsmooth:
   account: true
   default: '1'
+canusequestitemwithleftclick:
+  default: '1'
 cascontainersizelimit:
+  default: '0'
+categorizetrainerui:
+  account: true
+  default: '0'
+characterframecollapsed:
+  character: true
   default: '0'
 characterneedsturnstrafedialog:
   character: true
@@ -1397,6 +1419,8 @@ chatstyle:
   account: true
   default: im
 checkaddonversion:
+  default: '1'
+classicstyleworldtext:
   default: '1'
 clientcastdebug:
   default: '0'
@@ -1432,6 +1456,10 @@ clientsettings_high_mem_features_by_api_mask:
   default: ''
 clientsettings_high_mem_features_by_gpu_category:
   default: ''
+clientsettings_low_latency_cbs_by_api_mask:
+  default: ''
+clientsettings_low_latency_cbs_by_gpu_category:
+  default: ''
 clientsettings_lowlatency:
   default: ''
 clientsettings_lowvramactions:
@@ -1449,6 +1477,10 @@ clientsettings_opt_features_by_gpu_category:
 clientsettings_ray_tracing_by_api_mask:
   default: ''
 clientsettings_ray_tracing_by_gpu_category:
+  default: ''
+clientsettings_rgb10a2_api:
+  default: ''
+clientsettings_rgb10a2_cat:
   default: ''
 clientsettings_rtshadows:
   default: ''
@@ -1631,6 +1663,12 @@ dangerousshipyardmissionwarningalreadyshown:
   default: '0'
 debugtorsotwist:
   default: '0'
+deemphasizeoffspecprimarystats:
+  account: true
+  default: '1'
+defaultreputationsorttype:
+  account: true
+  default: '0'
 deprecatedwarningthrottle:
   default: '0'
 depthbasedopacity:
@@ -1667,6 +1705,8 @@ disableaelooting:
   default: '0'
 disableautorealmselect:
   default: '0'
+disablehorizonstart:
+  default: '0'
 disableservernagle:
   default: '1'
 disablesuggestedlevelactivityfilter:
@@ -1680,9 +1720,14 @@ discordclientenabled:
   default: '1'
 discorddisplayname:
   default: '0'
+displayfreebagslots:
+  account: true
+  default: '0'
 displayspellactivationoverlays:
   character: true
   default: '1'
+displaytemporaryenchanticon:
+  default: '0'
 displayworldpvpobjectives:
   account: true
   default: '1'
@@ -1752,11 +1797,20 @@ enablebgdl:
   default: '1'
 enableblinkapplicationicon:
   default: '1'
+enablecollectiontoasts:
+  account: true
+  default: '1'
 enableconnecttophotosharing:
   default: '0'
 enablefloatingcombattext:
   account: true
   default: '0'
+enablelearnedrecipetoasts:
+  account: true
+  default: '1'
+enableloottoasts:
+  account: true
+  default: '1'
 enablemouseovercast:
   character: true
   default: '0'
@@ -1970,6 +2024,10 @@ floatingcombattextreactives_v2:
   default: '1'
 floatingcombattextrepchanges_v2:
   default: '0'
+floatingcombattextspellmechanics_v2:
+  default: '0'
+floatingcombattextspellmechanicsother_v2:
+  default: '0'
 footstepsounds:
   default: '1'
 forceclusteredshading:
@@ -2007,14 +2065,59 @@ gamedatavisualizer:
   default: '0'
 gamepadanalogmovement:
   default: '1'
+gamepadbackend:
+  default: '0'
+gamepadbackpedalthreshold:
+  default: '0.000000'
+gamepadcamerafollowonstick:
+  account: true
+  default: '0'
+gamepadcamerafollowpitchoffset:
+  account: true
+  default: '15.000000'
 gamepadcameralookmaxpitch:
   default: '0'
 gamepadcameralookmaxyaw:
   default: '0'
 gamepadcamerapitchspeed:
-  default: '1'
+  default: '1.000000'
+gamepadcamerasaveddistance:
+  character: true
+  default: '5.550000'
+gamepadcamerasavedpetbattledistance:
+  character: true
+  default: '10.000000'
+gamepadcamerasavedpitch:
+  character: true
+  default: '10.000000'
+gamepadcamerasavedvehicledistance:
+  character: true
+  default: '-1.000000'
 gamepadcamerayawspeed:
+  default: '1.300000'
+gamepadcompasscustomfilterboss:
+  character: true
+  default: '0'
+gamepadcompasscustomfiltercritter:
+  character: true
+  default: '0'
+gamepadcompasscustomfilterenemy:
+  character: true
+  default: '0'
+gamepadcompasscustomfilterfriendly:
+  character: true
+  default: '0'
+gamepadcompasscustomfilterparty:
+  character: true
+  default: '0'
+gamepadconstrainedgroundtargetdistanceyds:
+  default: '20.000000'
+gamepadconstrainedgroundtargetenabled:
   default: '1'
+  locked: true
+gamepadconstrainedgroundtargetmaxrange:
+  default: '100.000000'
+  locked: true
 gamepadcursorautodisablejump:
   default: '1'
 gamepadcursorautodisablesticks:
@@ -2051,25 +2154,94 @@ gamepademulatetapwindowms:
   default: '350'
 gamepadenable:
   default: '0'
+gamepadenablereticleswingtimer:
+  default: '1'
+gamepadfacemovementfreeflying:
+  default: '1'
 gamepadfacemovementmaxangle:
   default: '0'
 gamepadfacemovementmaxanglecombat:
   default: '180'
+gamepadfacemovementmount:
+  default: '1'
+gamepadfacemovementswimming:
+  default: '1'
 gamepadfactioncolor:
   default: '1'
+gamepadfocusstatecolor:
+  character: true
+  default: '1'
+gamepadfocusstateopacity:
+  character: true
+  default: '0.500000'
+gamepadhudmodifierusestoggle:
+  character: true
+  default: '0'
+gamepadinvertpitch:
+  default: '0'
+gamepadinvertyaw:
+  default: '0'
+gamepadmapedgepandistance:
+  default: '50.000000'
+gamepadmapscrollspeed:
+  default: '400.000000'
+gamepadmapscrollspeedfullscreen:
+  default: '1000.000000'
+gamepadmapzoomspeed:
+  default: '2.000000'
 gamepadoverlapmousems:
   default: '2000'
+gamepadpossessbaroverride:
+  character: true
+  default: '1'
+gamepadpreferscreentargeting:
+  character: true
+  default: '0'
+gamepadraidtargetinghovermode:
+  character: true
+  default: '0'
+gamepadraidtargetingstyle:
+  character: true
+  default: '1'
 gamepadrunthreshold:
   default: '0.5'
+gamepadshowautoauratooltip:
+  account: true
+  default: '1'
+gamepadshowpersistentinputlegend:
+  character: true
+  default: '1'
 gamepadsingleactiveid:
   default: '0'
+gamepadstancebaroverride:
+  character: true
+  default: '3'
 gamepadstickaxisbuttons:
   default: '0'
+gamepadswapfriendlytargetactions:
+  default: '0'
+gamepadswaphostiletargetactions:
+  default: '0'
+gamepadswaptargetmodifiers:
+  default: '0'
+gamepadtabfriendlytargetaction:
+  default: '1'
+gamepadtabhostiletargetaction:
+  default: '1'
 gamepadtankturnspeed:
   default: '0'
+gamepadtargetinganalogdeadzone:
+  default: '0.600000'
+gamepadtargetinganalogpullbackthreshold:
+  default: '0.150000'
+gamepadtargetingmodifiervisualdelay:
+  character: true
+  default: '0.350000'
 gamepadtouchcursorenable:
-  default: '1'
+  default: '2'
 gamepadturnwithcamera:
+  default: '1'
+gamepadusepartytargeting:
   default: '1'
 gamepadvibrationstrength:
   default: '1'
@@ -2121,6 +2293,8 @@ groundeffectdist:
   default: '70'
 groundeffectfade:
   default: '70'
+groupmessagemasking:
+  default: '0'
 guildmembernotify:
   account: true
   default: '1'
@@ -2155,6 +2329,8 @@ gxcompatcommandlistmultithreading:
   default: '1'
 gxcompatcopyqueue:
   default: '1'
+gxcompatlowlatencycallbacks:
+  default: '0'
 gxcompatoptionalgpufeatures:
   default: '1'
 gxcompatworksubmitoptimizations:
@@ -2215,10 +2391,10 @@ gxwindowedresolution:
   default: auto
 hardcoredeathalerttype:
   account: true
-  default: '0'
+  default: '2'
 hardcoredeathchattype:
   account: true
-  default: '0'
+  default: '1'
 hardtrackedquests:
   character: true
   default: ''
@@ -2229,6 +2405,18 @@ hardtrackedworldquests:
   locked: true
 hardwarecursor:
   default: '1'
+hasclickedgluerewardsbutton:
+  default: '0'
+hasselectedexperiencepreset:
+  default: '1'
+hdrbrightness:
+  default: '203'
+hdrfactor:
+  default: '2.000000'
+hdroutput:
+  default: '0'
+hdrpeakbrightness:
+  default: '400'
 healhandler:
   default: '0'
 heirloomcollectedfilters:
@@ -2323,6 +2511,9 @@ incompletequestprioritythresholddelta:
   default: '135'
 initialrealmlisttimeout:
   default: '60'
+instantquesttext:
+  account: true
+  default: '1'
 interactkeywarningtutorial:
   account: true
   default: '0'
@@ -2334,29 +2525,35 @@ interactquestitems:
   default: '1'
 invalidatedeactivatedhandles:
   default: '1'
+kioskcanautodeletecharacters:
+  default: '1'
+  secure: true
 kioskcansessionexpire:
   default: '1'
-  readonly: true
   secure: true
-kioskcharactertemplateset:
+kioskcharactertemplateset1:
   default: '0'
-  readonly: true
+  secure: true
+kioskcharactertemplateset2:
+  default: '0'
   secure: true
 kiosklobbykickseconds:
-  default: '30'
-  readonly: true
+  default: '30.000000'
+  secure: true
+kioskwarmupseconds:
+  default: '15.000000'
   secure: true
 lastaddonversion:
   default: '0'
+lastattemptedexternaleventurlhash:
+  account: true
+  default: '0'
+  locked: true
 lastcharacterindex:
   default: '0'
 lastgarrisonmissiontutorial:
   character: true
   default: '0'
-lastlaunchedexternaleventurl:
-  account: true
-  default: ''
-  locked: true
 lastlockedtieredentrancecompanionabilities:
   account: true
   default: ''
@@ -2444,6 +2641,8 @@ lfgselectedroles:
   character: true
   default: '0'
   locked: true
+linear:
+  default: '0'
 loaddeprecationfallbacks:
   default: '1'
   secure: true
@@ -2486,7 +2685,7 @@ lossofcontrolsilence:
   character: true
   default: '2'
 lowlatencymininterval:
-  default: '0'
+  default: '-1'
 lowlatencymode:
   default: '0'
 m2forceadditiveparticlesort:
@@ -2525,6 +2724,8 @@ maxlightdist:
   default: '2048'
 maxobservedpetbattles:
   default: '4'
+minfontheight:
+  default: '0.000000'
 minicommunitiesframe:
   character: true
   default: '0'
@@ -2868,6 +3069,9 @@ occludedsilhouetteplayer:
   default: '0'
 occlusionmaxjobs:
   default: '5'
+onlyshowcollecteditemsinjournal:
+  account: true
+  default: '0'
 optoutingamesurveys:
   account: true
   default: '0'
@@ -2884,14 +3088,15 @@ outline:
   default: '2'
 outlineenginemode:
   default: '0'
+outlinemodeshowlooteffectwhendisabled:
+  account: true
+  default: '1'
 outlinemouseoverfadeduration:
   default: '0.9'
 outlineselectionfadeduration:
   default: '0.32'
 outlinesoftinteractfadeduration:
   default: '0.3'
-overridearchive:
-  default: '0'
 overridescreenflash:
   account: true
   default: '0'
@@ -2911,6 +3116,12 @@ pathing:
 pathsmoothing:
   default: '1'
 pendinginviteinfoshown:
+  account: true
+  default: '0'
+performeddeathtutorial:
+  account: true
+  default: '0'
+performedvendortutorial:
   account: true
   default: '0'
 perksactivitiescurrentmonth:
@@ -2963,6 +3174,8 @@ pingcategorytutorialshown:
 pingmode:
   default: '0'
 pingtarget:
+  default: '0'
+playerbattletagnamemasking:
   default: '0'
 playercoloroverrides:
   account: true
@@ -3216,6 +3429,8 @@ raidreflectionmode:
   default: '3'
 raidrefraction:
   default: '0'
+raidrenderformat:
+  default: '0'
 raidrippledetail:
   default: '2'
 raidsettingsenabled:
@@ -3245,9 +3460,9 @@ raidterrainloddiv:
 raidterrainmiplevel:
   default: '0'
 raidvolumefog:
-  default: '0'
+  default: '1'
 raidvolumefoglevel:
-  default: '2'
+  default: '3'
 raidwaterdetail:
   default: '0'
 raidweatherdensity:
@@ -3255,6 +3470,8 @@ raidweatherdensity:
 raidwmoloddist:
   default: '650'
 raidworldbasemip:
+  default: '0'
+realidnamemasking:
   default: '0'
 reflectiondownscale:
   default: '0'
@@ -3401,6 +3618,9 @@ shipyardmissiontutorialfirst:
   default: '0'
 showallitemsintransmog:
   default: '0'
+showallspellranks:
+  account: true
+  default: '1'
 showarenaenemycastbar:
   character: true
   default: '1'
@@ -3445,7 +3665,16 @@ showhonorasexperience:
 showingamenavigation:
   account: true
   default: '1'
+showkeyring:
+  account: true
+  default: '0'
 showloadingscreentips:
+  default: '1'
+showlootspam:
+  account: true
+  default: '0'
+showmaxlevelannouncements:
+  account: true
   default: '1'
 shownpetutorials:
   account: true
@@ -3463,6 +3692,12 @@ showpingsinchat:
   default: '1'
 showpingsonraidframes:
   default: '1'
+showquestdifficultycolor:
+  character: true
+  default: '0'
+showquestlevel:
+  character: true
+  default: '0'
 showquestobjectivesinlog:
   character: true
   default: '1'
@@ -3475,6 +3710,9 @@ showspectatorteamcircles:
   default: '1'
 showspenderfeedback:
   default: '1'
+showswingtimer:
+  account: true
+  default: '0'
 showtamers:
   character: true
   default: '1'
@@ -3488,6 +3726,8 @@ showtargetoftarget:
   account: true
   default: '0'
   secure: true
+showtaxinodelearnedicon:
+  default: '1'
 showtempmaxhealthloss:
   account: true
   default: '1'
@@ -3532,10 +3772,32 @@ showvkeycastbarspellname:
   default: '1'
 simd:
   default: '-1'
+simplekeybinds:
+  character: true
+  default: '0'
+skiptutorialachievement:
+  account: true
+  default: '0'
 skycloudlod:
   default: '0'
 slugopticalweight:
   default: '0'
+smartnavigationcursoranchor:
+  default: '5'
+smartnavigationcursorappearance:
+  default: '2'
+smartnavigationcursorbuttonanchor:
+  default: '1'
+smartnavigationcursorfliphorizontal:
+  default: '0'
+smartnavigationcursorflipvertical:
+  default: '0'
+smartnavigationcursorrotationangle:
+  default: '0.000000'
+smartnavigationcursorscale:
+  default: '2.000000'
+smartnavigationscrollspeed:
+  default: '5000.000000'
 smoothunitphasing:
   default: '1'
 smoothunitphasingactorpurgatorytimems:
@@ -3597,6 +3859,9 @@ softtargetinteractarc:
 softtargetinteractiontutorialtotalinteractions:
   account: true
   default: '0'
+softtargetinteractonlyinrange:
+  account: true
+  default: '0'
 softtargetinteractrange:
   account: true
   default: '10.000000'
@@ -3621,6 +3886,15 @@ softtargetnameplateinteract:
 softtargetnameplatesize:
   account: true
   default: '19'
+softtargetreticle:
+  character: true
+  default: '0'
+softtargetreticlecolor:
+  character: true
+  default: ffffffff
+softtargetreticleoffset:
+  character: true
+  default: '100'
 softtargettinginteractkeysound:
   account: true
   default: '0'
@@ -3764,6 +4038,9 @@ speechtotext:
 spellactivationoverlayopacity:
   account: true
   default: '0.650000'
+spellbookhideflyouts:
+  account: true
+  default: '0'
 spellbookhidepassives:
   account: true
   default: '0'
@@ -3805,8 +4082,6 @@ ssaomagicthresholdhigh:
   default: '50'
 ssaomagicthresholdlow:
   default: '25'
-ssaotype:
-  default: '0'
 statustext:
   account: true
   default: '0'
@@ -3815,6 +4090,12 @@ statustextdisplay:
   default: NONE
 stopautoattackontargetchange:
   character: true
+  default: '0'
+streamermode:
+  default: '0'
+streamermodedockedchat:
+  default: '0'
+streamernamemasking:
   default: '0'
 streamingcameralookaheadtime:
   default: '2000'
@@ -3859,6 +4140,9 @@ targetenemyattacker:
   default: '1'
 targetfps:
   default: '60'
+targethighlightalwaysshown:
+  account: true
+  default: '0'
 targetnearestusenew:
   default: '1'
 targetprioritycombatlock:
@@ -3984,6 +4268,8 @@ titlebarshowrealmname:
 toastduration:
   account: true
   default: '4'
+tooltippointsshowminandmax:
+  default: '0'
 tooltipshowauracasternames:
   account: true
   default: '0'
@@ -4148,6 +4434,9 @@ unitnameplayerpvptitle:
   default: '1'
 unitslookatplayers:
   default: '1'
+unitsurnameown:
+  account: true
+  default: '1'
 unitvisibility:
   default: '0'
 unlockedmajorfactions:
@@ -4158,6 +4447,10 @@ usebleep:
   default: '0'
 usecommentatorselectioncircles:
   default: '1'
+usehdrbrightness:
+  default: '0'
+usehdrpeakbrightness:
+  default: '0'
 usehighrestextures:
   default: '1'
 useipv6:
@@ -4165,6 +4458,10 @@ useipv6:
 usekeyheldspellerrorpolltime:
   account: true
   default: '500'
+  locked: true
+usekeyheldspellinitialrecastdelay:
+  account: true
+  default: '150'
   locked: true
 usemaxfps:
   default: '0'
@@ -4174,8 +4471,6 @@ userfontscale:
   default: '1.000000'
 userfontscaleglue:
   default: '1.390000'
-useshadowmapping:
-  default: '1'
 useslug:
   default: '1'
 usetargetfps:
@@ -4214,6 +4509,10 @@ voiceoutputdevice:
 voiceoutputvolume:
   default: '50'
   locked: true
+voiceprovider:
+  default: '0'
+voiceproxyeventlog:
+  default: '0'
 voicepushtotalkkeybind:
   default: LMETA
   locked: true
@@ -4221,23 +4520,17 @@ voiceselfdeafened:
   default: '0'
 voiceselfmuted:
   default: '0'
+voiceusediscordsettings:
+  default: '0'
 voicevadsensitivity:
   default: '43'
   locked: true
 volumefog:
-  default: '0'
-volumefogdisablelightscattering:
-  default: '0'
-volumefogdisablenoise:
-  default: '0'
-volumefogdisableshadows:
-  default: '0'
+  default: '1'
 volumefoginterior:
   default: '1'
 volumefoglevel:
-  default: '2'
-volumefoguse16bittexture:
-  default: '1'
+  default: '3'
 vrsparticles:
 vrsvalar:
   default: '0'
@@ -4276,6 +4569,8 @@ weatherdensity:
   default: '2'
 webchallengeurltimeout:
   default: '60'
+whispermessagemasking:
+  default: '0'
 whispermode:
   account: true
   default: popout

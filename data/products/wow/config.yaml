@@ -120,8 +120,10 @@ runtime:
     worldframe:
 toc:
   excludedgametypes:
+    camelot:
     cata:
     classic:
+    forever:
     mists:
     plunderstorm:
     tbc:
@@ -129,4 +131,5 @@ toc:
     wowhack:
     wrath:
   family: Mainline
+  filenameonlysubstitution: true
   gametype: Standard
