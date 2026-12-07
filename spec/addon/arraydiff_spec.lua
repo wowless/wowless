@@ -118,50 +118,71 @@ describe('arraydiff', function()
         { op = 'change', idx = 4, expected = 'world', actual = 'wurld' },
       },
     },
-    ['key ignores fields outside it'] = {
-      a = { { 1, 'a' }, { 3, 'b' } },
-      b = { { 1, 'a', 'stack' }, { 3, 'b', 'stack' } },
-      key = function(e)
-        return e[1] .. e[2]
-      end,
+    ['equal records'] = {
+      a = { { 3, 'hello', '', '' } },
+      b = { { 3, 'hello', '', '' } },
       diff = {},
     },
-    ['key reports original elements'] = {
-      a = { { 1, 'hello' } },
-      b = { { 1, 'hallo', 'stack' } },
-      key = function(e)
-        return e[1] .. e[2]
-      end,
+    ['record text similar'] = {
+      a = { { 3, 'hello', '', '' } },
+      b = { { 3, 'hallo', '', '' } },
       diff = {
-        { op = 'change', idx = 1, expected = { 1, 'hello' }, actual = { 1, 'hallo', 'stack' } },
+        { op = 'change', idx = 1, expected = { 3, 'hello', '', '' }, actual = { 3, 'hallo', '', '' } },
       },
     },
-    ['key covers every compared field'] = {
-      a = { { 1, 'a' } },
-      b = { { 3, 'a' } },
-      key = function(e)
-        return e[1] .. ': ' .. e[2]
-      end,
+    ['record text dissimilar'] = {
+      a = { { 3, 'hello', '', '' } },
+      b = { { 3, 'xyz', '', '' } },
       diff = {
-        { op = 'change', idx = 1, expected = { 1, 'a' }, actual = { 3, 'a' } },
+        { op = 'delete', idx = 1, value = { 3, 'hello', '', '' } },
+        { op = 'insert', idx = 1, value = { 3, 'xyz', '', '' } },
       },
     },
-    ['dissimilar keys insert and delete'] = {
-      a = { { 1, 'hello' } },
-      b = { { 3, 'world' } },
-      key = function(e)
-        return e[1] .. ': ' .. e[2]
-      end,
+    ['record stack differs'] = {
+      a = { { 3, 'hello', '', '' } },
+      b = { { 3, 'hello', 'stack traceback: foo', '' } },
       diff = {
-        { op = 'delete', idx = 1, value = { 1, 'hello' } },
-        { op = 'insert', idx = 1, value = { 3, 'world' } },
+        { op = 'delete', idx = 1, value = { 3, 'hello', '', '' } },
+        { op = 'insert', idx = 1, value = { 3, 'hello', 'stack traceback: foo', '' } },
+      },
+    },
+    ['record non-string field differs'] = {
+      a = { { 3, 'hello', '', '' } },
+      b = { { 1, 'hello', '', '' } },
+      diff = {
+        { op = 'delete', idx = 1, value = { 3, 'hello', '', '' } },
+        { op = 'insert', idx = 1, value = { 1, 'hello', '', '' } },
+      },
+    },
+    ['record length differs'] = {
+      a = { { 3, 'hello', '', '' } },
+      b = { { 3, 'hello', '' } },
+      diff = {
+        { op = 'delete', idx = 1, value = { 3, 'hello', '', '' } },
+        { op = 'insert', idx = 1, value = { 3, 'hello', '' } },
+      },
+    },
+    ['record against string'] = {
+      a = { { 3, 'hello', '', '' } },
+      b = { 'hello' },
+      diff = {
+        { op = 'delete', idx = 1, value = { 3, 'hello', '', '' } },
+        { op = 'insert', idx = 1, value = 'hello' },
+      },
+    },
+    ['records in sequence'] = {
+      a = { { 3, 'a', '', '' }, { 1, 'hello', '', '' }, { 3, 'b', '', '' } },
+      b = { { 3, 'a', '', '' }, { 1, 'hallo', '', '' }, { 3, 'b', '', '' }, { 1, 'new', '', '' } },
+      diff = {
+        { op = 'change', idx = 2, expected = { 1, 'hello', '', '' }, actual = { 1, 'hallo', '', '' } },
+        { op = 'insert', idx = 4, value = { 1, 'new', '', '' } },
       },
     },
   }
 
   for name, test in pairs(tests) do
     it(name, function()
-      assert.same(test.diff, arraydiff(test.a, test.b, test.key))
+      assert.same(test.diff, arraydiff(test.a, test.b))
     end)
   end
 end)

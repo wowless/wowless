@@ -424,8 +424,9 @@ construction, from that flag.
   `DrainEvents()`) in the order they occurred.
 - **Hard cap of 200 per frame** (client-verified); excess is dropped, not
   carried over.
-- The test addon models it in `addon/Wowless/scripterrors.lua`, compared
-  in order on `errorType` and `errorText` only. Tests use the same API for
+- The test addon models it in `addon/Wowless/scripterrors.lua`, comparing
+  whole entries in order; every expected entry has `''` stack and locals.
+  Tests use the same API for
   both models (`G.ExpectRuntimeError`, `G.ExpectXmlRuntimeError`,
   `G.ExpectLuaError`, `G.ActualErrors`/`G.ExpectedErrors`; see
   `addon/Wowless/init.lua`) and
