@@ -669,6 +669,11 @@ C_ActionBar.GetVehicleBarIndex:
   outputs:
   - name: vehicleBarIndex
     type: number
+C_ActionBar.GetWoWHackUltimateProgressPercent:
+  inputs:
+  outputs:
+  - name: percent
+    type: number
 C_ActionBar.HasAction:
   inputs:
   - name: actionID
@@ -1472,6 +1477,11 @@ C_AreaPoiInfo.IsAreaPOITimed:
   - name: hideTimerInTooltip
     nilable: true
     type: boolean
+C_AreaPoiInfo.MarkAreaPOISeen:
+  inputs:
+  - name: areaPoiID
+    type: number
+  outputs:
 C_ArtifactUI.AddPower:
   inputs:
   - name: powerID
@@ -3763,6 +3773,14 @@ C_BattleNet.GetCustomTitleFriendName:
   outputs:
   - name: customName
     type: string
+C_BattleNet.GetDefaultTitleWhisperTarget:
+  inputs:
+  - name: id
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: whisperTarget
+    type: string
 C_BattleNet.GetFriendAccountInfo:
   inputs:
   - name: friendIndex
@@ -3853,6 +3871,13 @@ C_BattleNet.IsFriendTagSupportedForCurrentGameType:
       enum: BattleNetFriendTag
   outputs:
   - name: isFriendTagSupportedForCurrentGameType
+    type: boolean
+C_BattleNet.IsGameAccountOnSameRealm:
+  inputs:
+  - name: id
+    type: number
+  outputs:
+  - name: isOnSameRealm
     type: boolean
 C_BattleNet.SearchFriends:
   inputs:
@@ -10835,6 +10860,11 @@ C_DelvesUI.IsInLair:
   outputs:
   - name: result
     type: boolean
+C_DelvesUI.IsPartyLeaderInTaleInstance:
+  inputs:
+  outputs:
+  - name: result
+    type: boolean
 C_DelvesUI.IsTraitTreeForCompanion:
   inputs:
   - name: traitTreeID
@@ -10984,6 +11014,13 @@ C_Discord.UpdateDiscordServers:
 C_Discord.UpdateGuildLobby:
   inputs:
   outputs:
+C_DuelInfo.GetDuelerInfo:
+  inputs:
+  outputs:
+  - name: duelerGuid
+    type: string
+  - name: realLevel
+    type: number
 C_DurationUtil.CreateDuration:
   inputs:
   outputs:
@@ -17684,6 +17721,33 @@ C_KeyBindings.SetTurnStrafeStyle:
 C_KeyBindings.UpdateTurnStrafeBindingsForCharacter:
   inputs:
   outputs:
+C_LegacySystem.GetCurrentLegacyPoints:
+  inputs:
+  outputs:
+  - name: level
+    type: number
+C_LegacySystem.GetLegacyRewardTrackData:
+  inputs:
+  outputs:
+  - name: data
+    type:
+      structure: C_LegacySystem.LegacyRewardTrackData
+C_LegacySystem.GetLegacyRewardTrackLevels:
+  inputs:
+  outputs:
+  - name: levels
+    type:
+      arrayof:
+        structure: C_LegacySystem.LegacyRewardTrackLevelInfo
+C_LegacySystem.GetLegacyRewardTrackRewardsForLevel:
+  inputs:
+  - name: level
+    type: number
+  outputs:
+  - name: rewards
+    type:
+      arrayof:
+        structure: C_LegacySystem.LegacyRewardTrackRewardInfo
 C_LegendaryCrafting.CloseRuneforgeInteraction:
   inputs:
   outputs:
@@ -18921,6 +18985,11 @@ C_Mail.HasInboxMoney:
   outputs:
   - name: inboxItemHasMoneyAttached
     type: boolean
+C_Mail.IsCODEnabled:
+  inputs:
+  outputs:
+  - name: isCODEnabled
+    type: boolean
 C_Mail.IsCommandPending:
   inputs:
   outputs:
@@ -19450,6 +19519,20 @@ C_MapExplorationInfo.GetExploredMapTextures:
     type:
       arrayof:
         structure: C_MapExplorationInfo.UiMapExplorationInfo
+C_MawBuffs.GetMawBuff:
+  inputs:
+  - name: index
+    type: number
+  outputs:
+  - name: aura
+    nilable: true
+    type:
+      structure: AuraData
+C_MawBuffs.HasAnyMawBuffs:
+  inputs:
+  outputs:
+  - name: hasAny
+    type: boolean
 C_MerchantFrame.GetBuybackItemID:
   inputs:
   - name: buybackSlotIndex
@@ -28525,6 +28608,15 @@ C_Texture.GetAtlasInfo:
   - name: info
     type:
       structure: C_Texture.AtlasInfo
+C_Texture.GetBestTitleIconVersion:
+  inputs:
+  - name: texture
+    type:
+      uiobject: Texture
+  outputs:
+  - name: version
+    type:
+      enum: TitleIconVersion
 C_Texture.GetFilenameFromFileDataID:
   inputs:
   - name: fileDataID
@@ -28566,6 +28658,7 @@ C_Texture.SetTitleIconTexture:
   - name: titleID
     type: string
   - name: version
+    nilable: true
     type:
       enum: TitleIconVersion
   - name: subIcon
@@ -29042,6 +29135,15 @@ C_TooltipInfo.GetLootItem:
 C_TooltipInfo.GetLootRollItem:
   inputs:
   - name: id
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: data
+    type:
+      structure: TooltipData
+C_TooltipInfo.GetMawBuff:
+  inputs:
+  - name: index
     type: number
   mayreturnnothing: true
   outputs:
@@ -30398,6 +30500,13 @@ C_TradeSkillUI.HasFavoriteOrderRecipes:
   inputs:
   outputs:
   - name: hasFavorites
+    type: boolean
+C_TradeSkillUI.HasNoReagentCost:
+  inputs:
+  - name: recipeID
+    type: number
+  outputs:
+  - name: hasNoReagentCost
     type: boolean
 C_TradeSkillUI.IsAnyRecipeFromSource:
 C_TradeSkillUI.IsDataSourceChanging:
@@ -32119,6 +32228,9 @@ C_TransmogOutfitInfo.GetSecondarySlotState:
   - name: slot
     type:
       enum: TransmogOutfitSlot
+  - name: option
+    type:
+      enum: TransmogOutfitSlotOption
   outputs:
   - name: state
     type: boolean
@@ -32346,6 +32458,9 @@ C_TransmogOutfitInfo.SetSecondarySlotState:
   - name: slot
     type:
       enum: TransmogOutfitSlot
+  - name: option
+    type:
+      enum: TransmogOutfitSlotOption
   - name: state
     type: boolean
   mayreturnnothing: true
@@ -34175,6 +34290,11 @@ C_VoiceChat.IsParentalMuted:
   outputs:
   - name: isParentalMuted
     type: boolean
+C_VoiceChat.IsPartyLeaderInVoiceChat:
+  inputs:
+  outputs:
+  - name: isPartyLeaderInVoiceChat
+    type: boolean
 C_VoiceChat.IsPlayerUsingVoice:
   inputs:
   - name: playerLocation
@@ -34684,6 +34804,14 @@ C_WoWHackAppearance.GetPlayerAuraSpellVisualKitIDs:
   - name: spellVisualKitIDs
     type:
       arrayof: number
+C_WoWHackCharacterStats.AddPendingStatPointsFromConfig:
+  inputs:
+  - name: configID
+    type: number
+  outputs:
+C_WoWHackCharacterStats.ClearPendingStatPoints:
+  inputs:
+  outputs:
 C_WoWHackCharacterStats.GetStatPointsBySpellID:
   inputs:
   - name: spellID
@@ -36589,6 +36717,7 @@ GetEvictionTimeRemaining:
   inputs:
   outputs:
   - name: result
+    nilable: true
     type: number
 GetExpansionDisplayInfo:
   inputs:

@@ -348,6 +348,9 @@ C_AreaPoiInfo.AreaPOIInfo:
     factionID:
       nilable: true
       type: number
+    hasUnseenGlow:
+      default: false
+      type: boolean
     highlightVignettesOnHover:
       type: boolean
     highlightWorldQuestsOnHover:
@@ -1129,6 +1132,8 @@ C_BattleNet.BNetGameAccountInfo:
     gameAccountID:
       type: number
     hasFocus:
+      type: boolean
+    hasRealmInfo:
       type: boolean
     isAppearOffline:
       type: boolean
@@ -4911,6 +4916,47 @@ C_ItemUpgrade.ItemUpgradeStat:
     displayString:
       type: string
     statValue:
+      type: number
+C_LegacySystem.LegacyRewardTrackData:
+  fields:
+    factionFontColor:
+      nilable: true
+      type:
+        structure: DBColorExport
+    maxLevel:
+      type: number
+    name:
+      type: string
+    renownLevel:
+      type: number
+    textureKit:
+      type: string
+C_LegacySystem.LegacyRewardTrackLevelInfo:
+  fields:
+    isCapstone:
+      type: boolean
+    isMilestone:
+      type: boolean
+    level:
+      type: number
+    locked:
+      type: boolean
+C_LegacySystem.LegacyRewardTrackRewardInfo:
+  fields:
+    description:
+      nilable: true
+      type: string
+    icon:
+      nilable: true
+      type: number
+    itemID:
+      nilable: true
+      type: number
+    name:
+      nilable: true
+      type: string
+    rewardType:
+      nilable: true
       type: number
 C_LFGInfo.LFGDungeonInfo:
   fields:
@@ -12373,6 +12419,9 @@ HouseExteriorTypeOption:
       type: boolean
     name:
       type: string
+    onSelectSoundKitID:
+      nilable: true
+      type: number
     reasonString:
       type: string
 HouseExteriorTypeOptionsInfo:

@@ -399,6 +399,7 @@ AuctionHouseError:
     QuestItem: 15
     RepairItem: 13
     RestrictedAccountTrial: 5
+    SelfFound: 27
     Unavailable: 8
     UsedCharges: 14
     WrappedItem: 21
@@ -1258,9 +1259,8 @@ ChatChannelType:
   values:
     Communities: 4
     Custom: 1
-    DiscordGuild: 6
     DiscordParty: 5
-    DiscordSolo: 7
+    DiscordSolo: 6
     None: 0
     PrivateParty: 2
     PublicParty: 3
@@ -1627,6 +1627,7 @@ CombatAudioAlertPlayerResourceFormatValues:
     ResourceNoPercentDiv10: 2
 CombatAudioAlertPulsePercentValues:
   values:
+    AlwaysOn: 10
     Off: 0
     Under10Percent: 9
     Under20Percent: 8
@@ -2100,6 +2101,7 @@ CraftingOrderResult:
     CannotRecraft: 11
     CannotReject: 12
     CannotRelease: 13
+    ClassTrial: 49
     CrafterIsIgnored: 14
     DatabaseError: 15
     Expired: 16
@@ -2955,6 +2957,7 @@ EditModeSystem:
     EncounterBar: 4
     EncounterEvents: 22
     ExtraAbilities: 5
+    GamepadInfoHud: 31
     GamepadMainActionBar: 30
     GroupFinder: 27
     HudTooltip: 11
@@ -5437,6 +5440,11 @@ LeavePartyConfirmReason:
   values:
     QuestSync: 0
     RestrictedChallengeMode: 1
+LegacyRewardFlags:
+  values:
+    Capstone: 2
+    Hidden: 4
+    Milestone: 1
 LFGEntryGeneralPlaystyle:
   values:
     Expert: 4
@@ -6502,6 +6510,12 @@ ProceduralSpawnVolumeChunkFlags:
   values:
     AllSubChunksSet: 1
     None: 0
+ProductPriceFilterReason:
+  values:
+    NoPrice: 2
+    RewardsCurrencyMismatch: 3
+    Unfiltered: 0
+    UnsupportedCurrency: 1
 Profession:
   values:
     Alchemy: 3
@@ -8808,6 +8822,7 @@ UnitIncomingHealClampMode:
 UnitMaximumHealthMode:
   values:
     Default: 0
+    ExpandToFitAbsorbs: 2
     WithAbsorbs: 1
 UnitMirrorPetFlags:
   values:

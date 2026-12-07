@@ -4183,6 +4183,8 @@ COMMENTATOR_TEAMS_SWAPPED:
     type: boolean
 COMMODITY_PRICE_UNAVAILABLE:
   payload:
+COMMODITY_PRICE_UNAVAILABLE_SELF_FOUND:
+  payload:
 COMMODITY_PRICE_UPDATED:
   payload:
   - name: updatedUnitPrice
@@ -6924,6 +6926,8 @@ PARTY_INVITE_REQUEST:
     type: boolean
   - name: isNativeRealm
     type: boolean
+  - name: isCrossShard
+    type: boolean
   - name: allowMultipleRoles
     type: boolean
   - name: inviterGUID
@@ -9107,6 +9111,8 @@ UI_MODEL_SCENE_INFO_UPDATED:
   payload:
 UI_SCALE_CHANGED:
   payload:
+ULTIMATE_PROGRESS_CHANGED:
+  payload:
 UNIT_ABSORB_AMOUNT_CHANGED:
   payload:
   - name: unitTarget
@@ -10199,6 +10205,8 @@ WORLD_STATE_TIMER_STOP:
   payload:
   - name: timerID
     type: number
+WOW_HACK_STAT_POINTS_CHANGED:
+  payload:
 WOW_MOUSE_NOT_FOUND:
   payload:
 ZONE_CHANGED:
