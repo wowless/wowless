@@ -1117,6 +1117,7 @@ foreach(
   apitemplates.xml
   arraydiff.lua
   asynctests.lua
+  errors.lua
   evenmoreintrinsic.xml
   evenmoreintrinsic2.xml
   framework.lua
@@ -1124,7 +1125,6 @@ foreach(
   generated.lua
   init.lua
   luaobjects.lua
-  scripterrors.lua
   statemachine.lua
   templates.lua
   test.lua
