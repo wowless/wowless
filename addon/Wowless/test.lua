@@ -850,14 +850,8 @@ do
       local asyncName, asyncFn = next(G.asynctests, asyncCurKey)
       if asyncName == nil then
         frame:SetScript('OnUpdate', nil)
-        if G.ScriptErrorModel then
-          local diff = G.arraydiff(G.ExpectedScriptErrors, G.ActualScriptErrors)
-          _G.WowlessTestFailures.SCRIPT_ERROR = #diff > 0 and diff or nil
-          G.ScriptErrorListener:UnregisterAllEvents()
-        else
-          local diff = G.arraydiff(G.ExpectedLuaWarnings, G.ActualLuaWarnings)
-          _G.WowlessTestFailures.LUA_WARNING = #diff > 0 and diff or nil
-        end
+        local errorsKey, errorsDiff = G.ReportErrors()
+        _G.WowlessTestFailures[errorsKey] = errorsDiff
         _G.WowlessTestsDone = true
         local print = DevTools_Dump and print or function() end
         print(('Wowless testing completed in %.1fs (%d frames).'):format(totalTime, numFrames))
@@ -868,12 +862,6 @@ do
           print('There were errors.')
           local dump = _G.__wowless and _G.__wowless.dump or DevTools_Dump
           dump(_G.WowlessTestFailures)
-        end
-        if not G.ScriptErrorModel then
-          if _G.ScriptErrorsFrame then
-            _G.ScriptErrorsFrame:RegisterEvent('LUA_WARNING')
-          end
-          G.LuaWarningsFrame:UnregisterAllEvents()
         end
       else
         asyncCurKey = asyncName

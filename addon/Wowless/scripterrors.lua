@@ -1,35 +1,37 @@
 local _, G = ...
 
--- SCRIPT_ERROR model, for products with config.runtime.scripterror
--- (12.2.0+). Lua errors and runtime messages arrive as one stream, in the
--- order they occurred; tests expect entries with G.ExpectScriptError in
--- that same order. Only errorType and errorText are compared: wowless
--- does not model the client's stack and locals text.
-if not G.ScriptErrorModel then
+-- SCRIPT_ERROR implementation of the error reporting API described in
+-- init.lua. Lua errors and runtime messages arrive as one stream in the
+-- order they occurred, so XML-time messages need no staging. Entries are
+-- compared on errorType and errorText only: wowless does not model the
+-- client's stack and locals text.
+if not _G.WowlessData.Config.runtime.scripterror then
   return
 end
 
-G.ActualScriptErrors = {}
-G.ExpectedScriptErrors = {}
-
-local errorTypeNames = {}
-for name, value in pairs(_G.Enum.ScriptErrorType) do
-  errorTypeNames[value] = name
-end
-
-local function format(errorType, text)
-  return (errorTypeNames[errorType] or tostring(errorType)) .. ': ' .. tostring(text)
-end
-
-function G.ExpectScriptError(typeName, text)
-  local errorType = _G.Enum.ScriptErrorType[typeName]
-  assert(errorType, typeName)
-  table.insert(G.ExpectedScriptErrors, format(errorType, text))
-end
-
+G.ActualErrors = {}
+G.ExpectedErrors = {}
 local frame = CreateFrame('Frame')
 frame:RegisterEvent('SCRIPT_ERROR')
-frame:SetScript('OnEvent', function(_, _, errorType, text)
-  table.insert(G.ActualScriptErrors, format(errorType, text))
+frame:SetScript('OnEvent', function(_, _, ...)
+  table.insert(G.ActualErrors, { ... })
 end)
-G.ScriptErrorListener = frame
+
+function G.ExpectRuntimeError(msg)
+  table.insert(G.ExpectedErrors, { _G.Enum.ScriptErrorType.Runtime, msg })
+end
+G.ExpectXmlRuntimeError = G.ExpectRuntimeError
+
+function G.ExpectLuaError(msg)
+  table.insert(G.ExpectedErrors, { _G.Enum.ScriptErrorType.Lua, msg })
+end
+
+local function compareKey(e)
+  return e[1] .. ': ' .. e[2]
+end
+
+function G.ReportErrors()
+  frame:UnregisterAllEvents()
+  local diff = G.arraydiff(G.ExpectedErrors, G.ActualErrors, compareKey)
+  return 'SCRIPT_ERROR', #diff > 0 and diff or nil
+end

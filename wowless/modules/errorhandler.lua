@@ -42,11 +42,6 @@ return function(datalua, scripterrorqueue, uiobjects, uiobjecttypes, warningqueu
     if type(msg) == 'string' then
       msg = SubstituteObjectName(msg)
     end
-    -- Client-verified on 12.2.0.71269: a handler that returns normally
-    -- produces no SCRIPT_ERROR (FrameXML's default handler reports the
-    -- error itself through C_ScriptErrors.Add); a handler that throws
-    -- produces one Lua SCRIPT_ERROR carrying the handler's own error, as
-    -- LUA_WARNING does.
     local ok, err = pcall(currentFn, msg)
     if not ok then
       QueueHandlerError(err)

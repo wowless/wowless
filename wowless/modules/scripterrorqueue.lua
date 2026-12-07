@@ -1,14 +1,3 @@
--- SCRIPT_ERROR delivery, for products with config.runtime.scripterror
--- (12.2.0+, which removed LUA_WARNING; older products use warningqueue).
---
--- Client-verified on 12.2.0.71269:
--- * Lua errors and the runtime messages LUA_WARNING used to carry share
---   one queue, delivered in the order they occurred.
--- * At most 200 are delivered per frame; anything past that in the same
---   frame's drain is dropped, not carried over to the next one.
--- * The payload is always (errorType, errorText, stack, locals). Wowless
---   does not model the client's stack and locals text and always sends
---   empty strings for both.
 local maxScriptErrorsPerFrame = 200
 
 return function(datalua, events)

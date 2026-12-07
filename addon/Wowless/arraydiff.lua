@@ -22,15 +22,25 @@ local function levenshtein(s, t)
   return d[m][n]
 end
 
-local function arraydiff(a, b)
+-- Elements are compared (and paired up as changes) by key(element), a
+-- string; key defaults to the element itself. Results carry the
+-- original elements.
+local function arraydiff(a, b, key)
   local m, n = #a, #b
+  local ka, kb = {}, {}
+  for i = 1, m do
+    ka[i] = key and key(a[i]) or a[i]
+  end
+  for j = 1, n do
+    kb[j] = key and key(b[j]) or b[j]
+  end
   local dp = {}
   for i = 0, m do
     dp[i] = {}
     for j = 0, n do
       if i == 0 or j == 0 then
         dp[i][j] = 0
-      elseif a[i] == b[j] then
+      elseif ka[i] == kb[j] then
         dp[i][j] = dp[i - 1][j - 1] + 1
       else
         dp[i][j] = math.max(dp[i - 1][j], dp[i][j - 1])
@@ -41,7 +51,7 @@ local function arraydiff(a, b)
   local k = 0
   local i, j = m, n
   while i > 0 or j > 0 do
-    if i > 0 and j > 0 and a[i] == b[j] then
+    if i > 0 and j > 0 and ka[i] == kb[j] then
       k = k + 1
       ops[k] = { op = 'keep' }
       i = i - 1
@@ -69,7 +79,8 @@ local function arraydiff(a, b)
     elseif entry.op == 'delete' and p + 1 <= k and ops[p + 1].op == 'insert' then
       local va = a[entry.ai]
       local vb = b[ops[p + 1].bj]
-      if 2 * levenshtein(va, vb) <= math.max(#va, #vb) then
+      local sa, sb = ka[entry.ai], kb[ops[p + 1].bj]
+      if 2 * levenshtein(sa, sb) <= math.max(#sa, #sb) then
         r = r + 1
         result[r] = { op = 'change', idx = entry.ai, expected = va, actual = vb }
       else

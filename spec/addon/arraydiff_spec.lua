@@ -118,11 +118,50 @@ describe('arraydiff', function()
         { op = 'change', idx = 4, expected = 'world', actual = 'wurld' },
       },
     },
+    ['key ignores fields outside it'] = {
+      a = { { 1, 'a' }, { 3, 'b' } },
+      b = { { 1, 'a', 'stack' }, { 3, 'b', 'stack' } },
+      key = function(e)
+        return e[1] .. e[2]
+      end,
+      diff = {},
+    },
+    ['key reports original elements'] = {
+      a = { { 1, 'hello' } },
+      b = { { 1, 'hallo', 'stack' } },
+      key = function(e)
+        return e[1] .. e[2]
+      end,
+      diff = {
+        { op = 'change', idx = 1, expected = { 1, 'hello' }, actual = { 1, 'hallo', 'stack' } },
+      },
+    },
+    ['key covers every compared field'] = {
+      a = { { 1, 'a' } },
+      b = { { 3, 'a' } },
+      key = function(e)
+        return e[1] .. ': ' .. e[2]
+      end,
+      diff = {
+        { op = 'change', idx = 1, expected = { 1, 'a' }, actual = { 3, 'a' } },
+      },
+    },
+    ['dissimilar keys insert and delete'] = {
+      a = { { 1, 'hello' } },
+      b = { { 3, 'world' } },
+      key = function(e)
+        return e[1] .. ': ' .. e[2]
+      end,
+      diff = {
+        { op = 'delete', idx = 1, value = { 1, 'hello' } },
+        { op = 'insert', idx = 1, value = { 3, 'world' } },
+      },
+    },
   }
 
   for name, test in pairs(tests) do
     it(name, function()
-      assert.same(test.diff, arraydiff(test.a, test.b))
+      assert.same(test.diff, arraydiff(test.a, test.b, test.key))
     end)
   end
 end)

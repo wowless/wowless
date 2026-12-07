@@ -418,14 +418,18 @@ construction, from that flag.
   `Runtime`. An error handler that returns normally adds nothing
   (FrameXML's default handler reports through `C_ScriptErrors.Add`, not
   yet modeled); one that throws adds a `Lua` entry with the handler's own
-  error (client-verified). Wowless always sends `''` for stack and locals.
+  error, just as the `LUA_WARNING` model warns with it (both
+  client-verified). Wowless always sends `''` for stack and locals.
 - One queue, no XML staging: entries are delivered next frame (after
   `DrainEvents()`) in the order they occurred.
 - **Hard cap of 200 per frame** (client-verified); excess is dropped, not
   carried over.
-- The test addon models it in `addon/Wowless/scripterrors.lua`
-  (`G.ScriptErrorModel`, `G.ExpectScriptError(typeName, text)`), compared
-  in order on `errorType` and `errorText` only.
+- The test addon models it in `addon/Wowless/scripterrors.lua`, compared
+  in order on `errorType` and `errorText` only. Tests use the same API for
+  both models (`G.ExpectRuntimeError`, `G.ExpectXmlRuntimeError`,
+  `G.ExpectLuaError`, `G.ActualErrors`/`G.ExpectedErrors`; see
+  `addon/Wowless/init.lua`) and
+  never branch on the model.
 
 `LUA_WARNING` model:
 

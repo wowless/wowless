@@ -1,10 +1,6 @@
 <Ui>
   <Script>
-    if _G.Wowless.ScriptErrorModel then
-      _G.Wowless.ExpectScriptError('Runtime', 'Unknown frame type: WowlessEvenMoreIntrinsicType')
-    else
-      table.insert(_G.Wowless.ExpectedXmlWarnings, 'Unknown frame type: WowlessEvenMoreIntrinsicType')
-    end
+    _G.Wowless.ExpectXmlRuntimeError('Unknown frame type: WowlessEvenMoreIntrinsicType')
   </Script>
   <WowlessEvenMoreIntrinsicType />
 </Ui>
