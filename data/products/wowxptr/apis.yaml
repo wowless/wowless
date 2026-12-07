@@ -3936,13 +3936,6 @@ C_BattleNet.SetBlocked:
   - name: block
     type: boolean
   outputs:
-C_BattleNet.SetCustomMessage:
-  inputs:
-  - name: text
-    type: string
-  outputs:
-  - name: success
-    type: boolean
 C_BattleNet.SetCustomTitleFriendName:
   inputs:
   - name: id
@@ -14586,16 +14579,6 @@ C_HousingBasicMode.IsFreePlaceEnabled:
   outputs:
   - name: freePlaceEnabled
     type: boolean
-C_HousingBasicMode.IsGridSnapEnabled:
-  inputs:
-  outputs:
-  - name: isGridSnapEnabled
-    type: boolean
-C_HousingBasicMode.IsGridVisible:
-  inputs:
-  outputs:
-  - name: gridVisible
-    type: boolean
 C_HousingBasicMode.IsHouseExteriorHovered:
   inputs:
   outputs:
@@ -14632,16 +14615,6 @@ C_HousingBasicMode.RotateHouseExterior:
 C_HousingBasicMode.SetFreePlaceEnabled:
   inputs:
   - name: freePlaceEnabled
-    type: boolean
-  outputs:
-C_HousingBasicMode.SetGridSnapEnabled:
-  inputs:
-  - name: isGridSnapEnabled
-    type: boolean
-  outputs:
-C_HousingBasicMode.SetGridVisible:
-  inputs:
-  - name: gridVisible
     type: boolean
   outputs:
 C_HousingBasicMode.StartPlacingNewDecor:
@@ -15207,11 +15180,6 @@ C_HousingCustomizeMode.IsDecorSelected:
   outputs:
   - name: hasSelectedDecor
     type: boolean
-C_HousingCustomizeMode.IsHouseExteriorDoorHovered:
-  inputs:
-  outputs:
-  - name: isHouseExteriorDoorHovered
-    type: boolean
 C_HousingCustomizeMode.IsHoveringDecor:
   inputs:
   outputs:
@@ -15483,16 +15451,6 @@ C_HousingDecor.IsGridSnapEnabled:
   outputs:
   - name: isGridSnapEnabled
     type: boolean
-C_HousingDecor.IsGridVisible:
-  inputs:
-  outputs:
-  - name: gridVisible
-    type: boolean
-C_HousingDecor.IsHouseExteriorDoorHovered:
-  inputs:
-  outputs:
-  - name: isHouseExteriorDoorHovered
-    type: boolean
 C_HousingDecor.IsHouseExteriorHovered:
   inputs:
   outputs:
@@ -15540,11 +15498,6 @@ C_HousingDecor.SetGridEnabled:
 C_HousingDecor.SetGridSnapEnabled:
   inputs:
   - name: isGridSnapEnabled
-    type: boolean
-  outputs:
-C_HousingDecor.SetGridVisible:
-  inputs:
-  - name: gridVisible
     type: boolean
   outputs:
 C_HousingDecor.SetPlacedDecorEntryHovered:
@@ -15618,11 +15571,6 @@ C_HousingExpertMode.IsDecorSelected:
   outputs:
   - name: hasSelectedDecor
     type: boolean
-C_HousingExpertMode.IsGridVisible:
-  inputs:
-  outputs:
-  - name: gridVisible
-    type: boolean
 C_HousingExpertMode.IsHouseExteriorHovered:
   inputs:
   outputs:
@@ -15648,11 +15596,6 @@ C_HousingExpertMode.ResetPrecisionChanges:
   outputs:
 C_HousingExpertMode.SelectNextRotationAxis:
   inputs:
-  outputs:
-C_HousingExpertMode.SetGridVisible:
-  inputs:
-  - name: gridVisible
-    type: boolean
   outputs:
 C_HousingExpertMode.SetPrecisionIncrementingActive:
   inputs:
@@ -23535,12 +23478,6 @@ C_PvP.GetPVPActiveRatedMatchDeserterPenalty:
     nilable: true
     type:
       structure: C_PvP.RatedMatchDeserterPenalty
-C_PvP.GetPVPSeasonRewardAchievementID:
-  inputs:
-  mayreturnnothing: true
-  outputs:
-  - name: achievementID
-    type: number
 C_PvP.GetPvpTalentsUnlockedLevel:
   inputs:
   outputs:

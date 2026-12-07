@@ -4863,7 +4863,6 @@ Frame:
     OnKeyDown:
     OnKeyUp:
     OnReceiveDrag:
-    OnSignal:
     OnSizeChanged:
     OnUpdate:
 GameTooltip:
@@ -5553,13 +5552,6 @@ Minimap:
       outputs:
     UpdateBlips:
       inputs:
-      outputs:
-    UpdateMouseoverAtPoint:
-      inputs:
-      - name: pointX
-        type: number
-      - name: pointY
-        type: number
       outputs:
   singleton: true
 Model:
@@ -7670,6 +7662,7 @@ Region:
     OnMouseUp:
     OnMouseWheel:
     OnShow:
+    OnSignal:
   virtual: true
 RegionBase:
   fields:

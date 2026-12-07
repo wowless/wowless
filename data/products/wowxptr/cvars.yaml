@@ -247,6 +247,8 @@ bankautodepositreagents:
 bankconfirmtabcleanup:
   account: true
   default: '1'
+battletagnamemasking:
+  default: '0'
 beckontriggereventlog:
   default: '0'
 behaviortree:
@@ -261,6 +263,10 @@ blockchannelinvites:
 blocktrades:
   character: true
   default: '0'
+bloomenable:
+  default: '0'
+bloomusermult:
+  default: '1.000000'
 bodyquota:
   default: '100'
 breakuplargenumbers:
@@ -271,6 +277,9 @@ brightness:
 buffdurations:
   account: true
   default: '1'
+buffwarningtime:
+  account: true
+  default: '31.000000'
 caadebuffselfalert:
   account: true
   default: '0'
@@ -2299,6 +2308,8 @@ groundeffectdist:
   default: '70'
 groundeffectfade:
   default: '70'
+groupmessagemasking:
+  default: '0'
 guildmembernotify:
   account: true
   default: '1'
@@ -2393,12 +2404,21 @@ gxslowshaderwarnthreshold:
   default: '30000'
 gxwindowedresolution:
   default: auto
+hardcoredeathalertthrottlecount:
+  account: true
+  default: '20'
+hardcoredeathalertthrottleenabled:
+  account: true
+  default: '0'
+hardcoredeathalertthrottlereplenishtimeseconds:
+  account: true
+  default: '60'
 hardcoredeathalerttype:
   account: true
-  default: '0'
+  default: '2'
 hardcoredeathchattype:
   account: true
-  default: '0'
+  default: '1'
 hardtrackedquests:
   character: true
   default: ''
@@ -2450,15 +2470,23 @@ hotreloadmodels:
 houseexterior_hide_decor:
   account: true
   default: '1'
+housingadvancedtooltips:
+  account: true
+  default: '0'
+housingdecordyecopyconfirmationenabled:
+  account: true
+  default: '1'
+housingdecordyecopyconfirmationshown:
+  default: '0'
 housingdecorfreeplaceenabled:
   account: true
   default: '0'
+housingdecorgridenabled:
+  account: true
+  default: '1'
 housingdecorgridsnapenabled:
   account: true
   default: '0'
-housingdecorgridvisible:
-  account: true
-  default: '1'
 housingdecorlightradiusindicatorsenabled:
   account: true
   default: '1'
@@ -2645,6 +2673,8 @@ lfgselectedroles:
   character: true
   default: '0'
   locked: true
+linear:
+  default: '0'
 loaddeprecationfallbacks:
   default: '1'
   secure: true
@@ -2812,6 +2842,8 @@ moviesubtitlebackgroundalpha:
 msaaalphatest:
   default: '1'
 msaaquality:
+  default: '0'
+multiselectuidebug:
   default: '0'
 nameplateaurascale:
   account: true
@@ -3179,6 +3211,8 @@ pingmode:
   default: '0'
 pingtarget:
   default: '0'
+playerbattletagnamemasking:
+  default: '0'
 playercoloroverrides:
   account: true
   default: ''
@@ -3475,6 +3509,8 @@ raidwmoloddist:
   default: '650'
 raidworldbasemip:
   default: '0'
+realidnamemasking:
+  default: '0'
 reflectiondownscale:
   default: '0'
 reflectionmode:
@@ -3542,10 +3578,10 @@ screenshotsizeoverride:
 scripterrors:
   account: true
   default: '1'
-scriptprofile:
-  default: '0'
-scriptwarnings:
+scripterrorsdeferredincombat:
   account: true
+  default: '1'
+scriptprofile:
   default: '0'
 scrolltologquest:
   character: true
@@ -3736,9 +3772,6 @@ showtempmaxhealthloss:
 showtimestamps:
   account: true
   default: none
-showtoastbroadcast:
-  account: true
-  default: '0'
 showtoastclubinvitation:
   account: true
   default: '1'
@@ -4092,6 +4125,12 @@ statustextdisplay:
   default: NONE
 stopautoattackontargetchange:
   character: true
+  default: '0'
+streamermode:
+  default: '0'
+streamermodedockedchat:
+  default: '0'
+streamernamemasking:
   default: '0'
 streamingcameralookaheadtime:
   default: '2000'
@@ -4461,6 +4500,8 @@ usekeyheldspellinitialrecastdelay:
   account: true
   default: '150'
   locked: true
+uselegacybossframes:
+  default: '1'
 usemaxfps:
   default: '0'
 usemaxfpsbk:
@@ -4567,6 +4608,8 @@ weatherdensity:
   default: '2'
 webchallengeurltimeout:
   default: '60'
+whispermessagemasking:
+  default: '0'
 whispermode:
   account: true
   default: popout

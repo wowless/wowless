@@ -685,13 +685,6 @@ BN_CONNECTED:
   - default: false
     name: suppressNotification
     type: boolean
-BN_CUSTOM_MESSAGE_CHANGED:
-  payload:
-  - name: id
-    nilable: true
-    type: number
-BN_CUSTOM_MESSAGE_LOADED:
-  payload:
 BN_DISCONNECTED:
   payload:
   - name: result
@@ -5762,10 +5755,6 @@ HOUSING_DECOR_GRID_STATUS_CHANGED:
   payload:
   - name: isGridEnabled
     type: boolean
-HOUSING_DECOR_GRID_VISIBILITY_STATUS_CHANGED:
-  payload:
-  - name: isGridVisible
-    type: boolean
 HOUSING_DECOR_GROUP_IDS_UPDATED:
   payload:
 HOUSING_DECOR_GROUP_TOGGLED:
@@ -8193,8 +8182,6 @@ SET_SEEN_PRODUCTS:
   - name: productIds
     type:
       arrayof: number
-SETTINGS_HEADER_TEXT_UPDATE:
-  payload:
 SETTINGS_LOADED:
   payload:
 SETTINGS_PANEL_OPEN:

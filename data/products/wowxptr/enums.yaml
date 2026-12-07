@@ -3558,6 +3558,7 @@ GameRule:
     DisableDodges: 223
     DisableGlobalAurasOnPlayers: 245
     DisableHonorDecay: 23
+    DisableMail: 273
     DisableMinLevelForRaid: 229
     DisableMisses: 222
     DisablePaidServices: 246
@@ -3568,8 +3569,10 @@ GameRule:
     DisableRealmSelection: 113
     DisableRestedXP: 270
     DisableSpellBlock: 225
+    DisableTrading: 274
     DisableVas: 119
     DisallowAbandoningLastPet: 180
+    DisallowPossesedHunterPetsFromGivingRewards: 275
     DoesNotCountTowardAccountCharacterMax: 142
     DontAllowPartialTicks: 241
     DynamicDistrictAffinityAssignmentAlgorithm: 216
@@ -3625,6 +3628,7 @@ GameRule:
     LootMethodStyle: 157
     MacrosDisabled: 80
     MailGameRule: 132
+    MajorFactionsToastsDisabled: 272
     ManaRegenBonusStatMeansMp5: 244
     MapPlunderstormCircle: 48
     MaxAccountCharReservationsPerContentset: 4
@@ -3681,6 +3685,9 @@ GameRule:
     RPEDisabled: 195
     RPRuleset: 214
     Runecarving: 17
+    SandboxHealScalingDisabled: 271
+    SeamlessTransferTypeOnPartyJoin: 276
+    SeamlessTransferTypeOnPartyLeave: 277
     SecuredQuests: 236
     SelfFoundAllowed: 22
     SendOverflowMailForOverworldDrops: 267
@@ -4167,6 +4174,11 @@ HouseSettingFlags:
     BlueprintExportGuild: 4096
     BlueprintExportNeighbors: 2048
     BlueprintExportParty: 16384
+    GuestbookAccessAnyone: 32768
+    GuestbookAccessFriends: 262144
+    GuestbookAccessGuild: 131072
+    GuestbookAccessNeighbors: 65536
+    GuestbookAccessParty: 524288
     HouseAccessAnyone: 1
     HouseAccessFriends: 8
     HouseAccessGuild: 4
@@ -4268,17 +4280,19 @@ HousingDecorActionFlags:
   values:
     Add: 1
     ClickTarget: 16
+    CopyPaste: 8192
     DragMove: 4
+    Group: 4096
     HoverTarget: 32
-    IncludeTargetChildren: 512
-    MaintainLastTarget: 256
+    IncludeTargetChildren: 256
+    Multiselect: 2048
     None: 0
     PrecisionMove: 8
-    PreviewDecor: 2048
+    PreviewDecor: 1024
     Remove: 2
     TargetHouseExterior: 128
     TargetRoomComponents: 64
-    UsePlacedDecorList: 1024
+    UsePlacedDecorList: 512
 HousingDecorModelType:
   values:
     M2: 1
@@ -4635,6 +4649,7 @@ HousingShowcaseRewardTierType:
     ThirdTier: 3
 HousingShowcaseType:
   values:
+    Featured: 3
     None: 0
     PrivateVisitCode: 2
     PublicSubmission: 1
@@ -4654,6 +4669,7 @@ HousingTeleportReason:
     None: 0
     PartyMember: 8
     Portal: 10
+    Showcase: 12
     Tutorial: 11
     UnspecifiedSpellcast: 2
     Visit: 5
@@ -4965,7 +4981,9 @@ ItemCreationContext:
     DungeonNormal: 1
     DungeonNormalJackpot: 101
     Endeavors: 185
+    Fabled: 196
     ForceNone: 21
+    HousingShowcase: 197
     LegendaryCrafting_1: 63
     LegendaryCrafting_2: 64
     LegendaryCrafting_3: 65
@@ -4980,7 +4998,6 @@ ItemCreationContext:
     MissionReward_2: 32
     NewCharacter: 75
     None: 0
-    Placeholder_12_2: 196
     PvPBrawl_1: 77
     PvPBrawl_2: 78
     PvPHonorReward: 24
