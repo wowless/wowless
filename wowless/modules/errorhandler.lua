@@ -41,8 +41,9 @@ return function(uiobjects, uiobjecttypes, warningqueue)
     if type(msg) == 'string' then
       msg = SubstituteObjectName(msg)
     end
-    if not pcall(currentFn, msg) then
-      QueueWarning(msg)
+    local ok, err = pcall(currentFn, msg)
+    if not ok then
+      QueueWarning(err)
     end
   end)
 

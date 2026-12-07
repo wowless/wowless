@@ -167,16 +167,15 @@ G.asynctests = {
     local before = #G.ActualLuaWarnings
     local oldhandler = _G.geterrorhandler()
     _G.seterrorhandler(function()
-      error('handler error')
+      error('handler error', 0)
     end)
     _G.securecallfunction(error, 'original error')
     _G.seterrorhandler(oldhandler)
     assertEquals(before, #G.ActualLuaWarnings)
+    table.insert(G.ExpectedLuaWarnings, 'handler error')
     _G.C_Timer.After(0, function()
-      done(function()
-        assertEquals(before + 1, #G.ActualLuaWarnings)
-        table.insert(G.ExpectedLuaWarnings, G.ActualLuaWarnings[before + 1])
-      end)
+      -- The warning arrives the next frame.
+      done(function() end)
     end)
   end,
   ['heartbeat clears region dirty bits'] = function(done)
