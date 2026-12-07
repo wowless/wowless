@@ -39,6 +39,8 @@ type:
                         sequenceof: string
                     InnerType:
                       type: string
+                    KeyType:
+                      type: string
                     Mixin:
                       type: string
                     Name:
@@ -285,6 +287,8 @@ type:
                       type: boolean
                     NilableContents:
                       type: flag
+                    SecretTags:
+                      type: table
                     SecretValue:
                       type: flag
                     StrideIndex:
@@ -298,9 +302,12 @@ type:
               type:
                 taggedunion:
                   AllowedWhenTainted: tag
+                  AllowedWhenTaintedIfTagged: tag
                   AllowedWhenUntainted: tag
                   NotAllowed: tag
             SecretArgumentsAddAspect:
+              type: table
+            SecretArgumentsRequiredTags:
               type: table
             SecretBasedOnTimelineEventSource:
               type: flag
@@ -315,6 +322,8 @@ type:
             SecretReturns:
               type: flag
             SecretReturnsForAspect:
+              type: table
+            SecretReturnTags:
               type: table
             SecretWhenActionCooldownRestricted:
               type: flag
@@ -375,6 +384,8 @@ type:
             SecretWhenUnitPowerMaxRestricted:
               type: flag
             SecretWhenUnitPowerRestricted:
+              type: flag
+            SecretWhenUnitPredictedPowerCostRestricted:
               type: flag
             SecretWhenUnitSpellCastingRestricted:
               type: flag

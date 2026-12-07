@@ -1,4 +1,3 @@
-AbandonSkill:
 AbbreviateLargeNumbers:
   inputs:
   - name: number
@@ -202,7 +201,6 @@ BNRequestFOFInfo:
 BNRequestInviteFriend:
 BNSendFriendInvite:
 BNSendFriendInviteByID:
-BNSetBlocked:
 BNSetFriendFavoriteFlag:
 BNSetFriendNote:
 BNSetSelectedBlock:
@@ -245,10 +243,16 @@ C_AccountInfo.IsGUIDRelatedToLocalAccount:
   outputs:
   - name: isLocalUser
     type: boolean
+C_AccountServices.GetPreferredDatacenterLocalities:
+C_AccountServices.GetPreferredLocales:
+C_AccountServices.GetPreferredPlaySettings:
+C_AccountServices.GetPreferredPlaySettingsFeatures:
 C_AccountServices.IsAccountLockedPostSave:
 C_AccountServices.IsAccountSaveEnabled:
 C_AccountServices.IsAccountSaveInProgress:
+C_AccountServices.RequestPreferredPlaySettings:
 C_AccountServices.SaveAccountData:
+C_AccountServices.SetPreferredPlaySettings:
 C_AccountStore.BeginPurchase:
   inputs:
   - name: itemID
@@ -386,6 +390,13 @@ C_AchievementTelemetry.LinkAchievementInWhisper:
 C_AchievementTelemetry.ShowAchievements:
   inputs:
   outputs:
+C_ActionBar.EnableActionCombatActionRangeCheck:
+  inputs:
+  - name: actionID
+    type: number
+  - name: enable
+    type: boolean
+  outputs:
 C_ActionBar.EnableActionRangeCheck:
   inputs:
   - name: actionID
@@ -393,8 +404,17 @@ C_ActionBar.EnableActionRangeCheck:
   - name: enable
     type: boolean
   outputs:
+C_ActionBar.EnterActionButton:
+  inputs:
+  - name: actionID
+    type: number
+  outputs:
 C_ActionBar.FindAssistedCombatActionButtons:
   inputs:
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   mayreturnnothing: true
   outputs:
   - name: slots
@@ -404,6 +424,10 @@ C_ActionBar.FindFlyoutActionButtons:
   inputs:
   - name: flyoutID
     type: number
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   mayreturnnothing: true
   outputs:
   - name: slots
@@ -413,6 +437,10 @@ C_ActionBar.FindPetActionButtons:
   inputs:
   - name: petActionID
     type: number
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   mayreturnnothing: true
   outputs:
   - name: slots
@@ -422,6 +450,10 @@ C_ActionBar.FindSpellActionButtons:
   inputs:
   - name: spellID
     type: string
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   mayreturnnothing: true
   outputs:
   - name: slots
@@ -586,6 +618,10 @@ C_ActionBar.GetPetActionPetBarIndices:
   inputs:
   - name: petActionID
     type: number
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   mayreturnnothing: true
   outputs:
   - name: slots
@@ -615,6 +651,14 @@ C_ActionBar.GetSpell:
   outputs:
   - name: spellID
     type: number
+C_ActionBar.GetSpellTypeRestrictionForAction:
+  inputs:
+  - name: actionID
+    type: number
+  outputs:
+  - name: restrictionType
+    type:
+      enum: ActionBarSpellTypeRestriction
 C_ActionBar.GetTempShapeshiftBarIndex:
   inputs:
   outputs:
@@ -625,6 +669,11 @@ C_ActionBar.GetVehicleBarIndex:
   outputs:
   - name: vehicleBarIndex
     type: number
+C_ActionBar.GetWoWHackUltimateProgressPercent:
+  inputs:
+  outputs:
+  - name: percent
+    type: number
 C_ActionBar.HasAction:
   inputs:
   - name: actionID
@@ -634,6 +683,10 @@ C_ActionBar.HasAction:
     type: boolean
 C_ActionBar.HasAssistedCombatActionButtons:
   inputs:
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   outputs:
   - name: hasButtons
     type: boolean
@@ -651,6 +704,10 @@ C_ActionBar.HasFlyoutActionButtons:
   inputs:
   - name: flyoutID
     type: number
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   outputs:
   - name: hasFlyoutActionButtons
     type: boolean
@@ -663,6 +720,10 @@ C_ActionBar.HasPetActionButtons:
   inputs:
   - name: petActionID
     type: number
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   outputs:
   - name: hasPetActionButtons
     type: boolean
@@ -670,6 +731,10 @@ C_ActionBar.HasPetActionPetBarIndices:
   inputs:
   - name: petActionID
     type: number
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   outputs:
   - name: hasPetActionPetBarIndices
     type: boolean
@@ -684,6 +749,10 @@ C_ActionBar.HasSpellActionButtons:
   inputs:
   - name: spellID
     type: string
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   outputs:
   - name: hasSpellActionButtons
     type: boolean
@@ -789,6 +858,13 @@ C_ActionBar.IsHelpfulAction:
   outputs:
   - name: isHelpful
     type: boolean
+C_ActionBar.IsHighestSpellRank:
+  inputs:
+  - name: spellID
+    type: string
+  outputs:
+  - name: isHighestRank
+    type: boolean
 C_ActionBar.IsInterruptAction:
   inputs:
   - name: slotID
@@ -814,6 +890,10 @@ C_ActionBar.IsOnBarOrSpecialBar:
   inputs:
   - name: spellID
     type: string
+  - default: 3
+    name: setToSearch
+    type:
+      enum: ActionBarSet
   outputs:
   - name: isOnBarOrSpecialBar
     type: boolean
@@ -838,6 +918,11 @@ C_ActionBar.IsUsableAction:
     type: boolean
   - name: isLackingResources
     type: boolean
+C_ActionBar.LeaveActionButton:
+  inputs:
+  - name: actionID
+    type: number
+  outputs:
 C_ActionBar.PutActionInSlot:
   inputs:
   - name: slotID
@@ -868,6 +953,20 @@ C_ActionBar.ShouldOverrideBarShowManaBar:
   inputs:
   outputs:
   - name: showManaBar
+    type: boolean
+C_ActionBar.ShouldShowKeyring:
+  inputs:
+  outputs:
+  - name: isKeyringEnabled
+    type: boolean
+C_ActionBar.SpellMatchesActionSpellTypeRestriction:
+  inputs:
+  - name: spellID
+    type: number
+  - name: actionID
+    type: number
+  outputs:
+  - name: actionMatchesSpellTypeRestriction
     type: boolean
 C_ActionBar.ToggleAutoCastPetAction:
   inputs:
@@ -1378,6 +1477,11 @@ C_AreaPoiInfo.IsAreaPOITimed:
   - name: hideTimerInTooltip
     nilable: true
     type: boolean
+C_AreaPoiInfo.MarkAreaPOISeen:
+  inputs:
+  - name: areaPoiID
+    type: number
+  outputs:
 C_ArtifactUI.AddPower:
   inputs:
   - name: powerID
@@ -2211,6 +2315,15 @@ C_AuctionHouse.GetItemKeyRequiredLevel:
   outputs:
   - name: requiredLevel
     type: number
+C_AuctionHouse.GetItemKeySampleLink:
+  inputs:
+  - name: itemKey
+    type:
+      structure: C_AuctionHouse.ItemKey
+  outputs:
+  - name: sampleItemLink
+    nilable: true
+    type: string
 C_AuctionHouse.GetItemSearchResultInfo:
   inputs:
   - name: itemKey
@@ -2851,6 +2964,11 @@ C_AutoComplete.IsRecognizedName:
   outputs:
   - name: isRecognizedName
     type: boolean
+C_AutoLoot.SetUseAutoLootToggle:
+  inputs:
+  - name: useAutoLootToggle
+    type: boolean
+  outputs:
 C_AzeriteEmpoweredItem.CanSelectPower:
   inputs:
   - name: azeriteEmpoweredItemLocation
@@ -3225,6 +3343,17 @@ C_Bank.AutoDepositItemsIntoBank:
     type:
       enum: BankType
   outputs:
+C_Bank.BankBagTypeAndIDToInvSlot:
+  inputs:
+  - name: bankType
+    type:
+      enum: BankType
+  - name: slotIndex
+    type: number
+  outputs:
+  - name: slot
+    nilable: true
+    type: number
 C_Bank.CanDepositMoney:
   inputs:
   - name: bankType
@@ -3310,6 +3439,14 @@ C_Bank.FetchDepositedMoney:
   outputs:
   - name: amount
     type: number
+C_Bank.FetchMaxNumBankTabs:
+  inputs:
+  - name: bankType
+    type:
+      enum: BankType
+  outputs:
+  - name: numPurchasedBankTabs
+    type: number
 C_Bank.FetchNextPurchasableBankTabData:
   inputs:
   - name: bankType
@@ -3380,6 +3517,11 @@ C_Bank.PurchaseBankTab:
     type:
       enum: BankType
   outputs:
+C_Bank.ShouldUsePlayerBagsInBank:
+  inputs:
+  outputs:
+  - name: shouldUsePlayerBagsInBank
+    type: boolean
 C_Bank.UpdateBankTabSettings:
   inputs:
   - name: bankType
@@ -3567,6 +3709,16 @@ C_BattleNet.AreFriendTagsEnabled:
   outputs:
   - name: areFriendTagsEnabled
     type: boolean
+C_BattleNet.AreHighResTexturesInstalled:
+  inputs:
+  outputs:
+  - name: installed
+    type: boolean
+C_BattleNet.AreRealIDFriendsEnabled:
+  inputs:
+  outputs:
+  - name: areRealIDFriendsEnabled
+    type: boolean
 C_BattleNet.AreTitleFriendCustomNamesEnabled:
   inputs:
   outputs:
@@ -3621,6 +3773,14 @@ C_BattleNet.GetCustomTitleFriendName:
   outputs:
   - name: customName
     type: string
+C_BattleNet.GetDefaultTitleWhisperTarget:
+  inputs:
+  - name: id
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: whisperTarget
+    type: string
 C_BattleNet.GetFriendAccountInfo:
   inputs:
   - name: friendIndex
@@ -3653,6 +3813,14 @@ C_BattleNet.GetFriendInviteInfo:
     nilable: true
     type:
       structure: C_BattleNet.BNetFriendInviteInfo
+C_BattleNet.GetFriendLevelFromInviteText:
+  inputs:
+  - name: inviteText
+    type: string
+  outputs:
+  - name: friendLevel
+    type:
+      enum: BattleNetFriendLevel
 C_BattleNet.GetFriendNumGameAccounts:
   inputs:
   - name: friendIndex
@@ -3695,6 +3863,21 @@ C_BattleNet.IsBattleNetFriendsListSupported:
   inputs:
   outputs:
   - name: isBattleNetFriendsListSupported
+    type: boolean
+C_BattleNet.IsFriendTagSupportedForCurrentGameType:
+  inputs:
+  - name: friendTag
+    type:
+      enum: BattleNetFriendTag
+  outputs:
+  - name: isFriendTagSupportedForCurrentGameType
+    type: boolean
+C_BattleNet.IsGameAccountOnSameRealm:
+  inputs:
+  - name: id
+    type: number
+  outputs:
+  - name: isOnSameRealm
     type: boolean
 C_BattleNet.SearchFriends:
   inputs:
@@ -3744,6 +3927,13 @@ C_BattleNet.SetAppearOffline:
   inputs:
   - default: true
     name: isAppearOffline
+    type: boolean
+  outputs:
+C_BattleNet.SetBlocked:
+  inputs:
+  - name: bnetAccountID
+    type: number
+  - name: block
     type: boolean
   outputs:
 C_BattleNet.SetCustomMessage:
@@ -3799,6 +3989,28 @@ C_BlackMarket.IsViewOnly:
 C_BlackMarket.ItemPlaceBid:
 C_BlackMarket.RequestItems:
   inputs:
+  outputs:
+C_BlizzCon2026.GetExperience:
+  inputs:
+  outputs:
+  - name: experience
+    type:
+      enum: Bc26Experience
+C_BlizzCon2026.IsActive:
+  inputs:
+  outputs:
+  - name: isActive
+    type: boolean
+C_BlizzCon2026.IsColdSwapFeatureEnabled:
+  inputs:
+  outputs:
+  - name: isEnabled
+    type: boolean
+C_BlizzCon2026.SetExperience:
+  inputs:
+  - name: experience
+    type:
+      enum: Bc26Experience
   outputs:
 C_Browser.CloseFullscreenBrowser:
   inputs:
@@ -4460,10 +4672,15 @@ C_CatalogShop.BulkRefundDecors:
     type:
       arrayof: string
   outputs:
+C_CatalogShop.BypassAchievementRequirement:
+  inputs:
+  outputs:
+  - name: force
+    type: boolean
 C_CatalogShop.CloseCatalogShopInteraction:
   inputs:
   outputs:
-C_CatalogShop.ConfirmHousingPurchase:
+C_CatalogShop.ConfirmVCProductPurchase:
   inputs:
   - name: productIDs
     type:
@@ -4619,6 +4836,15 @@ C_CatalogShop.GetSectionIDsForCategory:
   - name: sectionIDs
     type:
       arrayof: number
+C_CatalogShop.GetSelectionGroupInfo:
+  inputs:
+  - name: bundleProductID
+    type: number
+  outputs:
+  - name: selectionGroups
+    type:
+      arrayof:
+        structure: C_CatalogShop.CatalogShopSelectionGroupInfo
 C_CatalogShop.GetSpellVisualInfoForMount:
   inputs:
   - name: spellVisualID
@@ -4647,6 +4873,11 @@ C_CatalogShop.HasNewProducts:
   outputs:
   - name: hasNewProducts
     type: boolean
+C_CatalogShop.IsFinishedLoadingVirtualCurrencies:
+  inputs:
+  outputs:
+  - name: isDone
+    type: boolean
 C_CatalogShop.IsProductIncludedInAnyBundle:
   inputs:
   - name: productID
@@ -4669,6 +4900,11 @@ C_CatalogShop.OnLegalPersonalizedOptOutClicked:
   inputs:
   outputs:
 C_CatalogShop.OpenCatalogShopInteractionFromHouse:
+  inputs:
+  outputs:
+  - name: shoppingSessionUUIDStr
+    type: string
+C_CatalogShop.OpenCatalogShopInteractionFromRewards:
   inputs:
   outputs:
   - name: shoppingSessionUUIDStr
@@ -4705,6 +4941,17 @@ C_CatalogShop.PurchaseProduct:
   outputs:
   - name: canPurchase
     type: boolean
+C_CatalogShop.PurchaseProductWithSelectedProducts:
+  inputs:
+  - name: productID
+    type: number
+  - name: selectedProductIDs
+    nilable: true
+    type:
+      arrayof: number
+  outputs:
+  - name: canPurchase
+    type: boolean
 C_CatalogShop.RefreshRefundableDecors:
   inputs:
   outputs:
@@ -4713,6 +4960,13 @@ C_CatalogShop.RefreshVirtualCurrencyBalance:
   - name: currencyCode
     type: string
   outputs:
+C_CatalogShop.ShouldDisplayUsesTemporaryCharactersWarningText:
+  inputs:
+  - name: catalogShopProductId
+    type: number
+  outputs:
+  - name: shouldShow
+    type: boolean
 C_CatalogShop.ShouldShowHousingWarning:
   inputs:
   outputs:
@@ -4723,6 +4977,14 @@ C_CatalogShop.StartHousingVCPurchaseConfirmation:
   - name: productID
     type: number
   outputs:
+C_CatalogShop.ValidateOverrideShopInteraction:
+  inputs:
+  - name: shoppingSessionUUIDStr
+    nilable: true
+    type: string
+  outputs:
+  - name: isValid
+    type: boolean
 C_ChallengeMode.CanUseKeystoneInCurrentMap:
   inputs:
   - name: itemLocation
@@ -4929,6 +5191,7 @@ C_ChallengeMode.StartChallengeMode:
     type: boolean
 C_CharacterServices.ArePaidCharacterTransfersBetweenBnetAccountsEnabled:
 C_CharacterServices.AssignFCMDistribution:
+C_CharacterServices.AssignHCTDistribution:
 C_CharacterServices.AssignNameChangeDistribution:
 C_CharacterServices.AssignPCTDistribution:
 C_CharacterServices.AssignRaceOrFactionChangeDistribution:
@@ -4949,9 +5212,12 @@ C_CharacterServices.GetCharacterServiceDisplayData:
     type: table
 C_CharacterServices.GetCharacterServiceDisplayDataByVASType:
 C_CharacterServices.GetCharacterServiceDisplayInfo:
+C_CharacterServices.GetHardcoreTransferSuperDistrictDestinations:
+C_CharacterServices.GetPaidCharacterTransferSuperDistrictDestinations:
 C_CharacterServices.GetVASDistributions:
 C_CharacterServices.HasRequiredBoostForClassTrial:
 C_CharacterServices.HasRequiredBoostForUnrevoke:
+C_CharacterServices.IsRealmlessRealmSelectionEnabled:
 C_CharacterServices.SetAutomaticBoost:
 C_CharacterServices.SetAutomaticBoostCharacter:
 C_CharacterServicesPublic.ShouldSeeControlPopup:
@@ -5176,6 +5442,13 @@ C_ChatInfo.IsRegionalServiceAvailable:
   outputs:
   - name: available
     type: boolean
+C_ChatInfo.IsSendableAddonMessageType:
+  inputs:
+  - name: chatType
+    type: string
+  outputs:
+  - name: canSendOnChatType
+    type: boolean
 C_ChatInfo.IsTimerunningPlayer:
   inputs:
   - name: playerGUID
@@ -5248,8 +5521,8 @@ C_ChatInfo.SendAddonMessage:
     type: string
   - name: message
     type: string
-  - name: chatType
-    nilable: true
+  - default: PARTY
+    name: chatType
     type: string
   - name: target
     nilable: true
@@ -5264,8 +5537,8 @@ C_ChatInfo.SendAddonMessageLogged:
     type: string
   - name: message
     type: string
-  - name: chatType
-    nilable: true
+  - default: PARTY
+    name: chatType
     type: string
   - name: target
     nilable: true
@@ -5284,8 +5557,8 @@ C_ChatInfo.SendChatMessage:
   inputs:
   - name: message
     type: string
-  - name: chatType
-    nilable: true
+  - default: SAY
+    name: chatType
     type: string
   - name: languageID
     nilable: true
@@ -7967,8 +8240,8 @@ C_Commentator.SendAddonMessage:
     type: string
   - name: message
     type: string
-  - name: chatType
-    nilable: true
+  - default: PARTY
+    name: chatType
     type: string
   - name: target
     nilable: true
@@ -7983,8 +8256,8 @@ C_Commentator.SendAddonMessageLogged:
     type: string
   - name: message
     type: string
-  - name: chatType
-    nilable: true
+  - default: PARTY
+    name: chatType
     type: string
   - name: target
     nilable: true
@@ -9801,6 +10074,11 @@ C_CurrencyInfo.GetPlayerCurrencyCategoryInfo:
   - name: info
     type:
       structure: C_CurrencyInfo.PlayerCurrencyCategoryInfo
+C_CurrencyInfo.GetVcBalanceForTalebound:
+  inputs:
+  outputs:
+  - name: balance
+    type: number
 C_CurrencyInfo.GetWarResourcesCurrencyID:
   inputs:
   outputs:
@@ -10029,6 +10307,11 @@ C_CVar.RegisterCVar:
     nilable: true
     type: string
   outputs:
+C_CVar.RemoveTempCVar:
+  inputs:
+  - name: name
+    type: string
+  outputs:
 C_CVar.ResetTestCVars:
   inputs:
   outputs:
@@ -10055,6 +10338,14 @@ C_CVar.SetCVarBitfield:
   outputs:
   - name: success
     type: boolean
+C_CVar.SetTempCVar:
+  inputs:
+  - name: name
+    type: string
+  - name: value
+    nilable: true
+    type: string
+  outputs:
 C_DamageMeter.GetAvailableCombatSessions:
   inputs:
   outputs:
@@ -10220,6 +10511,11 @@ C_DateAndTime.GetWeeklyResetStartTime:
   outputs:
   - name: seconds
     type: number
+C_DateAndTime.IsDayTime:
+  inputs:
+  outputs:
+  - name: isDayTime
+    type: boolean
 C_DeathInfo.GetCorpseMapPosition:
   inputs:
   - name: uiMapID
@@ -10311,6 +10607,13 @@ C_DelvesUI.GetActiveDelveTier:
   - name: tierInfo
     type:
       structure: C_DelvesUI.TieredEntranceTierInfo
+C_DelvesUI.GetActiveTieredEntranceProgress:
+  inputs:
+  outputs:
+  - name: progress
+    type:
+      arrayof:
+        structure: C_DelvesUI.TieredEntranceProgressInfo
 C_DelvesUI.GetCompanionInfoForActivePlayer:
   inputs:
   outputs:
@@ -10537,6 +10840,11 @@ C_DelvesUI.HasActiveLFGLair:
   outputs:
   - name: result
     type: boolean
+C_DelvesUI.HasActiveTale:
+  inputs:
+  outputs:
+  - name: result
+    type: boolean
 C_DelvesUI.IsDelveEntranceTierEnabled:
   inputs:
   - name: tier
@@ -10559,6 +10867,11 @@ C_DelvesUI.IsInLair:
   outputs:
   - name: result
     type: boolean
+C_DelvesUI.IsPartyLeaderInTaleInstance:
+  inputs:
+  outputs:
+  - name: result
+    type: boolean
 C_DelvesUI.IsTraitTreeForCompanion:
   inputs:
   - name: traitTreeID
@@ -10566,6 +10879,9 @@ C_DelvesUI.IsTraitTreeForCompanion:
   outputs:
   - name: isForCompanion
     type: boolean
+C_DelvesUI.RequestClearActiveTale:
+  inputs:
+  outputs:
 C_DelvesUI.RequestPartyEligibilityForDelveTiers:
   inputs:
   - name: mapID
@@ -10601,11 +10917,11 @@ C_Discord.GetDiscordUserID:
   inputs:
   outputs:
   - name: userID
-    type: string
+    type: number
 C_Discord.GetDiscordUserName:
   inputs:
   - name: userID
-    type: string
+    type: number
   outputs:
   - name: userName
     type: string
@@ -10683,6 +10999,11 @@ C_Discord.IsUserOAuthed:
   outputs:
   - name: hasOAuth
     type: boolean
+C_Discord.IsVoiceEnabled:
+  inputs:
+  outputs:
+  - name: enabled
+    type: boolean
 C_Discord.RefreshAuth:
   inputs:
   outputs:
@@ -10700,6 +11021,13 @@ C_Discord.UpdateDiscordServers:
 C_Discord.UpdateGuildLobby:
   inputs:
   outputs:
+C_DuelInfo.GetDuelerInfo:
+  inputs:
+  outputs:
+  - name: duelerGuid
+    type: string
+  - name: realLevel
+    type: number
 C_DurationUtil.CreateDuration:
   inputs:
   outputs:
@@ -10810,6 +11138,11 @@ C_EditMode.GetAccountSettings:
     type:
       arrayof:
         structure: C_EditMode.EditModeSettingInfo
+C_EditMode.GetEditModeDefaultLayout:
+  inputs:
+  outputs:
+  - name: defaultLayout
+    type: number
 C_EditMode.GetLayouts:
   inputs:
   outputs:
@@ -11788,6 +12121,11 @@ C_ExpansionTrial.OnTrialLevelUpDialogClicked:
 C_ExpansionTrial.OnTrialLevelUpDialogShown:
   inputs:
   outputs:
+C_ExternalEventURL.CanShow:
+  inputs:
+  outputs:
+  - name: canShow
+    type: boolean
 C_ExternalEventURL.HasURL:
   inputs:
   outputs:
@@ -11801,6 +12139,57 @@ C_ExternalEventURL.IsNew:
 C_ExternalEventURL.LaunchURL:
   inputs:
   outputs:
+C_Flyout.FlyoutHasSpell:
+  inputs:
+  - name: flyoutID
+    type: number
+  - name: spellID
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: hasSpell
+    type: boolean
+C_Flyout.GetFlyoutID:
+  inputs:
+  - name: index
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: flyoutID
+    type: number
+C_Flyout.GetFlyoutInfo:
+  inputs:
+  - name: flyoutID
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: info
+    type:
+      structure: C_Flyout.FlyoutInfo
+C_Flyout.GetFlyoutSlotInfo:
+  inputs:
+  - name: flyoutID
+    type: number
+  - name: slotIndex
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: slotInfo
+    type:
+      structure: C_Flyout.FlyoutSlotInfo
+C_Flyout.GetFlyoutTexture:
+  inputs:
+  - name: flyoutID
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: textureID
+    type: number
+C_Flyout.GetNumFlyouts:
+  inputs:
+  outputs:
+  - name: numFlyouts
+    type: number
 C_FogOfWar.GetFogOfWarForMap:
   inputs:
   - name: uiMapID
@@ -11934,6 +12323,13 @@ C_FriendList.GetWhoInfo:
   - name: info
     type:
       structure: C_FriendList.WhoInfo
+C_FriendList.GetWhoRaceFilters:
+  inputs:
+  outputs:
+  - name: filters
+    type:
+      arrayof:
+        structure: C_FriendList.WhoFilter
 C_FriendList.IsFriend:
   inputs:
   - name: guid
@@ -11986,6 +12382,10 @@ C_FriendList.SendWho:
   - name: origin
     nilable: true
     type: number
+  - name: filters
+    nilable: true
+    type:
+      structure: C_FriendList.SendWhoFilters
   outputs:
 C_FriendList.SetFriendNotes:
   inputs:
@@ -12025,6 +12425,9 @@ C_FriendList.SortWho:
   inputs:
   - name: sorting
     type: string
+  - name: ascending
+    nilable: true
+    type: boolean
   outputs:
 C_FunctionContainers.CreateCallback:
   impl: C_FunctionContainers.CreateCallback
@@ -12036,6 +12439,21 @@ C_FunctionContainers.CreateCallback:
     type:
       luaobject: LuaFunctionContainer
   usage: C_FunctionContainers.CreateCallback(func)
+C_GameModeExpBar.GetCurrentLevel:
+  inputs:
+  outputs:
+  - name: level
+    type: number
+C_GameModeExpBar.GetCurrentXP:
+  inputs:
+  outputs:
+  - name: xp
+    type: number
+C_GameModeExpBar.GetMaxXPForLevel:
+  inputs:
+  outputs:
+  - name: maxXP
+    type: number
 C_GamePad.AddSDLMapping:
   inputs:
   - name: platform
@@ -12108,6 +12526,11 @@ C_GamePad.GetAllDeviceIDs:
   - name: deviceIDs
     type:
       arrayof: number
+C_GamePad.GetAllowHoverEventsWithFreeLook:
+  inputs:
+  outputs:
+  - name: enabled
+    type: boolean
 C_GamePad.GetCombinedDeviceID:
   inputs:
   outputs:
@@ -12162,6 +12585,11 @@ C_GamePad.IsEnabled:
   outputs:
   - name: enabled
     type: boolean
+C_GamePad.SetAllowHoverEventsWithFreeLook:
+  inputs:
+  - name: enable
+    type: boolean
+  outputs:
 C_GamePad.SetConfig:
   inputs:
   - name: config
@@ -12192,6 +12620,60 @@ C_GamePad.StickIndexToConfigName:
 C_GamePad.StopVibration:
   inputs:
   outputs:
+C_GamepadTargeting.Disable:
+  inputs:
+  outputs:
+  - name: targetAlreadySelected
+    type: boolean
+C_GamepadTargeting.Enable:
+  inputs:
+  outputs:
+C_GamepadTargeting.SetFilter:
+  inputs:
+  - name: filter
+    type:
+      enum: GamepadTargetingFilters
+  outputs:
+C_GamepadUI.GetFirstGamepadActionBarStorageSlotIndexForActiveStance:
+  inputs:
+  outputs:
+  - name: activeStanceFirstGamepadStorageSlotIndex
+    nilable: true
+    type: number
+C_GamepadUI.GetFirstGamepadActionStorageSlotIndex:
+  inputs:
+  outputs:
+  - name: firstGamepadActionStorageSlotIndex
+    type: number
+C_GamepadUI.GetFirstGamepadPetActionStorageSlotIndex:
+  inputs:
+  outputs:
+  - name: firstGamepadPetActionStorageSlotID
+    type: number
+C_GamepadUI.IsValidGamepadActionStorageSlotIndex:
+  inputs:
+  - name: gamepadActionStorageSlotIndex
+    type: number
+  outputs:
+  - name: isValid
+    type: boolean
+C_GamepadUI.IsValidGamepadPossessBarStorageSlotIndex:
+  inputs:
+  - name: gamepadPossessBarStorageSlotIndex
+    type: number
+  outputs:
+  - name: isValid
+    type: boolean
+C_GameRules.AccountHasSDEnabled:
+  inputs:
+  outputs:
+  - name: isSDEnabled
+    type: boolean
+C_GameRules.AlreadyShownOnce:
+  inputs:
+  outputs:
+  - name: alreadyShownOnce
+    type: boolean
 C_GameRules.AutoConnectToGameModeRealm:
   inputs:
   - name: gameModeRecordID
@@ -12210,6 +12692,19 @@ C_GameRules.GetActiveGameMode:
   - name: gameMode
     type:
       enum: GameMode
+C_GameRules.GetActiveGameModeForSplashScreen:
+  inputs:
+  outputs:
+  - name: activeGameModeForSplashScreen
+    nilable: true
+    type:
+      enum: GameMode
+C_GameRules.GetActiveGameModeRecIdForSplashScreen:
+  inputs:
+  outputs:
+  - name: activeGameModeRecIdForSplashScreen
+    nilable: true
+    type: number
 C_GameRules.GetCurrentEventRealmQueues:
   inputs:
   outputs:
@@ -12235,6 +12730,13 @@ C_GameRules.GetDisplayedGameModeRecordIDAtIndex:
   outputs:
   - name: gameModeRecordID
     type: number
+C_GameRules.GetForeverExperiencePreset:
+  inputs:
+  outputs:
+  - name: preset
+    nilable: true
+    type:
+      enum: ForeverExperiencePreset
 C_GameRules.GetGameModeDisplayInfoByRecordID:
   inputs:
   - name: gameModeRecordID
@@ -12281,6 +12783,11 @@ C_GameRules.GetNumDisplayedGameModes:
   outputs:
   - name: numDisplayedGameModes
     type: number
+C_GameRules.IsAccountKeyBindingsEnabled:
+  inputs:
+  outputs:
+  - name: active
+    type: boolean
 C_GameRules.IsCharacterlessLoginActive:
   inputs:
   outputs:
@@ -12308,6 +12815,11 @@ C_GameRules.IsGameRuleActive:
   outputs:
   - name: isActive
     type: boolean
+C_GameRules.IsHardcoreActive:
+  inputs:
+  outputs:
+  - name: active
+    type: boolean
 C_GameRules.IsMultiActionBarVisibilityForced:
   inputs:
   outputs:
@@ -12323,6 +12835,21 @@ C_GameRules.IsPlunderstorm:
   outputs:
   - name: active
     type: boolean
+C_GameRules.IsRewardsShopEnabled:
+  inputs:
+  outputs:
+  - name: enabled
+    type: boolean
+C_GameRules.IsSDHDToggleEnabled:
+  inputs:
+  outputs:
+  - name: isEnabled
+    type: boolean
+C_GameRules.IsSelfFoundAllowed:
+  inputs:
+  outputs:
+  - name: active
+    type: boolean
 C_GameRules.IsStandard:
   inputs:
   outputs:
@@ -12332,6 +12859,36 @@ C_GameRules.IsWoWHack:
   inputs:
   outputs:
   - name: active
+    type: boolean
+C_GameRules.SetAlreadyShownOnce:
+  inputs:
+  - name: alreadyShownOnce
+    type: boolean
+  outputs:
+C_GameRules.SetForeverExperiencePresetPostLogin:
+  inputs:
+  - name: preset
+    type:
+      enum: ForeverExperiencePreset
+  outputs:
+C_GameRules.SetForeverExperiencePresetPreLogin:
+  inputs:
+  - name: preset
+    type:
+      enum: ForeverExperiencePreset
+  outputs:
+C_GameRules.SetSDHDToggleValue:
+  inputs:
+  - name: setToSD
+    type: boolean
+  - name: usageLocation
+    type:
+      enum: SdToggleUsageLocationUI
+  outputs:
+C_GameRules.ShouldShowGameModeSplashScreen:
+  inputs:
+  outputs:
+  - name: shouldShowGameModeSplashScreen
     type: boolean
 C_Garrison.AddFollowerToMission:
   inputs:
@@ -13125,6 +13682,28 @@ C_GuildInfo.GetMOTD:
   outputs:
   - name: motd
     type: string
+C_GuildInfo.GetPreferredPlaySettings:
+  inputs:
+  outputs:
+  - name: loaded
+    type: boolean
+  - name: preferredLocaleID
+    type: number
+  - name: preferredDatacenterLocalityID
+    type: number
+  - name: lastPreferredLocaleChangeDate
+    type: number
+  - name: lastPreferredDatacenterLocalityChangeDate
+    type: number
+  - name: changeCooldownDays
+    type: number
+C_GuildInfo.GetPreferredPlaySettingsFeatures:
+  inputs:
+  outputs:
+  - name: canChangeLocale
+    type: boolean
+  - name: canChangeDatacenterLocality
+    type: boolean
 C_GuildInfo.GuildControlGetRankFlags:
   inputs:
   - name: rankOrder
@@ -13240,6 +13819,11 @@ C_GuildInfo.RequestGuildRename:
 C_GuildInfo.RequestGuildRenameRefund:
   inputs:
   outputs:
+C_GuildInfo.RequestPreferredPlaySettings:
+  inputs:
+  outputs:
+  - name: startedSuccessfully
+    type: boolean
 C_GuildInfo.RequestRenameNameCheck:
   inputs:
   - name: desiredName
@@ -13281,6 +13865,17 @@ C_GuildInfo.SetNote:
   - name: isPublic
     type: boolean
   outputs:
+C_GuildInfo.SetPreferredPlaySettings:
+  inputs:
+  - default: 0
+    name: preferredLocaleID
+    type: number
+  - default: 0
+    name: preferredDatacenterLocalityID
+    type: number
+  outputs:
+  - name: startedSuccessfully
+    type: boolean
 C_GuildInfo.Uninvite:
   inputs:
   - name: name
@@ -13372,6 +13967,11 @@ C_HeirloomInfo.AreAllSourceFiltersChecked:
   inputs:
   outputs:
   - name: areAllSourceFiltersChecked
+    type: boolean
+C_HeirloomInfo.HeirloomsAvailable:
+  inputs:
+  outputs:
+  - name: areHeirloomsAvailable
     type: boolean
 C_HeirloomInfo.IsHeirloomSourceValid:
   inputs:
@@ -13808,6 +14408,13 @@ C_Housing.IsOnNeighborhoodMap:
   outputs:
   - name: isOnNeighborhoodMap
     type: boolean
+C_Housing.IsVisitCodeValid:
+  inputs:
+  - name: visitCode
+    type: string
+  outputs:
+  - name: isValid
+    type: boolean
 C_Housing.LeaveHouse:
   inputs:
   outputs:
@@ -13851,8 +14458,16 @@ C_Housing.RequestHouseFinderNeighborhoodData:
   - name: neighborhoodName
     type: string
   outputs:
+C_Housing.RequestNewVisitCode:
+  inputs:
+  outputs:
 C_Housing.RequestPlayerCharacterList:
   inputs:
+  outputs:
+C_Housing.RequestVisitCodeInfo:
+  inputs:
+  - name: visitCode
+    type: string
   outputs:
 C_Housing.ResetHouse:
   inputs:
@@ -13925,6 +14540,11 @@ C_Housing.VisitHouse:
   - name: plotID
     type: number
   outputs:
+C_Housing.VisitVisitCode:
+  inputs:
+  - name: visitCode
+    type: string
+  outputs:
 C_HousingBasicMode.CancelActiveEditing:
   inputs:
   outputs:
@@ -13951,6 +14571,11 @@ C_HousingBasicMode.GetSelectedDecorInfo:
     nilable: true
     type:
       structure: HousingDecorInstanceInfo
+C_HousingBasicMode.IsAnythingSelected:
+  inputs:
+  outputs:
+  - name: hasSelection
+    type: boolean
 C_HousingBasicMode.IsDecorSelected:
   inputs:
   outputs:
@@ -14385,6 +15010,11 @@ C_HousingCatalog.PromotePreviewDecor:
   outputs:
   - name: success
     type: boolean
+C_HousingCatalog.PurchaseDecor:
+  inputs:
+  - name: decorID
+    type: number
+  outputs:
 C_HousingCatalog.RequestHousingMarketInfoRefresh:
   inputs:
   outputs:
@@ -14648,7 +15278,20 @@ C_HousingDecor.AnyDecorPlacedInRoom:
 C_HousingDecor.CancelActiveEditing:
   inputs:
   outputs:
+C_HousingDecor.CanCopyTargetDecor:
+  inputs:
+  outputs:
+  - name: canCopy
+    type: boolean
+C_HousingDecor.CanSelectionBeGrouped:
+  inputs:
+  outputs:
+  - name: canGroup
+    type: boolean
 C_HousingDecor.CommitDecorMovement:
+  inputs:
+  outputs:
+C_HousingDecor.CopyTargetDecor:
   inputs:
   outputs:
 C_HousingDecor.EnterPreviewState:
@@ -14657,6 +15300,13 @@ C_HousingDecor.EnterPreviewState:
 C_HousingDecor.ExitPreviewState:
   inputs:
   outputs:
+C_HousingDecor.GetAllHoveredDecorGUIDs:
+  inputs:
+  mayreturnnothing: true
+  outputs:
+  - name: decorGUIDs
+    type:
+      arrayof: string
 C_HousingDecor.GetAllMaxPlacementBudgets:
   inputs:
   outputs:
@@ -14675,6 +15325,13 @@ C_HousingDecor.GetAllPlacedDecor:
     type:
       arrayof:
         structure: C_HousingDecor.HousingDecorInstanceListEntry
+C_HousingDecor.GetAllSelectedDecorGUIDs:
+  inputs:
+  mayreturnnothing: true
+  outputs:
+  - name: decorGUIDs
+    type:
+      arrayof: string
 C_HousingDecor.GetAllSpentPlacementBudgets:
   inputs:
   outputs:
@@ -14684,6 +15341,13 @@ C_HousingDecor.GetAllSpentPlacementBudgets:
       arrayof: number
   - name: exteriorSpentBudgets
     nilable: true
+    type:
+      arrayof: number
+C_HousingDecor.GetCopyTargetDecorDyeItems:
+  inputs:
+  mayreturnnothing: true
+  outputs:
+  - name: dyeItemCounts
     type:
       arrayof: number
 C_HousingDecor.GetDecorAssignedPetName:
@@ -14765,6 +15429,15 @@ C_HousingDecor.GetNumPreviewDecor:
   outputs:
   - name: numDecor
     type: number
+C_HousingDecor.GetPlacedListInfoForDecor:
+  inputs:
+  - name: decorGUID
+    type: string
+  outputs:
+  - name: placedDecorInfo
+    nilable: true
+    type:
+      structure: C_HousingDecor.HousingDecorInstanceListEntry
 C_HousingDecor.GetSelectedDecorDebugInfo:
 C_HousingDecor.GetSelectedDecorInfo:
   inputs:
@@ -14785,6 +15458,11 @@ C_HousingDecor.GetSpentPlacementBudget:
   - name: totalCost
     nilable: true
     type: number
+C_HousingDecor.HasCopiedDecor:
+  inputs:
+  outputs:
+  - name: hasCopy
+    type: boolean
 C_HousingDecor.HasMaxPlacementBudget:
   inputs:
   outputs:
@@ -14794,6 +15472,16 @@ C_HousingDecor.IsDecorSelected:
   inputs:
   outputs:
   - name: hasSelectedDecor
+    type: boolean
+C_HousingDecor.IsGridEnabled:
+  inputs:
+  outputs:
+  - name: gridEnabled
+    type: boolean
+C_HousingDecor.IsGridSnapEnabled:
+  inputs:
+  outputs:
+  - name: isGridSnapEnabled
     type: boolean
 C_HousingDecor.IsGridVisible:
   inputs:
@@ -14828,6 +15516,14 @@ C_HousingDecor.IsPreviewState:
   outputs:
   - name: isPreviewState
     type: boolean
+C_HousingDecor.IsSelectionGrouped:
+  inputs:
+  outputs:
+  - name: isGrouped
+    type: boolean
+C_HousingDecor.PasteCopiedDecor:
+  inputs:
+  outputs:
 C_HousingDecor.RemovePlacedDecorEntry:
   inputs:
   - name: decorGUID
@@ -14835,6 +15531,16 @@ C_HousingDecor.RemovePlacedDecorEntry:
   outputs:
 C_HousingDecor.RemoveSelectedDecor:
   inputs:
+  outputs:
+C_HousingDecor.SetGridEnabled:
+  inputs:
+  - name: gridEnabled
+    type: boolean
+  outputs:
+C_HousingDecor.SetGridSnapEnabled:
+  inputs:
+  - name: isGridSnapEnabled
+    type: boolean
   outputs:
 C_HousingDecor.SetGridVisible:
   inputs:
@@ -14854,6 +15560,14 @@ C_HousingDecor.SetPlacedDecorEntrySelected:
     type: string
   - name: selected
     type: boolean
+  outputs:
+C_HousingDecor.ToggleGroupSelectedDecor:
+  inputs:
+  outputs:
+C_HousingDecor.UngroupDecor:
+  inputs:
+  - name: decorGUID
+    type: string
   outputs:
 C_HousingExpertMode.CancelActiveEditing:
   inputs:
@@ -14894,6 +15608,11 @@ C_HousingExpertMode.GetSelectedDecorInfo:
     nilable: true
     type:
       structure: HousingDecorInstanceInfo
+C_HousingExpertMode.IsAnythingSelected:
+  inputs:
+  outputs:
+  - name: hasSelection
+    type: boolean
 C_HousingExpertMode.IsDecorSelected:
   inputs:
   outputs:
@@ -14948,6 +15667,25 @@ C_HousingExpertMode.SetPrecisionSubmode:
   - name: subMode
     type:
       enum: HousingPrecisionSubmode
+  outputs:
+C_HousingGuestbook.DeleteFromGuestbook:
+  inputs:
+  - name: messageID
+    type: number
+  outputs:
+C_HousingGuestbook.GetGuestbookAvailability:
+  inputs:
+  outputs:
+  - name: result
+    type:
+      enum: HousingResult
+C_HousingGuestbook.RequestGuestbookEntries:
+  inputs:
+  outputs:
+C_HousingGuestbook.SignGuestbook:
+  inputs:
+  - name: message
+    type: string
   outputs:
 C_HousingInspectMode.EnterInspectMode:
   inputs:
@@ -15349,6 +16087,101 @@ C_HousingNeighborhood.TryMoveHouse:
 C_HousingNeighborhood.TryPurchasePlot:
   inputs:
   outputs:
+C_HousingShowcase.ClaimShowcaseRewards:
+  inputs:
+  outputs:
+C_HousingShowcase.ConfirmPendingVote:
+  inputs:
+  outputs:
+C_HousingShowcase.DeletePlayerShowcaseSubmission:
+  inputs:
+  - name: showcaseEntryID
+    type: number
+  outputs:
+C_HousingShowcase.GetAllShowcaseNeighborhoods:
+  inputs:
+  outputs:
+  - name: neighborhoods
+    type:
+      arrayof:
+        structure: C_HousingShowcase.HousingNeighborhoodMap
+C_HousingShowcase.GetAllShowcaseStyleTags:
+  inputs:
+  outputs:
+  - name: showcaseStyleTags
+    type:
+      arrayof:
+        structure: C_HousingShowcase.HousingShowcaseStyleTagInfo
+C_HousingShowcase.GetShowcaseEventTimeLeftSeconds:
+  inputs:
+  - name: showcaseEventID
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: secondsLeft
+    type: number
+C_HousingShowcase.GetShowcaseInfo:
+  inputs:
+  - name: showcaseEventID
+    type: number
+  outputs:
+  - name: showcaseInfo
+    nilable: true
+    type:
+      structure: C_HousingShowcase.HousingShowcaseInfo
+C_HousingShowcase.LeaveShowcase:
+  inputs:
+  outputs:
+C_HousingShowcase.RequestActiveShowcaseEvents:
+  inputs:
+  outputs:
+C_HousingShowcase.RequestCheckShowcaseRewards:
+  inputs:
+  outputs:
+C_HousingShowcase.RequestPlayerShowcaseSubmission:
+  inputs:
+  - name: showcaseEventID
+    type: number
+  outputs:
+C_HousingShowcase.RequestShowcaseEntries:
+  inputs:
+  - name: showcaseEventID
+    type: number
+  outputs:
+C_HousingShowcase.RequestTestShowcaseEntries:
+  inputs:
+  outputs:
+C_HousingShowcase.ResetShowcaseData:
+  inputs:
+  outputs:
+C_HousingShowcase.SetShowcaseFilters:
+  inputs:
+  - name: showcaseEventID
+    type: number
+  - name: sortType
+    type: number
+  - name: neighborhoodMapIDs
+    type:
+      arrayof: number
+  - name: styleTagIDs
+    type:
+      arrayof: number
+  - name: searchText
+    type: string
+  outputs:
+C_HousingShowcase.SubmitToShowcase:
+  inputs:
+  - name: showcaseEventID
+    type: number
+  - name: styleTagIDs
+    type:
+      arrayof: number
+  outputs:
+C_HousingShowcase.VisitShowcaseEntry:
+  inputs:
+  - name: showcaseEntryID
+    type: number
+  outputs:
 C_ImmersiveInteraction.HasImmersiveInteraction:
   inputs:
   outputs:
@@ -15369,6 +16202,12 @@ C_IncomingSummon.IncomingSummonStatus:
   - name: status
     type:
       enum: SummonStatus
+C_InputInterfaceStyle.GetCurrentStyle:
+  inputs:
+  outputs:
+  - name: style
+    type:
+      enum: InputDeviceInterfaceType
 C_InstanceEncounter.IsEncounterInProgress:
   inputs:
   outputs:
@@ -15780,11 +16619,21 @@ C_Item.CanViewItemPowers:
 C_Item.ConfirmBindOnUse:
   inputs:
   outputs:
+C_Item.ConfirmDeleteItem:
+  inputs:
+  - name: itemGUID
+    type: string
+  outputs:
 C_Item.ConfirmNoRefundOnUse:
   inputs:
   outputs:
 C_Item.ConfirmOnUse:
   inputs:
+  outputs:
+C_Item.DeleteItem:
+  inputs:
+  - name: itemGUID
+    type: string
   outputs:
 C_Item.DoesItemContainSpec:
   inputs:
@@ -16314,6 +17163,14 @@ C_Item.GetItemQualityColor:
     type: number
   - name: qualityString
     type: string
+C_Item.GetItemSetFlags:
+  inputs:
+  - name: setID
+    type: number
+  outputs:
+  - name: flags
+    nilable: true
+    type: number
 C_Item.GetItemSetInfo:
   inputs:
   - name: setID
@@ -16442,6 +17299,16 @@ C_Item.GetStackCount:
   outputs:
   - name: stackCount
     type: number
+C_Item.GetWeaponEnchantInfo:
+  inputs:
+  - name: weaponSlot
+    type:
+      enum: WeaponSlot
+  outputs:
+  - name: enchants
+    type:
+      arrayof:
+        structure: C_Item.WeaponEnchantInfo
 C_Item.IsAnimaItemByID:
   inputs:
   - name: itemInfo
@@ -17093,6 +17960,21 @@ C_KeyBindings.IsBindingContextActive:
   outputs:
   - name: isActive
     type: boolean
+C_KeyBindings.SetOverrideBindingSignal:
+  inputs:
+  - name: owner
+    type:
+      uiobject: Region
+  - name: isPriority
+    type: boolean
+  - name: key
+    type: string
+  - name: frameName
+    type: string
+  - name: argument
+    nilable: true
+    type: string
+  outputs:
 C_KeyBindings.SetTurnStrafeStyle:
   inputs:
   - name: style
@@ -17102,6 +17984,33 @@ C_KeyBindings.SetTurnStrafeStyle:
 C_KeyBindings.UpdateTurnStrafeBindingsForCharacter:
   inputs:
   outputs:
+C_LegacySystem.GetCurrentLegacyPoints:
+  inputs:
+  outputs:
+  - name: level
+    type: number
+C_LegacySystem.GetLegacyRewardTrackData:
+  inputs:
+  outputs:
+  - name: data
+    type:
+      structure: C_LegacySystem.LegacyRewardTrackData
+C_LegacySystem.GetLegacyRewardTrackLevels:
+  inputs:
+  outputs:
+  - name: levels
+    type:
+      arrayof:
+        structure: C_LegacySystem.LegacyRewardTrackLevelInfo
+C_LegacySystem.GetLegacyRewardTrackRewardsForLevel:
+  inputs:
+  - name: level
+    type: number
+  outputs:
+  - name: rewards
+    type:
+      arrayof:
+        structure: C_LegacySystem.LegacyRewardTrackRewardInfo
 C_LegendaryCrafting.CloseRuneforgeInteraction:
   inputs:
   outputs:
@@ -17488,6 +18397,9 @@ C_LFGInfo.IsLFREnabled:
   outputs:
   - name: enabled
     type: boolean
+C_LFGInfo.LeaveInstanceBySpell:
+  inputs:
+  outputs:
 C_LFGList.AcceptInvite:
 C_LFGList.ApplyToGroup:
 C_LFGList.CanActiveEntryUseAutoAccept:
@@ -17995,6 +18907,31 @@ C_LFGList.ValidateRequiredPvpRatingForActivity:
   outputs:
   - name: passes
     type: boolean
+C_LFGListRoles.GetRoles:
+  inputs:
+  mayreturnnothing: true
+  outputs:
+  - name: roles
+    type:
+      structure: LFGRoles
+C_LFGListRoles.GetSavedRoles:
+  inputs:
+  mayreturnnothing: true
+  outputs:
+  - name: roles
+    type:
+      structure: LFGRoles
+C_LFGListRoles.SetRoles:
+  inputs:
+  - name: roles
+    type:
+      structure: LFGRoles
+  - default: false
+    name: limitToClassRoles
+    type: boolean
+  outputs:
+  - name: success
+    type: boolean
 C_LimitedInput.LimitedInputAllowed:
   inputs:
   - name: type
@@ -18084,6 +19021,9 @@ C_Loot.IsLegacyLootModeEnabled:
   outputs:
   - name: isLegacyLootModeEnabled
     type: boolean
+C_LootFrame.TryAutoLoot:
+  inputs:
+  outputs:
 C_LootHistory.GetAllEncounterInfos:
   inputs:
   outputs:
@@ -18120,7 +19060,7 @@ C_LootHistory.GetSortedInfoForDrop:
   inputs:
   - name: encounterID
     type: number
-  - name: lootListID
+  - name: lootListKey
     type: number
   outputs:
   - name: info
@@ -18308,6 +19248,11 @@ C_Mail.HasInboxMoney:
   outputs:
   - name: inboxItemHasMoneyAttached
     type: boolean
+C_Mail.IsCODEnabled:
+  inputs:
+  outputs:
+  - name: isCODEnabled
+    type: boolean
 C_Mail.IsCommandPending:
   inputs:
   outputs:
@@ -18343,6 +19288,15 @@ C_MajorFactions.GetMajorFactionIDs:
   - name: majorFactionIDs
     type:
       arrayof: number
+C_MajorFactions.GetMajorFactionProgressionInfo:
+  inputs:
+  - name: majorFactionID
+    type: number
+  outputs:
+  - name: data
+    nilable: true
+    type:
+      structure: C_MajorFactions.MajorFactionProgressionInfo
 C_MajorFactions.GetMajorFactionRenownInfo:
   inputs:
   - name: majorFactionID
@@ -18377,6 +19331,15 @@ C_MajorFactions.GetRenownRewardsForLevel:
     type:
       arrayof:
         structure: C_MajorFactions.MajorFactionRenownRewardInfo
+C_MajorFactions.GetTotalReputationForRenownLevel:
+  inputs:
+  - name: majorFactionID
+    type: number
+  - name: renownLevel
+    type: number
+  outputs:
+  - name: totalReputation
+    type: number
 C_MajorFactions.HasMaximumRenown:
   inputs:
   - name: majorFactionID
@@ -18819,6 +19782,20 @@ C_MapExplorationInfo.GetExploredMapTextures:
     type:
       arrayof:
         structure: C_MapExplorationInfo.UiMapExplorationInfo
+C_MawBuffs.GetMawBuff:
+  inputs:
+  - name: index
+    type: number
+  outputs:
+  - name: aura
+    nilable: true
+    type:
+      structure: AuraData
+C_MawBuffs.HasAnyMawBuffs:
+  inputs:
+  outputs:
+  - name: hasAny
+    type: boolean
 C_MerchantFrame.GetBuybackItemID:
   inputs:
   - name: buybackSlotIndex
@@ -18873,6 +19850,8 @@ C_Minimap.ClearAllTracking:
   outputs:
 C_Minimap.ClearMinimapInsetInfo:
   inputs:
+  - name: id
+    type: string
   outputs:
 C_Minimap.GetDefaultTrackingValue:
   inputs:
@@ -18986,12 +19965,16 @@ C_Minimap.SetIgnoreRotateMinimap:
   outputs:
 C_Minimap.SetMinimapInsetInfo:
   inputs:
+  - name: id
+    type: string
   - name: minAngle
     type: number
   - name: maxAngle
     type: number
   - name: scalar
     type: number
+  - name: isCircular
+    type: boolean
   outputs:
 C_Minimap.SetTracking:
   inputs:
@@ -19359,6 +20342,11 @@ C_MountJournal.GetNumMountsNeedingFanfare:
   outputs:
   - name: numMountsNeedingFanfare
     type: number
+C_MountJournal.HasDisplayableMount:
+  inputs:
+  outputs:
+  - name: hasMount
+    type: boolean
 C_MountJournal.IsDragonridingUnlocked:
   inputs:
   outputs:
@@ -19409,6 +20397,11 @@ C_MountJournal.IsValidTypeFilter:
     type: number
   outputs:
   - name: isValid
+    type: boolean
+C_MountJournal.MountEquipmentAvailable:
+  inputs:
+  outputs:
+  - name: isMountEquipmentAvailable
     type: boolean
 C_MountJournal.NeedsFanfare:
   inputs:
@@ -19479,6 +20472,12 @@ C_MountJournal.SummonByID:
 C_MountJournal.SwapDynamicFlightMode:
   inputs:
   outputs:
+C_MultiSelect.OnMouseDown:
+  inputs:
+  outputs:
+C_MultiSelect.OnMouseUp:
+  inputs:
+  outputs:
 C_MythicPlus.GetCurrentAffixes:
   inputs:
   mayreturnnothing: true
@@ -19515,6 +20514,21 @@ C_MythicPlus.GetEndOfRunGearSequenceLevel:
   - name: sequenceLevel
     nilable: true
     type: number
+C_MythicPlus.GetEstimatedPercentile:
+  inputs:
+  - name: specID
+    type: number
+  outputs:
+  - name: percentile
+    nilable: true
+    type: number
+C_MythicPlus.GetEstimatedRatingThresholds:
+  inputs:
+  outputs:
+  - name: thresholds
+    type:
+      arrayof:
+        structure: C_MythicPlus.MythicPlusRatingThreshold
 C_MythicPlus.GetLastWeeklyBestInformation:
   inputs:
   mayreturnnothing: true
@@ -19607,6 +20621,20 @@ C_MythicPlus.GetSeasonBestMythicRatingFromThisExpansion:
     type: number
   - name: bestSeason
     type: number
+C_MythicPlus.GetSeasonRatingAchievements:
+  inputs:
+  outputs:
+  - name: achievements
+    type:
+      arrayof:
+        structure: C_MythicPlus.MythicPlusRatingAchievement
+C_MythicPlus.GetSeasonRatingRewards:
+  inputs:
+  outputs:
+  - name: rewards
+    type:
+      arrayof:
+        structure: C_MythicPlus.MythicPlusRatingRewardInfo
 C_MythicPlus.GetWeeklyBestForMap:
   inputs:
   - name: mapChallengeModeID
@@ -19728,6 +20756,13 @@ C_NamePlateManager.SetNamePlateSimplified:
   - name: isSimplified
     type: boolean
   outputs:
+C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator:
+  inputs:
+  - name: fullName
+    type: string
+  outputs:
+  - name: result
+    type: string
 C_Navigation.GetDistance:
   inputs:
   outputs:
@@ -19827,6 +20862,15 @@ C_NeighborhoodInitiative.GetNeighborhoodInitiativeInfo:
     nilable: true
     type:
       structure: C_NeighborhoodInitiative.NeighborhoodInitiativeInfo
+C_NeighborhoodInitiative.GetNeighborhoodInitiativeInfoByGUID:
+  inputs:
+  - name: neighborhoodGUID
+    type: string
+  outputs:
+  - name: info
+    nilable: true
+    type:
+      structure: C_NeighborhoodInitiative.NeighborhoodInitiativeInfo
 C_NeighborhoodInitiative.GetRequiredLevel:
   inputs:
   outputs:
@@ -19838,6 +20882,20 @@ C_NeighborhoodInitiative.GetTrackedInitiativeTasks:
   - name: trackedInitiativeTasks
     type:
       structure: C_NeighborhoodInitiative.InitiativeTasksTracked
+C_NeighborhoodInitiative.HouseHasRewards:
+  inputs:
+  - name: houseGUID
+    type: string
+  outputs:
+  - name: hasRewards
+    type: boolean
+C_NeighborhoodInitiative.IsActiveNeighborhood:
+  inputs:
+  - name: neighborhoodGUID
+    type: string
+  outputs:
+  - name: isActive
+    type: boolean
 C_NeighborhoodInitiative.IsInitiativeEnabled:
   inputs:
   outputs:
@@ -19905,6 +20963,11 @@ C_NewItems.RemoveNewItem:
   - name: slotIndex
     type: number
   outputs:
+C_PaperDollInfo.AmmoNeeded:
+  inputs:
+  outputs:
+  - name: ammoNeeded
+    type: boolean
 C_PaperDollInfo.CanAutoEquipCursorItem:
   inputs:
   outputs:
@@ -19915,7 +20978,7 @@ C_PaperDollInfo.CancelTemporaryEnchantment:
   - name: slot
     type: number
   outputs:
-C_PaperDollInfo.CanCursorCanGoInSlot:
+C_PaperDollInfo.CursorCanGoInSlot:
   inputs:
   - name: slotIndex
     type: number
@@ -20077,6 +21140,11 @@ C_PartyInfo.CanInvite:
   inputs:
   outputs:
   - name: allowedToInvite
+    type: boolean
+C_PartyInfo.CanPromoteToLeader:
+  inputs:
+  outputs:
+  - name: success
     type: boolean
 C_PartyInfo.CanStartInstanceAbandonVote:
   inputs:
@@ -20355,6 +21423,16 @@ C_PartyInfo.IsPartyWalkIn:
   inputs:
   outputs:
   - name: isPartyWalkIn
+    type: boolean
+C_PartyInfo.IsRaidListEnabled:
+  inputs:
+  outputs:
+  - name: isRaidListEnabled
+    type: boolean
+C_PartyInfo.IsRaidListSupported:
+  inputs:
+  outputs:
+  - name: isRaidListSupported
     type: boolean
 C_PartyInfo.LeaveParty:
   inputs:
@@ -20835,6 +21913,35 @@ C_PetBattles.StartPVPMatchmaking:
 C_PetBattles.StopPVPMatchmaking:
 C_PetBattles.UseAbility:
 C_PetBattles.UseTrap:
+C_PetInfo.CanPetEatItem:
+  inputs:
+  - name: itemID
+    type: number
+  outputs:
+  - name: canEat
+    type: boolean
+C_PetInfo.GetPetFoodTypes:
+  inputs:
+  outputs:
+  - name: foodTypes
+    type:
+      arrayof: string
+C_PetInfo.GetPetHappiness:
+  inputs:
+  mayreturnnothing: true
+  outputs:
+  - name: happiness
+    type: number
+  - name: damagePercentage
+    type: number
+  - name: loyaltyRate
+    type: number
+C_PetInfo.GetPetLoyalty:
+  inputs:
+  mayreturnnothing: true
+  outputs:
+  - name: loyaltyName
+    type: string
 C_PetInfo.GetPetTalentTree:
   inputs:
   mayreturnnothing: true
@@ -20850,6 +21957,18 @@ C_PetInfo.GetPetTamersForMap:
     type:
       arrayof:
         structure: C_PetInfo.PetTamerMapInfo
+C_PetInfo.GetPetTrainingPoints:
+  inputs:
+  outputs:
+  - name: totalPoints
+    type: number
+  - name: usedPoints
+    type: number
+C_PetInfo.GetPetUIModelSceneID:
+  inputs:
+  outputs:
+  - name: modelSceneID
+    type: number
 C_PetInfo.GetSpellForPetAction:
   inputs:
   - name: actionID
@@ -20864,6 +21983,11 @@ C_PetInfo.IsPetActionPassive:
     type: number
   outputs:
   - name: isPassive
+    type: boolean
+C_PetInfo.IsPetOrderMoveToPending:
+  inputs:
+  outputs:
+  - name: isPetOrderMoveToPending
     type: boolean
 C_PetInfo.PetAbandon:
   inputs:
@@ -21582,9 +22706,9 @@ C_PlayerInfo.GetName:
   - name: playerLocation
     type:
       structure: PlayerLocation
+  mayreturnnothing: true
   outputs:
   - name: name
-    nilable: true
     type: string
 C_PlayerInfo.GetNativeDisplayID:
   inputs:
@@ -21748,6 +22872,11 @@ C_PlayerInfo.IsTutorialsTabAvailable:
   outputs:
   - name: isAvailable
     type: boolean
+C_PlayerInfo.ShouldDisplaySurname:
+  inputs:
+  outputs:
+  - name: display
+    type: boolean
 C_PlayerInfo.UnitIsSameServer:
   inputs:
   - name: playerLocation
@@ -21805,6 +22934,9 @@ C_PlayerInteractionManager.IsValidNPCInteraction:
   - name: isValidInteraction
     type: boolean
 C_PlayerInteractionManager.ReopenInteraction:
+  inputs:
+  outputs:
+C_PlayerInteractionManager.ShardTransferConfirm:
   inputs:
   outputs:
 C_PlayerMentorship.GetMentorLevelRequirement:
@@ -22291,6 +23423,12 @@ C_PvP.GetBrawlSoloRBGMinItemLevel:
   outputs:
   - name: minItemLevel
     type: number
+C_PvP.GetCurrentPVPSeasonJourneyFactionID:
+  inputs:
+  outputs:
+  - name: currentPVPSeasonJourneyFactionID
+    nilable: true
+    type: number
 C_PvP.GetCustomVictoryStatID:
   inputs:
   outputs:
@@ -22756,6 +23894,20 @@ C_PvP.IsBrawlSoloShuffle:
   inputs:
   outputs:
   - name: isBrawlSoloShuffle
+    type: boolean
+C_PvP.IsFactionForAnyPVPSeasonJourney:
+  inputs:
+  - name: factionID
+    type: number
+  outputs:
+  - name: isFactionForAnyPVPSeasonJourney
+    type: boolean
+C_PvP.IsFactionForCurrentPVPSeasonJourney:
+  inputs:
+  - name: factionID
+    type: number
+  outputs:
+  - name: isFactionForCurrentPVPSeasonJourney
     type: boolean
 C_PvP.IsInBrawl:
   inputs:
@@ -23441,6 +24593,13 @@ C_QuestLog.GetQuestTagInfo:
     nilable: true
     type:
       structure: C_QuestLog.QuestTagInfo
+C_QuestLog.GetQuestTimers:
+  inputs:
+  outputs:
+  - name: questTimers
+    type:
+      arrayof:
+        structure: C_QuestLog.QuestTimerInfo
 C_QuestLog.GetQuestType:
   inputs:
   - name: questID
@@ -23504,6 +24663,11 @@ C_QuestLog.GetTitleForQuestID:
   - name: title
     nilable: true
     type: string
+C_QuestLog.GetTrivialRange:
+  inputs:
+  outputs:
+  - name: range
+    type: number
 C_QuestLog.GetZoneStoryInfo:
   inputs:
   - name: uiMapID
@@ -23532,6 +24696,13 @@ C_QuestLog.IsComplete:
     type: number
   outputs:
   - name: isComplete
+    type: boolean
+C_QuestLog.IsEliteQuest:
+  inputs:
+  - name: questID
+    type: number
+  outputs:
+  - name: isEliteQuest
     type: boolean
 C_QuestLog.IsFailed:
   inputs:
@@ -23929,6 +25100,11 @@ C_RaidLocks.IsRaidLockExtendFeatureEnabled:
   outputs:
   - name: raidLockExtendFeatureEnabled
     type: boolean
+C_RaidLocks.IsRaidLockExtendFeatureSupported:
+  inputs:
+  outputs:
+  - name: raidLockExtendFeatureSupported
+    type: boolean
 C_RecentAllies.CanSetRecentAllyNote:
   inputs:
   - name: characterGUID
@@ -23961,6 +25137,14 @@ C_RecentAllies.GetRecentAllyByGUID:
     nilable: true
     type:
       structure: C_RecentAllies.RecentAllyData
+C_RecentAllies.IsInteractionCategoryFilterSupportedForCurrentGameType:
+  inputs:
+  - name: interactionCategoryFilter
+    type:
+      enum: RecentAlliesInteractionCategoryFilter
+  outputs:
+  - name: isInteractionCategoryFilterSupportedForCurrentGameType
+    type: boolean
 C_RecentAllies.IsRecentAllyByFullName:
   inputs:
   - name: fullCharacterName
@@ -24679,6 +25863,28 @@ C_ScrappingMachineUI.ScrapItems:
 C_ScrappingMachineUI.ValidateScrappingList:
   inputs:
   outputs:
+C_ScribeUI.GetClassInfoFromClassID:
+  inputs:
+  - name: classID
+    type:
+      enum: ScribeClassID
+  outputs:
+  - name: classInfo
+    nilable: true
+    type:
+      structure: C_ScribeUI.ScribeClassInfo
+C_ScribeUI.GetCurrClassID:
+  inputs:
+  outputs:
+  - name: classID
+    type:
+      enum: ScribeClassID
+C_ScribeUI.SetCurrClassID:
+  inputs:
+  - name: classID
+    type:
+      enum: ScribeClassID
+  outputs:
 C_ScriptedAnimations.GetAllScriptedAnimationEffects:
   impl: C_ScriptedAnimations.GetAllScriptedAnimationEffects
   inputs:
@@ -24687,6 +25893,20 @@ C_ScriptedAnimations.GetAllScriptedAnimationEffects:
     type:
       arrayof:
         structure: C_ScriptedAnimations.ScriptedAnimationEffect
+C_ScriptErrors.Add:
+  inputs:
+  - name: errorType
+    type:
+      enum: ScriptErrorType
+  - name: errorMessage
+    type: string
+  - name: stack
+    nilable: true
+    type: string
+  - name: locals
+    nilable: true
+    type: string
+  outputs:
 C_SeasonInfo.GetCurrentDisplaySeasonExpansion:
   inputs:
   outputs:
@@ -24698,6 +25918,16 @@ C_SeasonInfo.GetCurrentDisplaySeasonID:
   outputs:
   - name: seasonID
     type: number
+C_SeasonInfo.GetTimeUntilCurrentPVPSeasonEnd:
+  inputs:
+  outputs:
+  - name: timeInSeconds
+    type: number
+C_SeasonInfo.SeasonUsesPrimaryAffixScoring:
+  inputs:
+  outputs:
+  - name: usesPrimaryAffixScoring
+    type: boolean
 C_Secrets.CanCompareUnitTokens:
   inputs:
   - name: unit1
@@ -24948,12 +26178,29 @@ C_SecureTransfer.GetMailInfo:
   - name: mailInfo
     type:
       structure: C_SecureTransfer.MailInfo
+C_SecureTransfer.GetMailReceiveInfo:
+  inputs:
+  outputs:
+  - name: mailInfo
+    type:
+      structure: C_SecureTransfer.MailReceiveInfo
+C_SecureTransfer.GetMailSendInfo:
+  inputs:
+  outputs:
+  - name: mailInfo
+    type:
+      structure: C_SecureTransfer.MailSendInfo
 C_SecureTransfer.GetTradePartner:
   inputs:
   outputs:
   - name: name
     nilable: true
     type: string
+C_SecureTransfer.GetVCPurchaseProductID:
+  inputs:
+  outputs:
+  - name: productID
+    type: number
 C_SecureTransfer.SendMail:
   inputs:
   outputs:
@@ -24962,6 +26209,14 @@ C_SecureTransfer.ShouldShowTradeOfferWarning:
   outputs:
   - name: shouldShow
     type: boolean
+C_SecureTransfer.ShouldShowTradeRMTWarning:
+  inputs:
+  outputs:
+  - name: shouldShow
+    type: boolean
+C_SecureTransfer.TakeMailMoney:
+  inputs:
+  outputs:
 C_SettingsUtil.NotifySettingsLoaded:
   inputs:
   outputs:
@@ -24987,6 +26242,54 @@ C_SharedCharacterServices.QueryClassTrialBoostResult:
 C_SharedCharacterServices.SetCharacterUpgradePopupSeen:
 C_SharedCharacterServices.SetExpansionTrialPopupSeen:
 C_SharedCharacterServices.SetPromotionalPopupSeen:
+C_SkillInfo.AbandonSkill:
+  inputs:
+  - name: skillLineID
+    type: number
+  outputs:
+C_SkillInfo.CollapseSkillHeader:
+  inputs:
+  - name: index
+    type: number
+  outputs:
+C_SkillInfo.ExpandSkillHeader:
+  inputs:
+  - name: index
+    type: number
+  outputs:
+C_SkillInfo.GetNumSkillLines:
+  inputs:
+  outputs:
+  - name: numSkillLines
+    type: number
+C_SkillInfo.GetSelectedSkill:
+  inputs:
+  outputs:
+  - name: index
+    type: number
+C_SkillInfo.GetSkillLineInfo:
+  inputs:
+  - name: index
+    type: number
+  outputs:
+  - name: skillLineAttributes
+    nilable: true
+    type:
+      structure: C_SkillInfo.SkillLineAttributes
+C_SkillInfo.GetSkillLineInfoByID:
+  inputs:
+  - name: ID
+    type: number
+  outputs:
+  - name: skillLineAttributes
+    nilable: true
+    type:
+      structure: C_SkillInfo.SkillLineAttributes
+C_SkillInfo.SetSelectedSkill:
+  inputs:
+  - name: index
+    type: number
+  outputs:
 C_SocialQueue.GetAllGroups:
   inputs:
   - default: false
@@ -25536,6 +26839,12 @@ C_SpecializationInfo.GetActiveSpecGroup:
   outputs:
   - name: groupIndex
     type: number
+C_SpecializationInfo.GetAllClassIDs:
+  inputs:
+  outputs:
+  - name: allClassIDs
+    type:
+      arrayof: number
 C_SpecializationInfo.GetAllSelectedPvpTalentIDs:
   inputs:
   outputs:
@@ -25548,6 +26857,14 @@ C_SpecializationInfo.GetClassIDFromSpecID:
     type: number
   outputs:
   - name: classID
+    nilable: true
+    type: number
+C_SpecializationInfo.GetCombatConfigIDForSpecGroup:
+  inputs:
+  - name: groupIndex
+    type: number
+  outputs:
+  - name: configID
     nilable: true
     type: number
 C_SpecializationInfo.GetInspectSelectedPvpTalent:
@@ -25725,6 +27042,11 @@ C_SpecializationInfo.GetTalentInfo:
     nilable: true
     type:
       structure: C_SpecializationInfo.TalentInfoResult
+C_SpecializationInfo.HasPlayerEarnedATalentPoint:
+  inputs:
+  outputs:
+  - name: hasEarned
+    type: boolean
 C_SpecializationInfo.IsInitialized:
   inputs:
   outputs:
@@ -25737,6 +27059,13 @@ C_SpecializationInfo.IsPvpTalentLocked:
   outputs:
   - name: locked
     type: boolean
+C_SpecializationInfo.IsSpecSelectionEnabled:
+  inputs:
+  - name: classID
+    type: number
+  outputs:
+  - name: enabled
+    type: boolean
 C_SpecializationInfo.MatchesCurrentSpecSet:
   inputs:
   - name: specSetID
@@ -25744,6 +27073,11 @@ C_SpecializationInfo.MatchesCurrentSpecSet:
   outputs:
   - name: matches
     type: boolean
+C_SpecializationInfo.SetActiveSpecGroup:
+  inputs:
+  - name: groupIndex
+    type: number
+  outputs:
 C_SpecializationInfo.SetPetSpecialization:
   inputs:
   - name: specIndex
@@ -25766,6 +27100,20 @@ C_SpecializationInfo.SetSpecialization:
   outputs:
   - name: success
     type: boolean
+C_Spell.CancelAutoRepeatSpell:
+  inputs:
+  outputs:
+  - name: wasCancelled
+    type: boolean
+C_Spell.CancelItemTempEnchantment:
+  inputs:
+  - name: weaponSlot
+    type:
+      enum: WeaponSlot
+  - name: enchantmentType
+    type:
+      enum: ItemEnchantType
+  outputs:
 C_Spell.CancelSpellByID:
   inputs:
   - name: spellID
@@ -25797,6 +27145,10 @@ C_Spell.GetAuraStatChanges:
     type:
       arrayof:
         structure: C_Spell.PowerTypeChange
+  - name: statAuraChanges
+    nilable: true
+    type:
+      structure: C_Spell.StatAuraChangeInfo
 C_Spell.GetBaseSpell:
   inputs:
   - name: spellIdentifier
@@ -25807,6 +27159,13 @@ C_Spell.GetBaseSpell:
   outputs:
   - name: baseSpellID
     type: number
+C_Spell.GetConfirmationPromptHideOnEscape:
+  inputs:
+  - name: spellID
+    type: number
+  outputs:
+  - name: hideOnEscape
+    type: boolean
 C_Spell.GetDeadlyDebuffInfo:
   inputs:
   - name: spellIdentifier
@@ -25816,6 +27175,15 @@ C_Spell.GetDeadlyDebuffInfo:
   - name: deadlyDebuffInfo
     type:
       structure: C_Spell.DeadlyDebuffInfo
+C_Spell.GetItemCooldown:
+  inputs:
+  - name: itemID
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: spellCooldownInfo
+    type:
+      structure: SpellCooldownInfo
 C_Spell.GetItemModifiedAppearancesApplied:
   inputs:
   - name: spellID
@@ -25952,6 +27320,23 @@ C_Spell.GetSpellDescriptionForItemLocation:
   outputs:
   - name: description
     type: string
+C_Spell.GetSpellDispelType:
+  inputs:
+  - name: spellIdentifier
+    type: string
+  outputs:
+  - name: dispelTypeID
+    nilable: true
+    type: number
+C_Spell.GetSpellDispelTypeInfo:
+  inputs:
+  - name: dispelTypeID
+    type: number
+  outputs:
+  - name: localizedName
+    type: string
+  - name: invariantName
+    type: string
 C_Spell.GetSpellDisplayCount:
   inputs:
   - name: spellIdentifier
@@ -26018,12 +27403,27 @@ C_Spell.GetSpellLossOfControlCooldownInfo:
   - name: lossOfControlInfo
     type:
       structure: SpellLossOfControlInfo
+C_Spell.GetSpellMaxApplications:
+  inputs:
+  - name: spellIdentifier
+    type: string
+  outputs:
+  - name: maxApplications
+    type: number
 C_Spell.GetSpellMaxCumulativeAuraApplications:
   inputs:
   - name: spellID
     type: string
   outputs:
   - name: cumulativeAura
+    type: number
+C_Spell.GetSpellMechanic:
+  inputs:
+  - name: spellIdentifier
+    type: string
+  outputs:
+  - name: mechanicID
+    nilable: true
     type: number
 C_Spell.GetSpellName:
   inputs:
@@ -26085,6 +27485,11 @@ C_Spell.GetSpellTradeSkillLink:
   outputs:
   - name: spellLink
     type: string
+C_Spell.GetTargetSpellID:
+  inputs:
+  outputs:
+  - name: spellID
+    type: number
 C_Spell.GetVisibilityInfo:
   inputs:
   - name: spellID
@@ -26099,6 +27504,16 @@ C_Spell.GetVisibilityInfo:
   - name: alwaysShowMine
     type: boolean
   - name: showForMySpec
+    type: boolean
+C_Spell.IsActiveSpell:
+  inputs:
+  - name: spellIdentifier
+    type: string
+  - name: targetUnit
+    nilable: true
+    type: unit
+  outputs:
+  - name: isActiveSpell
     type: boolean
 C_Spell.IsAutoAttackSpell:
   inputs:
@@ -26251,6 +27666,9 @@ C_Spell.PickupSpell:
   - name: spellIdentifier
     type: string
   outputs:
+C_Spell.PlaceTargetingSpellAtCursor:
+  inputs:
+  outputs:
 C_Spell.RequestLoadSpellData:
   inputs:
   - name: spellIdentifier
@@ -26302,6 +27720,11 @@ C_SpellActivationOverlay.IsSpellOverlayed:
   outputs:
   - name: isSpellOverlayed
     type: boolean
+C_SpellBook.AbortSpellIntro:
+  inputs:
+  - name: spellID
+    type: number
+  outputs:
 C_SpellBook.CastSpellBookItem:
   inputs:
   - name: spellBookItemSlotIndex
@@ -26364,6 +27787,13 @@ C_SpellBook.FindSpellOverrideByID:
   - name: overrideSpellID
     nilable: true
     type: number
+C_SpellBook.GetClassSkillLineInfo:
+  inputs:
+  mayreturnnothing: true
+  outputs:
+  - name: skillLineInfo
+    type:
+      structure: C_SpellBook.SpellBookSkillLineInfo
 C_SpellBook.GetCurrentLevelSpells:
   inputs:
   - name: level
@@ -26698,6 +28128,26 @@ C_SpellBook.IsSpellBookItemInRange:
   - name: inRange
     nilable: true
     type: boolean
+C_SpellBook.IsSpellBookItemLooseFlyoutMember:
+  inputs:
+  - name: spellBookItemSlotIndex
+    type: number
+  - name: spellBookItemSpellBank
+    type:
+      enum: SpellBookSpellBank
+  outputs:
+  - name: isFlyoutMember
+    type: boolean
+C_SpellBook.IsSpellBookItemLowRank:
+  inputs:
+  - name: spellBookItemSlotIndex
+    type: number
+  - name: spellBookItemSpellBank
+    type:
+      enum: SpellBookSpellBank
+  outputs:
+  - name: isLowRank
+    type: boolean
 C_SpellBook.IsSpellBookItemOffSpec:
   inputs:
   - name: spellBookItemSlotIndex
@@ -26776,6 +28226,13 @@ C_SpellBook.PickupSpellBookItem:
   - name: spellBookItemSpellBank
     type:
       enum: SpellBookSpellBank
+  outputs:
+C_SpellBook.SetBarSlotFromIntro:
+  inputs:
+  - name: spellID
+    type: number
+  - name: slotIndex
+    type: number
   outputs:
 C_SpellBook.SetSpellBookItemAutoCastEnabled:
   inputs:
@@ -26861,6 +28318,9 @@ C_SplashScreen.SendSplashScreenActionLaunchedTelem:
 C_SplashScreen.SendSplashScreenCloseTelem:
   inputs:
   outputs:
+C_StableInfo.BuyStableSlot:
+  inputs:
+  outputs:
 C_StableInfo.ClosePetStables:
   inputs:
   outputs:
@@ -26878,6 +28338,11 @@ C_StableInfo.GetAvailablePetSpecInfos:
     type:
       arrayof:
         structure: C_StableInfo.PetSpecInfo
+C_StableInfo.GetNextStableSlotCost:
+  inputs:
+  outputs:
+  - name: cost
+    type: number
 C_StableInfo.GetNumActivePets:
   inputs:
   outputs:
@@ -26887,6 +28352,11 @@ C_StableInfo.GetNumStablePets:
   inputs:
   outputs:
   - name: numStablePets
+    type: number
+C_StableInfo.GetNumStableSlots:
+  inputs:
+  outputs:
+  - name: numSlots
     type: number
 C_StableInfo.GetStabledPetList:
   inputs:
@@ -26964,6 +28434,16 @@ C_StorePublic.EventStoreUISetShown:
     type: string
   outputs:
 C_StorePublic.IsEnabled:
+  inputs:
+  outputs:
+  - name: enabled
+    type: boolean
+C_StorePublic.IsRewardsShopEnabled:
+  inputs:
+  outputs:
+  - name: enabled
+    type: boolean
+C_StorePublic.IsRewardsShopOverrideEnabled:
   inputs:
   outputs:
   - name: enabled
@@ -27520,6 +29000,15 @@ C_Texture.GetAtlasInfo:
   - name: info
     type:
       structure: C_Texture.AtlasInfo
+C_Texture.GetBestTitleIconVersion:
+  inputs:
+  - name: texture
+    type:
+      uiobject: Texture
+  outputs:
+  - name: version
+    type:
+      enum: TitleIconVersion
 C_Texture.GetFilenameFromFileDataID:
   inputs:
   - name: fileDataID
@@ -27536,6 +29025,9 @@ C_Texture.GetTitleIconTexture:
       enum: TitleIconVersion
   - name: callback
     type: function
+  - name: subIcon
+    nilable: true
+    type: string
   outputs:
 C_Texture.IsTitleIconTextureReady:
   inputs:
@@ -27544,6 +29036,9 @@ C_Texture.IsTitleIconTextureReady:
   - name: version
     type:
       enum: TitleIconVersion
+  - name: subIcon
+    nilable: true
+    type: string
   outputs:
   - name: ready
     type: boolean
@@ -27555,8 +29050,12 @@ C_Texture.SetTitleIconTexture:
   - name: titleID
     type: string
   - name: version
+    nilable: true
     type:
       enum: TitleIconVersion
+  - name: subIcon
+    nilable: true
+    type: string
   outputs:
 C_Texture.SetURLTexture:
   inputs:
@@ -27975,6 +29474,10 @@ C_TooltipInfo.GetItemKey:
     type: number
   - name: itemSuffix
     type: number
+  - name: craftedSecondaryStat1
+    type: number
+  - name: craftedSecondaryStat2
+    type: number
   - name: requiredLevel
     nilable: true
     type: number
@@ -28028,6 +29531,15 @@ C_TooltipInfo.GetLootItem:
 C_TooltipInfo.GetLootRollItem:
   inputs:
   - name: id
+    type: number
+  mayreturnnothing: true
+  outputs:
+  - name: data
+    type:
+      structure: TooltipData
+C_TooltipInfo.GetMawBuff:
+  inputs:
+  - name: index
     type: number
   mayreturnnothing: true
   outputs:
@@ -28661,6 +30173,11 @@ C_ToyBoxInfo.ClearFanfare:
   - name: itemID
     type: number
   outputs:
+C_ToyBoxInfo.HasAnyToy:
+  inputs:
+  outputs:
+  - name: hasToy
+    type: boolean
 C_ToyBoxInfo.IsToySourceValid:
   inputs:
   - name: source
@@ -28715,6 +30232,13 @@ C_TradeSkillUI.CanStoreEnchantInItem:
   - name: canStore
     type: boolean
 C_TradeSkillUI.CanTradeSkillListLink:
+C_TradeSkillUI.CanTradeSkillShowCraftingUI:
+  inputs:
+  - name: tradeSkillSpellID
+    type: number
+  outputs:
+  - name: canShow
+    type: boolean
 C_TradeSkillUI.CheckRespecNPC:
   inputs:
   outputs:
@@ -29373,6 +30897,13 @@ C_TradeSkillUI.HasFavoriteOrderRecipes:
   outputs:
   - name: hasFavorites
     type: boolean
+C_TradeSkillUI.HasNoReagentCost:
+  inputs:
+  - name: recipeID
+    type: number
+  outputs:
+  - name: hasNoReagentCost
+    type: boolean
 C_TradeSkillUI.IsAnyRecipeFromSource:
 C_TradeSkillUI.IsDataSourceChanging:
 C_TradeSkillUI.IsEnchantTargetValid:
@@ -29599,6 +31130,77 @@ C_TradeSkillUI.SetSourceTypeFilter:
     type: number
   outputs:
 C_TradeSkillUI.StopRecipeRepeat:
+C_Trainer.GetCategorizeTrainerUI:
+  inputs:
+  outputs:
+  - name: value
+    type: boolean
+C_Trainer.GetTrainerType:
+  inputs:
+  outputs:
+  - name: trainerType
+    type:
+      enum: TrainerType
+C_Trainer.SetCategorizeTrainerUI:
+  inputs:
+  - name: value
+    type: boolean
+  outputs:
+C_TrainingRoom.CanControlTrainingRoomEncounter:
+  inputs:
+  outputs:
+  - name: canControl
+    type: boolean
+C_TrainingRoom.EndTrainingRoomEncounter:
+  inputs:
+  outputs:
+C_TrainingRoom.GetTrainingRoomEncounterTimeRemaining:
+  inputs:
+  outputs:
+  - name: timeRemainingSeconds
+    type: number
+C_TrainingRoom.GetTrainingRoomItemLevel:
+  inputs:
+  outputs:
+  - name: itemLevel
+    type: number
+C_TrainingRoom.GetTrainingRoomItemLevelRange:
+  inputs:
+  outputs:
+  - name: range
+    type:
+      structure: C_TrainingRoom.TrainingRoomItemLevelRange
+C_TrainingRoom.GetTrainingRoomSettings:
+  inputs:
+  outputs:
+  - name: settings
+    type:
+      structure: C_TrainingRoom.TrainingRoomSettings
+C_TrainingRoom.GrantTrainingRoomClassBuffs:
+  inputs:
+  outputs:
+C_TrainingRoom.IsInTrainingRoom:
+  inputs:
+  outputs:
+  - name: isInTrainingRoom
+    type: boolean
+C_TrainingRoom.ResetTrainingRoomCooldowns:
+  inputs:
+  outputs:
+C_TrainingRoom.SetTrainingRoomItemLevel:
+  inputs:
+  - name: itemLevel
+    type: number
+  outputs:
+C_TrainingRoom.SetTrainingRoomSettings:
+  inputs:
+  - name: settings
+    type:
+      structure: C_TrainingRoom.TrainingRoomSettings
+  outputs:
+C_TrainingRoom.StartTrainingRoomEncounter:
+  inputs:
+  outputs:
 C_Traits.CanEditConfig:
   inputs:
   - name: configID
@@ -29751,6 +31353,27 @@ C_Traits.GetEntryInfo:
   - name: entryInfo
     type:
       structure: C_Traits.TraitEntryInfo
+C_Traits.GetGroupCurrencyInfo:
+  inputs:
+  - name: configID
+    type: number
+  - name: groupIDs
+    type:
+      arrayof: number
+  outputs:
+  - name: groupCurrencyInfos
+    type:
+      arrayof:
+        structure: C_Traits.GroupCurrencyInfo
+C_Traits.GetGroupDisplayInfoByTreeID:
+  inputs:
+  - name: treeID
+    type: number
+  outputs:
+  - name: displayInfos
+    type:
+      arrayof:
+        structure: C_Traits.TraitGroupDisplayInfo
 C_Traits.GetIncreasedTraitData:
   inputs:
   - name: nodeID
@@ -29767,6 +31390,15 @@ C_Traits.GetLoadoutSerializationVersion:
   inputs:
   outputs:
   - name: serializationVersion
+    type: number
+C_Traits.GetMaxAvailableTraitCurrency:
+  inputs:
+  - name: traitCurrencyID
+    type: number
+  - name: limitBySourcedMax
+    type: boolean
+  outputs:
+  - name: maxAvailable
     type: number
 C_Traits.GetNodeCost:
   inputs:
@@ -29833,6 +31465,15 @@ C_Traits.GetSystemIDByTreeID:
   mayreturnnothing: true
   outputs:
   - name: systemID
+    type: number
+C_Traits.GetTraitCurrencyForAchievement:
+  inputs:
+  - name: traitCurrencyID
+    type: number
+  - name: achievementID
+    type: number
+  outputs:
+  - name: amount
     type: number
 C_Traits.GetTraitCurrencyInfo:
   inputs:
@@ -30257,6 +31898,10 @@ C_TransmogCollection.GetCategoryAppearances:
     nilable: true
     type:
       structure: TransmogLocation
+  - name: option
+    nilable: true
+    type:
+      enum: TransmogOutfitSlotOption
   mayreturnnothing: true
   outputs:
   - name: appearances
@@ -30534,6 +32179,11 @@ C_TransmogCollection.GetValidAppearanceSourcesForClass:
     type:
       arrayof:
         structure: AppearanceSourceInfo
+C_TransmogCollection.HasAnyAppearance:
+  inputs:
+  outputs:
+  - name: hasAnyAppearance
+    type: boolean
 C_TransmogCollection.HasFavorites:
   inputs:
   outputs:
@@ -30873,7 +32523,7 @@ C_TransmogOutfitInfo.GetCollectionInfoForSlotAndOption:
   - name: slot
     type:
       enum: TransmogOutfitSlot
-  - name: weaponOption
+  - name: option
     type:
       enum: TransmogOutfitSlotOption
   - name: collectionType
@@ -30883,7 +32533,7 @@ C_TransmogOutfitInfo.GetCollectionInfoForSlotAndOption:
   outputs:
   - name: collectionInfo
     type:
-      structure: C_TransmogOutfitInfo.TransmogOutfitWeaponCollectionInfo
+      structure: C_TransmogOutfitInfo.TransmogOutfitCollectionInfo
 C_TransmogOutfitInfo.GetCurrentlyViewedOutfitID:
   inputs:
   outputs:
@@ -30896,7 +32546,7 @@ C_TransmogOutfitInfo.GetEquippedSlotOptionFromTransmogSlot:
       enum: TransmogOutfitSlot
   mayreturnnothing: true
   outputs:
-  - name: weaponOption
+  - name: option
     type:
       enum: TransmogOutfitSlotOption
 C_TransmogOutfitInfo.GetIllusionDefaultIMAIDForCollectionType:
@@ -30952,6 +32602,22 @@ C_TransmogOutfitInfo.GetNumberOfOutfitsUnlockedForSource:
   outputs:
   - name: unlockedOutfitCount
     type: number
+C_TransmogOutfitInfo.GetOptionsForSlot:
+  inputs:
+  - name: slot
+    type:
+      enum: TransmogOutfitSlot
+  mayreturnnothing: true
+  outputs:
+  - name: options
+    type:
+      arrayof:
+        structure: C_TransmogOutfitInfo.TransmogOutfitOptionInfo
+  - name: artifactOptions
+    nilable: true
+    type:
+      arrayof:
+        structure: C_TransmogOutfitInfo.TransmogOutfitOptionInfo
 C_TransmogOutfitInfo.GetOutfitInfo:
   inputs:
   - name: outfitID
@@ -31013,6 +32679,9 @@ C_TransmogOutfitInfo.GetSecondarySlotState:
   - name: slot
     type:
       enum: TransmogOutfitSlot
+  - name: option
+    type:
+      enum: TransmogOutfitSlotOption
   outputs:
   - name: state
     type: boolean
@@ -31109,22 +32778,6 @@ C_TransmogOutfitInfo.GetViewedOutfitSlotInfo:
   - name: slotInfo
     type:
       structure: C_TransmogOutfitInfo.ViewedTransmogOutfitSlotInfo
-C_TransmogOutfitInfo.GetWeaponOptionsForSlot:
-  inputs:
-  - name: slot
-    type:
-      enum: TransmogOutfitSlot
-  mayreturnnothing: true
-  outputs:
-  - name: weaponOptions
-    type:
-      arrayof:
-        structure: C_TransmogOutfitInfo.TransmogOutfitWeaponOptionInfo
-  - name: artifactOptions
-    nilable: true
-    type:
-      arrayof:
-        structure: C_TransmogOutfitInfo.TransmogOutfitWeaponOptionInfo
 C_TransmogOutfitInfo.HasPendingOutfitSituations:
   inputs:
   outputs:
@@ -31256,16 +32909,19 @@ C_TransmogOutfitInfo.SetSecondarySlotState:
   - name: slot
     type:
       enum: TransmogOutfitSlot
+  - name: option
+    type:
+      enum: TransmogOutfitSlotOption
   - name: state
     type: boolean
   mayreturnnothing: true
   outputs:
-C_TransmogOutfitInfo.SetViewedWeaponOptionForSlot:
+C_TransmogOutfitInfo.SetViewedOptionForSlot:
   inputs:
   - name: slot
     type:
       enum: TransmogOutfitSlot
-  - name: weaponOption
+  - name: option
     type:
       enum: TransmogOutfitSlotOption
   outputs:
@@ -31495,6 +33151,11 @@ C_TransmogSets.GetVariantSets:
     type:
       arrayof:
         structure: C_TransmogSets.TransmogSetInfo
+C_TransmogSets.HasAnyValidSets:
+  inputs:
+  outputs:
+  - name: hasAnyValidSets
+    type: boolean
 C_TransmogSets.HasAvailableSets:
   inputs:
   outputs:
@@ -31732,6 +33393,11 @@ C_Tutorial.GetCombatEventInfo:
   outputs:
 C_Tutorial.ReturnToTutorialArea:
   inputs:
+  outputs:
+C_Tutorial.SendTutorialStartButtonTelem:
+  inputs:
+  - name: skipTutorial
+    type: boolean
   outputs:
 C_UI.DoesAnyDisplayHaveNotch:
   inputs:
@@ -32610,6 +34276,11 @@ C_UserFeedback.SubmitSuggestion:
   outputs:
   - name: success
     type: boolean
+C_VideoOptions.AreHighResTexturesAvailable:
+  inputs:
+  outputs:
+  - name: areAvailable
+    type: boolean
 C_VideoOptions.GetCurrentGameWindowSize:
   inputs:
   outputs:
@@ -32642,6 +34313,26 @@ C_VideoOptions.GetGxAdapterInfo:
     type:
       arrayof:
         structure: C_VideoOptions.GxAdapterInfoDetails
+C_VideoOptions.IsLinearEnabledOnStart:
+  inputs:
+  outputs:
+  - name: isEnabled
+    type: boolean
+C_VideoOptions.IsOutlineModeSupported:
+  inputs:
+  outputs:
+  - name: isSupported
+    type: boolean
+C_VideoOptions.IsPBRWaterSupported:
+  inputs:
+  outputs:
+  - name: isSupported
+    type: boolean
+C_VideoOptions.IsSecondaryLightingSupported:
+  inputs:
+  outputs:
+  - name: isSupported
+    type: boolean
 C_VideoOptions.IsSpellVisualDensitySystemSupported:
   inputs:
   outputs:
@@ -32769,6 +34460,12 @@ C_VoiceChat.GetActiveChannelType:
     nilable: true
     type:
       enum: ChatChannelType
+C_VoiceChat.GetActiveVoiceProviderID:
+  inputs:
+  outputs:
+  - name: activeVoiceProviderID
+    type:
+      enum: VoiceProviderID
 C_VoiceChat.GetAvailableInputDevices:
   inputs:
   outputs:
@@ -33044,6 +34741,11 @@ C_VoiceChat.IsParentalMuted:
   outputs:
   - name: isParentalMuted
     type: boolean
+C_VoiceChat.IsPartyLeaderInVoiceChat:
+  inputs:
+  outputs:
+  - name: isPartyLeaderInVoiceChat
+    type: boolean
 C_VoiceChat.IsPlayerUsingVoice:
   inputs:
   - name: playerLocation
@@ -33078,6 +34780,11 @@ C_VoiceChat.IsTranscriptionAllowed:
   outputs:
   - name: isAllowed
     type: boolean
+C_VoiceChat.IsTranscriptionAvailableAndEnabled:
+  inputs:
+  outputs:
+  - name: isAvailableAndEnabled
+    type: boolean
 C_VoiceChat.IsVoiceChatConnected:
   inputs:
   outputs:
@@ -33090,6 +34797,10 @@ C_VoiceChat.LeaveChannel:
   outputs:
 C_VoiceChat.Login:
   inputs:
+  - name: channelType
+    nilable: true
+    type:
+      enum: ChatChannelType
   outputs:
   - name: status
     type:
@@ -33119,6 +34830,19 @@ C_VoiceChat.RequestJoinChannelByChannelType:
     nilable: true
     type: boolean
   outputs:
+C_VoiceChat.RestoreActiveVoiceProvider:
+  inputs:
+  outputs:
+  - name: changed
+    type: boolean
+C_VoiceChat.SetActiveVoiceProvider:
+  inputs:
+  - name: voiceProviderID
+    type:
+      enum: VoiceProviderID
+  outputs:
+  - name: success
+    type: boolean
 C_VoiceChat.SetCommunicationMode:
   inputs:
   - name: communicationMode
@@ -33202,6 +34926,11 @@ C_VoiceChat.ShouldDiscoverChannels:
   outputs:
   - name: shouldDiscoverChannels
     type: boolean
+C_VoiceChat.ShouldShowVoiceTranscriptionFrame:
+  inputs:
+  outputs:
+  - name: shouldShow
+    type: boolean
 C_VoiceChat.SpeakRemoteTextSample:
   inputs:
   - name: text
@@ -33280,6 +35009,11 @@ C_WarbandScene.SetFavorite:
   - name: favorite
     type: boolean
   outputs:
+C_WarbandScene.WarbandScenesAvailable:
+  inputs:
+  outputs:
+  - name: areWarbandScenesAvailable
+    type: boolean
 C_Weather.GetCurrentWeather:
   inputs:
   outputs:
@@ -33525,6 +35259,36 @@ C_WorldLootObject.OnWorldLootObjectClick:
   - name: isLeftClick
     type: boolean
   outputs:
+C_WoWHackAppearance.GetPlayerAuraSpellVisualKitIDs:
+  inputs:
+  outputs:
+  - name: spellVisualKitIDs
+    type:
+      arrayof: number
+C_WoWHackCharacterStats.AddPendingStatPointsFromConfig:
+  inputs:
+  - name: configID
+    type: number
+  outputs:
+C_WoWHackCharacterStats.ClearPendingStatPoints:
+  inputs:
+  outputs:
+C_WoWHackCharacterStats.GetStatPointsBySpellID:
+  inputs:
+  - name: spellID
+    type: number
+  outputs:
+  - name: estimatedPoints
+    type: number
+C_WoWHackCharacterStats.GetStatPointsChangeBySpellID:
+  inputs:
+  - name: statSpellID
+    type: number
+  - name: increaseSpellID
+    type: number
+  outputs:
+  - name: estimatedPointsChange
+    type: number
 C_WowSurvey.OpenSurvey:
   inputs:
   outputs:
@@ -33616,6 +35380,11 @@ C_WowTokenSecure.RedeemToken:
 C_WowTokenSecure.RedeemTokenConfirm:
 C_WowTokenSecure.SetBalanceAmountString:
 C_WowTokenSecure.WillKickFromWorld:
+C_WowTokenUI.ShouldDisplayInAuctionHouse:
+  inputs:
+  outputs:
+  - name: displayInAH
+    type: boolean
 C_WowTokenUI.StartTokenSell:
   inputs:
   - name: tokenGUID
@@ -33854,6 +35623,11 @@ CannotBeResurrected:
   outputs:
   - type: boolean
 CanPartyLFGBackfill:
+CanPortGraveyard:
+  inputs:
+  outputs:
+  - name: canPortGraveyard
+    type: boolean
 CanReplaceGuildMaster:
 CanResetTutorials:
 CanScanResearchSite:
@@ -34364,6 +36138,10 @@ DeclineName:
       enum: UnitSex
   - name: declensionSet
     type: number
+  - name: namePartType
+    nilable: true
+    type:
+      enum: NamePartType
   outputs:
   - name: declinedNames
     type: string
@@ -34742,6 +36520,11 @@ GetArenaOpponentSpec:
     stub: 71
     type: number
   - name: gender
+    type: number
+GetArmorPenetration:
+  inputs:
+  outputs:
+  - name: result
     type: number
 GetArtifactInfoByRace:
 GetArtifactProgress:
@@ -35179,10 +36962,26 @@ GetCorruptionResistance:
   outputs:
   - name: result
     type: number
+GetCreditsDisplayInfo:
+  inputs:
+  outputs:
+  - name: info
+    type:
+      arrayof:
+        structure: CreditsDisplayInfo
 GetCritChance:
   inputs:
   outputs:
   - name: result
+    type: number
+GetCritChanceFromStat:
+  inputs:
+  - name: stat
+    type: number
+  - name: value
+    type: number
+  outputs:
+  - name: critChance
     type: number
 GetCritChanceProvidesParryEffect:
   inputs:
@@ -35245,6 +37044,13 @@ GetCurrentTitle:
   inputs:
   outputs:
   - name: result
+    type: number
+GetCursorCenterPosition:
+  inputs:
+  outputs:
+  - name: posX
+    type: number
+  - name: posY
     type: number
 GetCursorDelta:
   inputs:
@@ -35367,6 +37173,12 @@ GetEventTime:
   - name: slowestHandlerName
     type: string
   - name: slowestHandlerTime
+    type: number
+GetEvictionTimeRemaining:
+  inputs:
+  outputs:
+  - name: result
+    nilable: true
     type: number
 GetExpansionDisplayInfo:
   inputs:
@@ -35524,6 +37336,11 @@ GetFunctionCPUUsage:
     type: number
   - name: call_count
     type: number
+GetGameFamily:
+  inputs:
+  outputs:
+  - name: gameFamily
+    type: string
 GetGameMessageInfo:
   inputs:
   - name: gameErrorIndex
@@ -35544,6 +37361,31 @@ GetGameTime:
   - name: hour
     type: number
   - name: minute
+    type: number
+GetGameType:
+  inputs:
+  outputs:
+  - name: gameType
+    type: string
+GetGlancingBlowChance:
+  inputs:
+  - name: playerWeaponSkill
+    nilable: true
+    type: number
+  - name: targetDefenseSkill
+    type: number
+  outputs:
+  - name: result
+    type: number
+GetGlancingBlowPenalty:
+  inputs:
+  - name: playerWeaponSkill
+    nilable: true
+    type: number
+  - name: targetDefenseSkill
+    type: number
+  outputs:
+  - name: result
     type: number
 GetGlobalEnvironment:
   impl: GetGlobalEnvironment
@@ -35768,6 +37610,20 @@ GetHaste:
   outputs:
   - name: result
     type: number
+GetHealthRegen:
+  inputs:
+  outputs:
+  - name: healthRegen
+    type: number
+  - name: combatHealthRegen
+    type: number
+GetHealthRegenFromSpirit:
+  inputs:
+  outputs:
+  - name: healthRegen
+    type: number
+  - name: combatHealthRegen
+    type: number
 GetHitModifier:
   inputs:
   outputs:
@@ -35887,6 +37743,9 @@ GetInstanceInfo:
   - default: false
     name: hasWorldTier
     type: boolean
+  - name: instanceServerID
+    nilable: true
+    type: number
 GetInstanceLockTimeRemaining:
   inputs:
   outputs:
@@ -36381,6 +38240,13 @@ GetManaRegen:
     type: number
   - name: castingManaRegen
     type: number
+GetManaRegenFromSpirit:
+  inputs:
+  outputs:
+  - name: powerRegen
+    type: number
+  - name: combatPowerRegen
+    type: number
 GetMasterLootCandidate:
   inputs:
   - name: slot
@@ -36445,6 +38311,11 @@ GetMaxRewardCurrencies:
     type: number
 GetMaxTalentTier:
 GetMeleeHaste:
+  inputs:
+  outputs:
+  - name: result
+    type: number
+GetMeleeHitChanceTakenModifier:
   inputs:
   outputs:
   - name: result
@@ -36599,6 +38470,22 @@ GetNetStats:
   outstride: 1
   stuboutstrides: 2
 GetNextAchievement:
+GetNextAvailableRaidTargetMarkerIndex:
+  inputs:
+  - name: startIndex
+    type: number
+  - default: false
+    name: reverseSearch
+    type: boolean
+  - default: false
+    name: wrapSearch
+    type: boolean
+  - default: false
+    name: treatDeadNonFriendlyAsAvailable
+    type: boolean
+  outputs:
+  - name: nextAvailableRaidTargetMarkerIndex
+    type: number
 GetNextCompleatedTutorial:
 GetNextPendingInviteConfirmation:
   inputs:
@@ -36652,6 +38539,11 @@ GetNumBattlegroundTypes:
 GetNumBindings:
   outputs:
   - type: number
+GetNumBossTokens:
+  inputs:
+  outputs:
+  - name: numBossTokens
+    type: number
 GetNumBuybackItems:
   inputs:
   outputs:
@@ -36690,6 +38582,10 @@ GetNumDeclensionSets:
     nilable: true
     type:
       enum: UnitSex
+  - name: namePartType
+    nilable: true
+    type:
+      enum: NamePartType
   outputs:
   - name: numDeclensionSets
     type: number
@@ -36873,6 +38769,11 @@ GetNumUnspentTalents:
     type: number
 GetNumWarGameTypes:
 GetObjectiveText:
+GetOffhandHitModifier:
+  inputs:
+  outputs:
+  - name: result
+    type: number
 GetOptOutOfLoot:
 GetOSLocale:
   inputs:
@@ -36939,13 +38840,29 @@ GetPetActionCooldown:
 GetPetActionInfo:
 GetPetActionSlotUsable:
 GetPetActionsUsable:
+GetPetCritChance:
+  inputs:
+  outputs:
+  - name: meleeCrit
+    type: number
+  - name: spellCrit
+    type: number
+GetPetDodgeChance:
+  inputs:
+  outputs:
+  - name: result
+    type: number
 GetPetExperience:
   outputs:
   - name: currXP
     type: number
   - name: nextXP
     type: number
-GetPetFoodTypes:
+GetPetHitChanceModifier:
+  inputs:
+  outputs:
+  - name: result
+    type: number
 GetPetIcon:
 GetPetitionInfo:
   inputs:
@@ -36977,6 +38894,11 @@ GetPetMeleeHaste:
   - name: result
     type: number
 GetPetSpellBonusDamage:
+  inputs:
+  outputs:
+  - name: result
+    type: number
+GetPetSpellHitChanceModifier:
   inputs:
   outputs:
   - name: result
@@ -37366,12 +39288,28 @@ GetRandomScenarioInfo:
     type: number
   - name: maxLevel
     type: number
+GetRangedAttackPowerForStat:
+  inputs:
+  - name: stat
+    type: number
+  - name: value
+    type: number
+  outputs:
+  - name: result
+    type: number
 GetRangedCritChance:
   inputs:
   outputs:
   - name: result
     type: number
 GetRangedHaste:
+  inputs:
+  outputs:
+  - name: result
+    type: number
+  - name: quiverHaste
+    type: number
+GetRangedHitModifier:
   inputs:
   outputs:
   - name: result
@@ -37804,6 +39742,15 @@ GetSpellCritChance:
   inputs:
   outputs:
   - name: result
+    type: number
+GetSpellCritChanceFromStat:
+  inputs:
+  - name: stat
+    type: number
+  - name: value
+    type: number
+  outputs:
+  - name: spellCritChance
     type: number
 GetSpellHitModifier:
   inputs:
@@ -38483,6 +40430,16 @@ HasNoReleaseAura:
     type: boolean
 HasPendingGlyphCast:
 HasPetUI:
+hassecrettag:
+  inputs:
+  - name: value
+    type: unknown
+  - name: secretTag
+    type:
+      enum: SecretTag
+  outputs:
+  - name: hasSecretTag
+    type: boolean
 HasSendMailItem:
   inputs:
   - name: index
@@ -38514,6 +40471,7 @@ HearthAndResurrectFromArea:
 HideRepairCursor:
 hooksecurefunc:
   impl: hooksecurefunc
+import:
 InboxItemCanDelete:
   inputs:
   - name: index
@@ -38622,6 +40580,11 @@ IsCpuBound:
     nilable: true
     type: boolean
 IsCurrentQuestFailed:
+IsCursorVisible:
+  inputs:
+  outputs:
+  - name: visible
+    type: boolean
 IsDebugBuild:
   impl: IsDebugBuild
   inputs:
@@ -39193,8 +41156,10 @@ JumpOrAscendStart:
   outputs:
   protected: true
 Kiosk.EnableGodMode:
-Kiosk.GetCharacterTemplateSetIndex:
+Kiosk.GetCharacterTemplateSetID:
 Kiosk.GetKioskLoginInfo:
+Kiosk.GetSecondsRemaining:
+Kiosk.GetSessionDuration:
 Kiosk.IsCompetitiveModeEnabled:
 Kiosk.IsEnabled:
   inputs:
@@ -39203,7 +41168,10 @@ Kiosk.IsEnabled:
 Kiosk.IsExpired:
 Kiosk.IsHousingResetPending:
 Kiosk.IsInLobby:
+Kiosk.IsSessionActive:
+Kiosk.IsSessionTimed:
 Kiosk.RequestHousingReset:
+Kiosk.ShouldDeleteAllCharacters:
 Kiosk.ShutdownSession:
 Kiosk.StartSession:
 LaunchURL:
@@ -39603,6 +41571,11 @@ PlaceRaidMarker:
     nilable: true
     type: string
   outputs:
+PlatformIsHandheld:
+  inputs:
+  outputs:
+  - name: isHandheld
+    type: boolean
 PlayAutoAcceptQuestSound:
 PlayerCanTeleport:
   inputs:
@@ -39731,10 +41704,20 @@ rawget:
   impl: rawget
 rawset:
   impl: rawset
+ReagentsFromBankAllowed:
+  inputs:
+  outputs:
+  - name: allowed
+    type: boolean
 RedockChatWindows:
   inputs:
   outputs:
 RefreshLFGList:
+RegionalUniqueNamesEnabled:
+  inputs:
+  outputs:
+  - name: result
+    type: boolean
 RegisterEventCallback:
   impl: RegisterEventCallback
   inputs:
@@ -39941,6 +41924,18 @@ secretwrap:
   - name: wrapped
     type: any
   outstride: 1
+secretwrapwithtag:
+  inputs:
+  - name: secretTag
+    type:
+      enum: SecretTag
+  - name: values
+    type: unknown
+  instride: 1
+  outputs:
+  - name: wrapped
+    type: unknown
+  outstride: 1
 securecall:
   impl: securecall
 securecallfunction:
@@ -40043,7 +42038,6 @@ SetAutoDeclineNeighborhoodInvites:
     name: allow
     type: boolean
   outputs:
-SetBarSlotFromIntro:
 SetBattlefieldScoreFaction:
 SetBinding:
 SetBindingClick:
@@ -40241,6 +42235,12 @@ SetPortraitTextureFromCreatureDisplayID:
   - name: creatureDisplayID
     type: number
   outputs:
+SetPreferredGamepadInteractTarget:
+  inputs:
+  - name: unit
+    nilable: true
+    type: unit
+  outputs:
 SetPVPRoles:
 SetRaidDifficultyID:
   inputs:
@@ -40317,6 +42317,9 @@ SetUnitCursorTexture:
   - name: includeLowPriority
     nilable: true
     type: boolean
+  - name: preferGamepadIcon
+    nilable: true
+    type: boolean
   outputs:
   - name: hasCursor
     type: boolean
@@ -40326,6 +42329,16 @@ SetView:
   - name: view
     type: number
   outputs:
+ShouldDisplayRaidRolesInSocialFrame:
+  inputs:
+  outputs:
+  - name: result
+    type: boolean
+ShouldDisplayStoryModeTooltipInSocialFrame:
+  inputs:
+  outputs:
+  - name: result
+    type: boolean
 ShouldShowExpansionUpgradeBanner:
   inputs:
   outputs:
@@ -40883,6 +42896,9 @@ ToggleSelfHighlight:
 ToggleSheath:
   inputs:
   outputs:
+ToggleSit:
+  inputs:
+  outputs:
 ToggleWindowed:
   inputs:
   outputs:
@@ -40906,6 +42922,9 @@ TurnOrActionStop:
   inputs:
   outputs:
   protected: true
+TurnOrActionToggle:
+  inputs:
+  outputs:
 TurnRightStart:
   inputs:
   outputs:
@@ -40914,6 +42933,9 @@ TurnRightStop:
   protected: true
 type:
   impl: type
+UIReload:
+  inputs:
+  outputs:
 UnitAffectingCombat:
   inputs:
   - name: unit
@@ -40962,6 +42984,9 @@ UnitAttackSpeed:
   - name: attackSpeed
     type: number
   - name: offhandAttackSpeed
+    nilable: true
+    type: number
+  - name: rangedAttackSpeed
     nilable: true
     type: number
 UnitBattlePetLevel:
@@ -41209,6 +43234,15 @@ UnitDamage:
     type: number
   - name: percent
     type: number
+UnitDefenseSkill:
+  inputs:
+  - name: unit
+    type: unit
+  outputs:
+  - name: base
+    type: number
+  - name: modifier
+    type: number
 UnitDetailedThreatSituation:
   inputs:
   - name: unit
@@ -41383,6 +43417,14 @@ UnitGUID:
   - name: result
     nilable: true
     type: string
+UnitHasEffectivelyTankAura:
+  inputs:
+  - name: unit
+    nilable: true
+    type: unit
+  outputs:
+  - name: result
+    type: boolean
 UnitHasIncomingResurrection:
   inputs:
   - name: unit
@@ -41401,6 +43443,20 @@ UnitHasLFGRandomCooldown:
     type: unit
   outputs:
   - name: value
+    type: boolean
+UnitHasLootInteraction:
+  inputs:
+  - name: unit
+    type: unit
+  outputs:
+  - name: result
+    type: boolean
+UnitHasMouseoverHighlight:
+  inputs:
+  - name: unit
+    type: unit
+  outputs:
+  - name: result
     type: boolean
 UnitHasPowerType:
   inputs:
@@ -41765,6 +43821,13 @@ UnitIsHumanPlayer:
   outputs:
   - name: result
     type: boolean
+UnitIsInInteractRange:
+  inputs:
+  - name: unit
+    type: unit
+  outputs:
+  - name: result
+    type: boolean
 UnitIsInMyGuild:
   inputs:
   - name: unit
@@ -42112,6 +44175,20 @@ UnitPower:
   outputs:
   - name: power
     type: number
+UnitPowerAfterPredictedCost:
+  inputs:
+  - name: unitToken
+    type: unit
+  - name: powerType
+    nilable: true
+    type:
+      enum: PowerType
+  - default: false
+    name: unmodified
+    type: boolean
+  outputs:
+  - name: result
+    type: number
 UnitPowerBarID:
   inputs:
   - name: unitToken
@@ -42212,6 +44289,20 @@ UnitPowerType:
     type: number
   - name: rgbZ
     type: number
+UnitPredictedPowerCost:
+  inputs:
+  - name: unitToken
+    type: unit
+  - name: powerType
+    nilable: true
+    type:
+      enum: PowerType
+  - default: false
+    name: unmodified
+    type: boolean
+  outputs:
+  - name: cost
+    type: number
 UnitPvpClassification:
   inputs:
   - name: unit
@@ -42300,6 +44391,22 @@ UnitRealmRelationship:
   outputs:
   - name: realmRelationship
     nilable: true
+    type: number
+UnitResistance:
+  inputs:
+  - name: unit
+    type: unit
+  - name: damageClass
+    type:
+      enum: Damageclass
+  outputs:
+  - name: baseResistance
+    type: number
+  - name: realResistance
+    type: number
+  - name: effectiveResistance
+    type: number
+  - name: bonusResistance
     type: number
 UnitSelectionColor:
   inputs:
@@ -42399,6 +44506,7 @@ UnitSpellTargetName:
   inputs:
   - name: unit
     type: unit
+  mayreturnnothing: true
   outputs:
   - name: targetName
     type: string
@@ -42503,6 +44611,13 @@ UnitTrialXP:
   outputs:
   - name: result
     type: number
+UnitUsesAmmo:
+  inputs:
+  - name: unit
+    type: unit
+  outputs:
+  - name: result
+    type: boolean
 UnitUsingVehicle:
   inputs:
   - name: unit

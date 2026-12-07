@@ -260,6 +260,11 @@ Actor:
       outputs:
       - name: preferringCollisionBounds
         type: boolean
+    IsShowingFloatingProjectedTextures:
+      inputs:
+      outputs:
+      - name: isShowing
+        type: boolean
     IsSlotAllowed:
       inputs:
       - name: inventorySlots
@@ -445,6 +450,13 @@ Actor:
       outputs:
       - name: success
         type: boolean
+    SetModelByUnitCreatureDisplayID:
+      inputs:
+      - name: unit
+        type: unit
+      outputs:
+      - name: success
+        type: boolean
     SetObeyHideInTransmogFlag:
       impl:
         setter:
@@ -538,6 +550,11 @@ Actor:
       - name: category
         type:
           enum: TransmogOutfitSlotOptionSheatheCategory
+      outputs:
+    SetShowFloatingProjectedTextures:
+      inputs:
+      - name: show
+        type: boolean
       outputs:
     SetSpellVisualKit:
       inputs:
@@ -2446,6 +2463,7 @@ Cooldown:
     SetSwipeTexture:
       inputs:
       - name: texture
+        nilable: true
         type: FileAsset
       - name: colorR
         nilable: true
@@ -2939,6 +2957,11 @@ EditBox:
       outputs:
       - name: isPassword
         type: boolean
+    IsReadOnly:
+      inputs:
+      outputs:
+      - name: isReadOnly
+        type: boolean
     IsSecureText:
       impl:
         getter:
@@ -3077,6 +3100,12 @@ EditBox:
       inputs:
       - default: false
         name: isPassword
+        type: boolean
+      outputs:
+    SetReadOnly:
+      inputs:
+      - default: false
+        name: readOnly
         type: boolean
       outputs:
     SetSecureText:
@@ -4321,11 +4350,6 @@ Frame:
       - name: rolesets
         type:
           arrayof: string
-    GetWindow:
-      inputs:
-      outputs:
-      - name: window
-        type: nil
     HasAlphaGradient:
       inputs:
       outputs:
@@ -4839,6 +4863,7 @@ Frame:
     OnKeyDown:
     OnKeyUp:
     OnReceiveDrag:
+    OnSignal:
     OnSizeChanged:
     OnUpdate:
 GameTooltip:
@@ -5513,6 +5538,11 @@ Minimap:
       - name: asset
         type: TextureAsset
       outputs:
+    SetUsingSoftCursor:
+      inputs:
+      - name: usingSoftCursor
+        type: boolean
+      outputs:
     SetZoom:
       impl:
         setter:
@@ -5523,6 +5553,13 @@ Minimap:
       outputs:
     UpdateBlips:
       inputs:
+      outputs:
+    UpdateMouseoverAtPoint:
+      inputs:
+      - name: pointX
+        type: number
+      - name: pointY
+        type: number
       outputs:
   singleton: true
 Model:
@@ -7170,6 +7207,18 @@ Region:
         name: enable
         type: boolean
       outputs:
+    FocusEnter:
+      inputs:
+      - default: true
+        name: fromMouseMotion
+        type: boolean
+      outputs:
+    FocusExit:
+      inputs:
+      - default: true
+        name: fromMouseMotion
+        type: boolean
+      outputs:
     GetBottom:
       impl:
         uiobjectimpl: Region/GetBottom
@@ -7348,6 +7397,11 @@ Region:
       outputs:
       - name: width
         type: number
+    GetWindow:
+      inputs:
+      outputs:
+      - name: window
+        type: nil
     Intersects:
       inputs:
       - name: region
@@ -7468,6 +7522,18 @@ Region:
       outputs:
       - name: isValid
         type: boolean
+    MouseDown:
+      inputs:
+      - default: LeftButton
+        name: button
+        type: string
+      outputs:
+    MouseUp:
+      inputs:
+      - default: LeftButton
+        name: button
+        type: string
+      outputs:
     SetAllPoints:
       impl:
         uiobjectimpl: Region/SetAllPoints
@@ -7589,6 +7655,12 @@ Region:
       outputs:
       - name: shouldPassThrough
         type: boolean
+    Signal:
+      inputs:
+      - name: argument
+        nilable: true
+        type: string
+      outputs:
   objectType: Region
   scripts:
     OnEnter:
@@ -9003,6 +9075,13 @@ TextureBase:
       - name: sliceMode
         type:
           enum: UITextureSliceMode
+    GetTextureSliceShrinkMode:
+      inputs:
+      mayreturnnothing: true
+      outputs:
+      - name: shrinkMode
+        type:
+          enum: UITextureSliceShrinkMode
     GetVertexOffset:
       inputs:
       - name: vertexIndex
@@ -9260,6 +9339,12 @@ TextureBase:
       - name: sliceMode
         type:
           enum: UITextureSliceMode
+      outputs:
+    SetTextureSliceShrinkMode:
+      inputs:
+      - name: shrinkMode
+        type:
+          enum: UITextureSliceShrinkMode
       outputs:
     SetVertexOffset:
       inputs:
