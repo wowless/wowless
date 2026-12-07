@@ -94,6 +94,8 @@ type:
           expansion_level:
             required: true
             type: number
+          scripterror:
+            type: flag
           send_isfromitem:
             type: flag
           warners:

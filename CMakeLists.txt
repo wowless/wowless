@@ -961,6 +961,7 @@ lua2c(
   wowless.modules.platform=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/platform.lua
   wowless.modules.points=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/points.lua
   wowless.modules.region=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/region.lua
+  wowless.modules.scripterrorqueue=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/scripterrorqueue.lua
   wowless.modules.scripts=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/scripts.lua
   wowless.modules.security=c
   wowless.modules.sqlitedb=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/sqlitedb.lua
@@ -1123,6 +1124,7 @@ foreach(
   generated.lua
   init.lua
   luaobjects.lua
+  scripterrors.lua
   statemachine.lua
   templates.lua
   test.lua
@@ -1249,6 +1251,7 @@ set(specs
     spec/wowless/blp_spec.lua
     spec/wowless/bubblewrap_spec.lua
     spec/wowless/hlist_spec.lua
+    spec/wowless/modules/scripterrorqueue_spec.lua
     spec/wowless/modules/warningqueue_spec.lua
     spec/wowless/modules/xml_spec.lua
     spec/wowless/sqlite_spec.lua

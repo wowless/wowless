@@ -429,9 +429,11 @@ G.testsuite.generated = function()
         events = _G.WowlessData.Events,
       },
       env = _G,
+      expectScriptError = G.ExpectScriptError,
       match = G.match,
       mixin = G.mixin,
       retn = G.retn,
+      scriptErrorModel = G.ScriptErrorModel,
       wowless = _G.__wowless,
     }
     for impl, data in pairs(_G.WowlessData.ImplTests) do
@@ -466,7 +468,11 @@ G.testsuite.generated = function()
       })
       G.check2(false, err, pcall(CreateFrame, ty))
       if warners[ty:lower()] then
-        table.insert(G.ExpectedLuaWarnings, 'Unknown frame type: ' .. ty)
+        if G.ScriptErrorModel then
+          G.ExpectScriptError('Runtime', 'Unknown frame type: ' .. ty)
+        else
+          table.insert(G.ExpectedLuaWarnings, 'Unknown frame type: ' .. ty)
+        end
       end
     end
     local factories = {

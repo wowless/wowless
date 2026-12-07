@@ -6592,10 +6592,6 @@ LOSS_OF_CONTROL_UPDATE:
   payload:
   - name: unitTarget
     type: unit
-LUA_WARNING:
-  payload:
-  - name: warningText
-    type: string
 MACRO_ACTION_BLOCKED:
   payload:
   - name: function

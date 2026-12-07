@@ -9,7 +9,11 @@
   <Script>
     for _, cfg in pairs(_G.WowlessData.Templates) do
       if cfg.warning then
-        table.insert(Wowless.ExpectedXmlWarnings, cfg.warning)
+        if Wowless.ScriptErrorModel then
+          Wowless.ExpectScriptError('Runtime', cfg.warning)
+        else
+          table.insert(Wowless.ExpectedXmlWarnings, cfg.warning)
+        end
       end
     end
   </Script>
@@ -25,7 +29,11 @@
   <Script>
     for tag, def in Wowless.sorted(_G.WowlessData.Xml) do
       if def.impl == 'unknowntype' then
-        table.insert(Wowless.ExpectedXmlWarnings, 'Unknown frame type: ' .. tag)
+        if Wowless.ScriptErrorModel then
+          Wowless.ExpectScriptError('Runtime', 'Unknown frame type: ' .. tag)
+        else
+          table.insert(Wowless.ExpectedXmlWarnings, 'Unknown frame type: ' .. tag)
+        end
       end
     end
   </Script>
@@ -216,19 +224,33 @@
     </Scripts>
   </WowlessIntrinsicType>
   <Script>
-    table.insert(Wowless.ExpectedXmlWarnings, 'Unrecognized XML: WowlessIntrinsicType')
-    table.insert(Wowless.ExpectedXmlWarnings, 'Unrecognized XML: Scripts')
-    table.insert(Wowless.ExpectedXmlWarnings, 'Unrecognized XML: OnLoad')
-    table.insert(Wowless.ExpectedXmlWarnings, 'Unrecognized XML: WowlessIntrinsicType')
-    table.insert(Wowless.ExpectedXmlWarnings, 'Unrecognized XML attribute: name')
-    table.insert(Wowless.ExpectedXmlWarnings, 'Unrecognized XML attribute: intrinsic')
-    table.insert(Wowless.ExpectedXmlWarnings, 'Unrecognized XML: Scripts')
-    table.insert(Wowless.ExpectedXmlWarnings, 'Unrecognized XML: OnLoad')
+    local expect
+    if Wowless.ScriptErrorModel then
+      expect = function(msg)
+        Wowless.ExpectScriptError('Runtime', msg)
+      end
+    else
+      expect = function(msg)
+        table.insert(Wowless.ExpectedXmlWarnings, msg)
+      end
+    end
+    expect('Unrecognized XML: WowlessIntrinsicType')
+    expect('Unrecognized XML: Scripts')
+    expect('Unrecognized XML: OnLoad')
+    expect('Unrecognized XML: WowlessIntrinsicType')
+    expect('Unrecognized XML attribute: name')
+    expect('Unrecognized XML attribute: intrinsic')
+    expect('Unrecognized XML: Scripts')
+    expect('Unrecognized XML: OnLoad')
   </Script>
   <Include file='evenmoreintrinsic.xml' />
   <Script>
     assertEquals(false, pcall(function() CreateFrame('WowlessEvenMoreIntrinsicType') end))
-    table.insert(_G.Wowless.ExpectedLuaWarnings, 'Unknown frame type: WowlessEvenMoreIntrinsicType')
+    if Wowless.ScriptErrorModel then
+      Wowless.ExpectScriptError('Runtime', 'Unknown frame type: WowlessEvenMoreIntrinsicType')
+    else
+      table.insert(_G.Wowless.ExpectedLuaWarnings, 'Unknown frame type: WowlessEvenMoreIntrinsicType')
+    end
   </Script>
 
   <!-- https://github.com/wowless/wowless/issues/714: a method= script bound in a
@@ -973,10 +995,12 @@
     </Scripts>
   </Frame>
   <Script>
-    table.insert(
-      Wowless.ExpectedXmlWarnings,
-      "Unknown: Couldn't find relative frame: thisisdefinitelynotsomethingin_G"
-    )
+    local msg = "Unknown: Couldn't find relative frame: thisisdefinitelynotsomethingin_G"
+    if Wowless.ScriptErrorModel then
+      Wowless.ExpectScriptError('Runtime', msg)
+    else
+      table.insert(Wowless.ExpectedXmlWarnings, msg)
+    end
   </Script>
 
   <Frame name='WowlessSelfAnchor'>
@@ -985,7 +1009,12 @@
     </Anchors>
   </Frame>
   <Script>
-    table.insert(Wowless.ExpectedXmlWarnings, 'WowlessSelfAnchor: anchored to itself: WowlessSelfAnchor')
+    local msg = 'WowlessSelfAnchor: anchored to itself: WowlessSelfAnchor'
+    if Wowless.ScriptErrorModel then
+      Wowless.ExpectScriptError('Runtime', msg)
+    else
+      table.insert(Wowless.ExpectedXmlWarnings, msg)
+    end
   </Script>
   <Script>
     Wowless.check1(0, WowlessSelfAnchor:GetNumPoints())
@@ -1055,7 +1084,12 @@
     </Frames>
   </Frame>
   <Script>
-    table.insert(Wowless.ExpectedXmlWarnings, 'Unknown: anchored to itself: anyoldgarbage$parent.foo')
+    local msg = 'Unknown: anchored to itself: anyoldgarbage$parent.foo'
+    if Wowless.ScriptErrorModel then
+      Wowless.ExpectScriptError('Runtime', msg)
+    else
+      table.insert(Wowless.ExpectedXmlWarnings, msg)
+    end
   </Script>
 
   <Frame>

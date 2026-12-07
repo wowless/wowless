@@ -1,4 +1,6 @@
-return function(uiobjects, uiobjecttypes, warningqueue)
+return function(datalua, scripterrorqueue, uiobjects, uiobjecttypes, warningqueue)
+  local scripterror = datalua.config.runtime.scripterror
+  local QueueLuaError = scripterrorqueue.QueueLuaError
   local QueueWarning = warningqueue.QueueWarning
   local UserData = uiobjects.UserData
   local GetObjectType = uiobjecttypes.GetObjectType
@@ -41,9 +43,17 @@ return function(uiobjects, uiobjecttypes, warningqueue)
     if type(msg) == 'string' then
       msg = SubstituteObjectName(msg)
     end
-    local ok, err = pcall(currentFn, msg)
-    if not ok then
-      QueueWarning(err)
+    if scripterror then
+      -- Every error reaching the handler is also delivered as a Lua
+      -- SCRIPT_ERROR. What a throwing handler adds on top of that has not
+      -- been established on a real client, so nothing extra is queued.
+      QueueLuaError(tostring(msg))
+      pcall(currentFn, msg)
+    else
+      local ok, err = pcall(currentFn, msg)
+      if not ok then
+        QueueWarning(err)
+      end
     end
   end)
 

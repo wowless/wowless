@@ -9,6 +9,16 @@ _G.assertEquals = G.assertEquals
 -- see issue #864.
 _G.C_CVar.SetCVar('enableSourceLocationLookup', '0')
 
+G.testsuite = {}
+G.GameTypes = {}
+
+-- Products with config.runtime.scripterror (12.2.0+) have no LUA_WARNING;
+-- scripterrors.lua models their SCRIPT_ERROR stream instead.
+G.ScriptErrorModel = _G.WowlessData.Config.runtime.scripterror == true
+if G.ScriptErrorModel then
+  return
+end
+
 if _G.ScriptErrorsFrame then
   _G.ScriptErrorsFrame:UnregisterEvent('LUA_WARNING')
 end
@@ -20,8 +30,6 @@ frame:SetScript('OnEvent', function(_, _, warnText)
   table.insert(G.ActualLuaWarnings, warnText)
 end)
 G.LuaWarningsFrame = frame
-G.testsuite = {}
-G.GameTypes = {}
 
 -- Mirrors wowless's own warningqueue/xmlwarningqueue split: every
 -- LUA_WARNING is queued for next-frame delivery, none fire inline, so

@@ -79,10 +79,16 @@ local content = {
       -- UIObjectApis.Actor.scripts, which only has this product's own
       -- valid names -- issue #864) so a name invalid here still gets
       -- classified, not silently skipped.
+      -- With SCRIPT_ERROR, wowless reports the template's unrecognized
+      -- elements when it parses this document, before the CreateActor
+      -- call below binds its scripts, so they are expected first. Whether
+      -- a real 12.2.0 client orders them the same way is left for
+      -- in-client verification.
       return ([[
         CreateFrame('ModelScene'):CreateActor(nil, 'WowlessActorTemplate')
         local allNames = {%s}
         local expected = {}
+        local unknownScripts = {}
         for _, k in ipairs(allNames) do
           local v = _G.WowlessData.UIObjectApis.Actor.scripts[k]
           if v then
@@ -90,10 +96,19 @@ local content = {
           elseif _G.WowlessData.ScriptTypes[k] then
             local prefix = _G.WowlessData.Config.runtime.bareScriptWarning and '' or 'Frame '
             local fmt = prefix .. 'ModelSceneActor: Unknown script element %%s'
-            table.insert(_G.Wowless.ExpectedLuaWarnings, fmt:format(k))
+            if _G.Wowless.ScriptErrorModel then
+              table.insert(unknownScripts, fmt:format(k))
+            else
+              table.insert(_G.Wowless.ExpectedLuaWarnings, fmt:format(k))
+            end
+          elseif _G.Wowless.ScriptErrorModel then
+            _G.Wowless.ExpectScriptError('Runtime', 'Unrecognized XML: ' .. k)
           else
             table.insert(_G.Wowless.ExpectedXmlWarnings, 'Unrecognized XML: ' .. k)
           end
+        end
+        for _, msg in ipairs(unknownScripts) do
+          _G.Wowless.ExpectScriptError('Runtime', msg)
         end
         assertEquals(table.concat(expected, ','), table.concat(WowlessLog, ','))
       ]]):format(table.concat(names, ','))
