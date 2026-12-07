@@ -22,6 +22,46 @@ local function levenshtein(s, t)
   return d[m][n]
 end
 
+-- Elements are strings, or records: flat arrays of scalars (e.g.
+-- { errorType, text, stack, locals }). Records are equal when every
+-- field is.
+local function equal(x, y)
+  if type(x) ~= 'table' or type(y) ~= 'table' then
+    return x == y
+  end
+  if #x ~= #y then
+    return false
+  end
+  for i = 1, #x do
+    if x[i] ~= y[i] then
+      return false
+    end
+  end
+  return true
+end
+
+-- Edit distance and size, for deciding whether an adjacent delete and
+-- insert are one change. Records only pair when they have the same
+-- length and every non-string field is equal; string fields sum.
+local function distance(x, y)
+  if type(x) == 'string' and type(y) == 'string' then
+    return levenshtein(x, y), math.max(#x, #y)
+  end
+  if type(x) ~= 'table' or type(y) ~= 'table' or #x ~= #y then
+    return math.huge, 0
+  end
+  local d, n = 0, 0
+  for i = 1, #x do
+    local fx, fy = x[i], y[i]
+    if type(fx) == 'string' and type(fy) == 'string' then
+      d, n = d + levenshtein(fx, fy), n + math.max(#fx, #fy)
+    elseif fx ~= fy then
+      return math.huge, 0
+    end
+  end
+  return d, n
+end
+
 local function arraydiff(a, b)
   local m, n = #a, #b
   local dp = {}
@@ -30,7 +70,7 @@ local function arraydiff(a, b)
     for j = 0, n do
       if i == 0 or j == 0 then
         dp[i][j] = 0
-      elseif a[i] == b[j] then
+      elseif equal(a[i], b[j]) then
         dp[i][j] = dp[i - 1][j - 1] + 1
       else
         dp[i][j] = math.max(dp[i - 1][j], dp[i][j - 1])
@@ -41,7 +81,7 @@ local function arraydiff(a, b)
   local k = 0
   local i, j = m, n
   while i > 0 or j > 0 do
-    if i > 0 and j > 0 and a[i] == b[j] then
+    if i > 0 and j > 0 and equal(a[i], b[j]) then
       k = k + 1
       ops[k] = { op = 'keep' }
       i = i - 1
@@ -69,7 +109,8 @@ local function arraydiff(a, b)
     elseif entry.op == 'delete' and p + 1 <= k and ops[p + 1].op == 'insert' then
       local va = a[entry.ai]
       local vb = b[ops[p + 1].bj]
-      if 2 * levenshtein(va, vb) <= math.max(#va, #vb) then
+      local dist, size = distance(va, vb)
+      if 2 * dist <= size then
         r = r + 1
         result[r] = { op = 'change', idx = entry.ai, expected = va, actual = vb }
       else

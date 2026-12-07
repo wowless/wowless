@@ -113,6 +113,7 @@ runtime:
   discord: true
   enummetafix: true
   expansion_level: 10
+  scripterror: true
   send_isfromitem: true
   warners:
     fontstring:
@@ -122,8 +123,10 @@ runtime:
     worldframe:
 toc:
   excludedgametypes:
+    camelot:
     cata:
     classic:
+    forever:
     mists:
     plunderstorm:
     tbc:

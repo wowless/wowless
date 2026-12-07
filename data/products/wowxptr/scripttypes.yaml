@@ -53,6 +53,7 @@ OnReceiveDrag:
 OnRequestNewSize:
 OnScrollRangeChanged:
 OnShow:
+OnSignal:
 OnSizeChanged:
 OnSpacePressed:
 OnStop:

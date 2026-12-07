@@ -13,6 +13,7 @@ return function(
   log,
   loglevel,
   points,
+  scripterrorqueue,
   scripts,
   security,
   templates,
@@ -25,8 +26,17 @@ return function(
 )
   local genv = envmodule.genv
   local secureenv = envmodule.secureenv
-  local QueueWarning = warningqueue.QueueWarning
-  local QueueXmlWarning = xmlwarningqueue.QueueXmlWarning
+  -- LUA_WARNING products stage XML-time messages (xmlwarningqueue) apart
+  -- from Lua-call-time ones; SCRIPT_ERROR products queue both directly, in
+  -- the order they occur.
+  local QueueRuntimeError, QueueXmlRuntimeError
+  if datalua.config.runtime.scripterror then
+    QueueRuntimeError = scripterrorqueue.QueueRuntimeError
+    QueueXmlRuntimeError = scripterrorqueue.QueueRuntimeError
+  else
+    QueueRuntimeError = warningqueue.QueueWarning
+    QueueXmlRuntimeError = xmlwarningqueue.QueueXmlWarning
+  end
   local parseXml = xml
   local bindings = bindingsmodule.bindings
   local securemixins = {}
@@ -250,7 +260,7 @@ return function(
     if not scripts.HasScript(obj, script.type) then
       local prefix = datalua.config.runtime.bareScriptWarning and '' or 'Frame '
       local fmt = prefix .. '%s: Unknown script element %s'
-      QueueWarning(fmt:format(uiobjecttypes.GetObjectType(obj), script.name))
+      QueueRuntimeError(fmt:format(uiobjecttypes.GetObjectType(obj), script.name))
       return
     end
     local fn
@@ -333,7 +343,7 @@ return function(
   -- enableSourceLocationLookup cvar is on. The addon forces it off
   -- (init.lua) so both sides can just compare bare messages.
   local function anchorWarning(parent, reason, value)
-    QueueXmlWarning(('%s: %s: %s'):format(parent.name or 'Unknown', reason, value))
+    QueueXmlRuntimeError(('%s: %s: %s'):format(parent.name or 'Unknown', reason, value))
   end
 
   local xmllang = {
@@ -749,7 +759,7 @@ return function(
           -- intrinsic fine, but refuses to instantiate it, the same way it
           -- warns on an unknown frame type.
           if intrinsicEntry and intrinsicEntry.nested then
-            QueueXmlWarning('Unknown frame type: ' .. intrinsicEntry.displayName)
+            QueueXmlRuntimeError('Unknown frame type: ' .. intrinsicEntry.displayName)
             return nil
           end
           -- issue #863: this tag parses (structurally valid per xml.yaml)
@@ -757,7 +767,7 @@ return function(
           -- client refuses to instantiate it, the same way it does an
           -- unknown frame type passed to CreateFrame.
           if unknownType then
-            QueueXmlWarning('Unknown frame type: ' .. e.name)
+            QueueXmlRuntimeError('Unknown frame type: ' .. e.name)
             return nil
           end
           local name = e.attr.name

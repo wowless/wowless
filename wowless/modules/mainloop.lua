@@ -1,6 +1,7 @@
-return function(eventqueue, region, scripts, time, visibility, warningqueue, xmleval, xmlwarningqueue)
+return function(eventqueue, region, scripterrorqueue, scripts, time, visibility, warningqueue, xmleval, xmlwarningqueue)
   local Advance = time.Advance
   local DrainEvents = eventqueue.DrainEvents
+  local DrainScriptErrors = scripterrorqueue.DrainScriptErrors
   local DrainWarnings = warningqueue.DrainWarnings
   local DumpXmlWarnings = xmlwarningqueue.Dump
   local frames = xmleval.frames
@@ -12,6 +13,7 @@ return function(eventqueue, region, scripts, time, visibility, warningqueue, xml
     DrainEvents()
     DumpXmlWarnings()
     DrainWarnings()
+    DrainScriptErrors()
     Advance(elapsed)
     for frame in frames:entries() do
       if IsVisible(frame) then

@@ -1230,6 +1230,14 @@ UnitHealPredictionCalculator:
       outputs:
       - name: result
         type: table
+    EvaluateEffectiveHealthPercent:
+      inputs:
+      - name: curve
+        type:
+          luaobject: LuaCurveObjectBase
+      outputs:
+      - name: result
+        type: table
     EvaluateMissingHealthPercent:
       inputs:
       - name: curve
@@ -1261,6 +1269,18 @@ UnitHealPredictionCalculator:
         type: number
       - name: clamped
         type: boolean
+      - name: overflow
+        type: number
+    GetEffectiveHealth:
+      inputs:
+      outputs:
+      - name: effectiveHealth
+        type: number
+    GetEffectiveHealthPercent:
+      inputs:
+      outputs:
+      - name: effectiveHealthPercent
+        type: number
     GetHealAbsorbClampMode:
       inputs:
       outputs:
@@ -1280,6 +1300,8 @@ UnitHealPredictionCalculator:
         type: number
       - name: clamped
         type: boolean
+      - name: overflow
+        type: number
     GetIncomingHealClampMode:
       inputs:
       outputs:
@@ -1302,6 +1324,8 @@ UnitHealPredictionCalculator:
         type: number
       - name: clamped
         type: boolean
+      - name: overflow
+        type: number
     GetMaximumDamageAbsorbs:
       inputs:
       outputs:
@@ -1363,6 +1387,11 @@ UnitHealPredictionCalculator:
       inputs:
       outputs:
       - name: totalIncomingHealsFromHealer
+        type: number
+    GetTotalModifiedMaxHealthPercent:
+      inputs:
+      outputs:
+      - name: totalModifiedMaxHealthPercent
         type: number
     HasSecretValues:
       inputs:

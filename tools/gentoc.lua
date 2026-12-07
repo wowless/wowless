@@ -150,6 +150,7 @@ local lines = {
   '## X-GameType: [Game]',
   'util.lua',
   'init.lua',
+  'errors.lua',
   'framework.lua',
   'statemachine.lua',
   'arraydiff.lua',

@@ -1,6 +1,6 @@
 <Ui>
   <Script>
-    table.insert(_G.Wowless.ExpectedXmlWarnings, 'Unknown frame type: WowlessEvenMoreIntrinsicType')
+    _G.Wowless.ExpectXmlRuntimeError('Unknown frame type: WowlessEvenMoreIntrinsicType')
   </Script>
   <WowlessEvenMoreIntrinsicType />
 </Ui>

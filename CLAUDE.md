@@ -404,7 +404,33 @@ UIObjects and luaobjects use a deferred loading pattern:
   rejections, invalid attribute values) fires before *any* evaluation-phase
   one, regardless of the two tags' relative position in the XML text.
 
-### LUA_WARNING Delivery Model
+### LUA_WARNING / SCRIPT_ERROR Delivery Model
+
+Products with `config.runtime.scripterror` (12.2.0+, where the client
+removed `LUA_WARNING`) use the `SCRIPT_ERROR` model below; all others use
+the `LUA_WARNING` model. Producers pick their queue once, at module
+construction, from that flag.
+
+`SCRIPT_ERROR` model (`wowless/modules/scripterrorqueue.lua`):
+
+- Payload is `(errorType, errorText, stack, locals)` with `errorType` an
+  `Enum.ScriptErrorType`. The messages `LUA_WARNING` used to carry are
+  `Runtime`. An error handler that returns normally adds nothing
+  (FrameXML's default handler reports through `C_ScriptErrors.Add`, not
+  yet modeled); one that throws adds a `Lua` entry with the handler's own
+  error, just as the `LUA_WARNING` model warns with it (both
+  client-verified). Wowless always sends `''` for stack and locals.
+- One queue, no XML staging: entries are delivered next frame (after
+  `DrainEvents()`) in the order they occurred.
+- **Hard cap of 200 per frame** (client-verified); excess is dropped, not
+  carried over.
+- The test addon models both delivery models in `addon/Wowless/errors.lua`;
+  `SCRIPT_ERROR` entries are compared whole, in order, and every expected
+  entry has `''` stack and locals. Tests use the same API for both models
+  (`G.ExpectRuntimeError`, `G.ExpectXmlRuntimeError`, `G.ExpectLuaError`,
+  `G.ActualErrors`/`G.ExpectedErrors`) and never branch on the model.
+
+`LUA_WARNING` model:
 
 - All `LUA_WARNING`s are queued and delivered next-frame, after other
   same-frame queued events (via a dedicated queue drained after the general
@@ -420,7 +446,8 @@ UIObjects and luaobjects use a deferred loading pattern:
 - Sites: `wowless/modules/warningqueue.lua`, `xmlwarningqueue.lua`,
   `api.lua`, `xmleval.lua`, `errorhandler.lua`, `mainloop.lua` (which runs
   `DrainEvents()` → `xmlwarningqueue.Dump()` → `warningqueue.DrainWarnings()`
-  → `Advance`). Get real-client confirmation before changing ordering here —
+  → `scripterrorqueue.DrainScriptErrors()` → `Advance`). Get real-client
+  confirmation before changing ordering here —
   this subsystem has needed real-client corrections twice.
 
 ### Generated Code

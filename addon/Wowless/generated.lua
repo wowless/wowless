@@ -466,7 +466,7 @@ G.testsuite.generated = function()
       })
       G.check2(false, err, pcall(CreateFrame, ty))
       if warners[ty:lower()] then
-        table.insert(G.ExpectedLuaWarnings, 'Unknown frame type: ' .. ty)
+        G.ExpectRuntimeError('Unknown frame type: ' .. ty)
       end
     end
     local factories = {

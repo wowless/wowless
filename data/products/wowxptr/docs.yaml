@@ -134,6 +134,37 @@ lies:
         _add:
         - name: unregistered
           type: boolean
+  enums:
+    DiscordChannelID:
+      InvalidDiscordID:
+        _change:
+          from: 0
+          to: '0x0000000000000000'
+    DiscordGuildID:
+      InvalidDiscordID:
+        _change:
+          from: 0
+          to: '0x0000000000000000'
+    DiscordID:
+      InvalidDiscordID:
+        _change:
+          from: 0
+          to: '0x0000000000000000'
+    DiscordLobbyID:
+      InvalidDiscordID:
+        _change:
+          from: 0
+          to: '0x0000000000000000'
+    DiscordMemberID:
+      InvalidDiscordID:
+        _change:
+          from: 0
+          to: '0x0000000000000000'
+    DiscordMessageID:
+      InvalidDiscordID:
+        _change:
+          from: 0
+          to: '0x0000000000000000'
   extra_apis:
     C_BarberShopInternal.SetQAMode:
     C_CinematicList.GetUICinematicList:
@@ -158,8 +189,8 @@ lies:
     CharCreateAnimTurnType:
     CharSectionCondition:
     ConfigurationWarning:
+    PlayerSwingType:
     RestrictionType:
-    UnitTokenType:
     WarbandEventState:
     WarbandGroupFlags:
     WarbandPlacementDisplayInfoType:
@@ -585,6 +616,8 @@ typedefs:
     type: string
   ChatBubbleFrame:
     type: table
+  ChatType:
+    type: string
   ClickButton:
     type: string
   ClubId:
@@ -608,8 +641,8 @@ typedefs:
       uiobject: UIObject
   cstring:
     type: string
-  DiscordID:
-    type: string
+  DiscordMemberOpaqueID:
+    type: number
   DurationTextBinding:
     type:
       luaobject: DurationTextBinding
@@ -640,6 +673,8 @@ typedefs:
   HousingCatalogSearcher:
     type: string
   HousingFixturePointFrame:
+    type: string
+  HousingGuestbookSource:
     type: string
   HousingLayoutPinFrame:
     type: string
@@ -724,6 +759,8 @@ typedefs:
   NumericRuleFormatter:
     type:
       luaobject: NumericRuleFormatter
+  PreferredPlaySettingsStatus:
+    type: string
   QuestObjectiveType:
     type: number
   RecruitAcceptanceID:
@@ -739,8 +776,6 @@ typedefs:
   SecondsFormatter:
     type:
       luaobject: SecondsFormatter
-  SendChatMessageType:
-    type: string
   SimpleAnim:
     type:
       uiobject: Animation
@@ -853,6 +888,8 @@ typedefs:
     type: unit
   UnitTokenVariant:
     type: unit
+  VoiceChatID:
+    type: number
   WeeklyRewardItemDBID:
     type: string
   WOWGUID:

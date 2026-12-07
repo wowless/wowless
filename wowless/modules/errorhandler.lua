@@ -1,5 +1,6 @@
-return function(uiobjects, uiobjecttypes, warningqueue)
-  local QueueWarning = warningqueue.QueueWarning
+return function(datalua, scripterrorqueue, uiobjects, uiobjecttypes, warningqueue)
+  local QueueHandlerError = datalua.config.runtime.scripterror and scripterrorqueue.QueueLuaError
+    or warningqueue.QueueWarning
   local UserData = uiobjects.UserData
   local GetObjectType = uiobjecttypes.GetObjectType
   local currentFn
@@ -43,7 +44,7 @@ return function(uiobjects, uiobjecttypes, warningqueue)
     end
     local ok, err = pcall(currentFn, msg)
     if not ok then
-      QueueWarning(err)
+      QueueHandlerError(err)
     end
   end)
 

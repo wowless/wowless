@@ -164,17 +164,17 @@ G.asynctests = {
     end)
   end,
   ['securecallfunction error handler throws'] = function(done)
-    local before = #G.ActualLuaWarnings
+    local before = #G.ActualErrors
     local oldhandler = _G.geterrorhandler()
     _G.seterrorhandler(function()
       error('handler error', 0)
     end)
     _G.securecallfunction(error, 'original error')
     _G.seterrorhandler(oldhandler)
-    assertEquals(before, #G.ActualLuaWarnings)
-    table.insert(G.ExpectedLuaWarnings, 'handler error')
+    assertEquals(before, #G.ActualErrors)
+    G.ExpectLuaError('handler error')
     _G.C_Timer.After(0, function()
-      -- The warning arrives the next frame.
+      -- The error arrives the next frame.
       done(function() end)
     end)
   end,
@@ -249,7 +249,7 @@ G.asynctests = {
         return
       end
       for j = (i - 1) * batchSize + 1, math.min(i * batchSize, #items) do
-        table.insert(G.ExpectedLuaWarnings, items[j])
+        G.ExpectRuntimeError(items[j])
       end
       local loaded = _G.C_AddOns.LoadAddOn('WowlessBatch' .. i)
       assertEquals(true, loaded)

@@ -41,8 +41,9 @@ local function xml2dom(xmlstr)
   return stack[1]._children[1]
 end
 
-return function(datalua, xmlwarningqueue)
-  local QueueXmlWarning = xmlwarningqueue.QueueXmlWarning
+return function(datalua, scripterrorqueue, xmlwarningqueue)
+  local QueueRuntimeError = datalua.config.runtime.scripterror and scripterrorqueue.QueueRuntimeError
+    or xmlwarningqueue.QueueXmlWarning
   local lang = datalua.xmlflat
   local rootTags = {}
   for k, v in pairs(lang) do
@@ -107,9 +108,9 @@ return function(datalua, xmlwarningqueue)
     -- children and attributes rather than dropping the whole subtree
     -- silently, flagging each one individually too.
     local function warnUnrecognized(e)
-      QueueXmlWarning(('Unrecognized XML: %s'):format(e._name))
+      QueueRuntimeError(('Unrecognized XML: %s'):format(e._name))
       for _, k in ipairs(e._attr) do
-        QueueXmlWarning(('Unrecognized XML attribute: %s'):format(k))
+        QueueRuntimeError(('Unrecognized XML attribute: %s'):format(k))
       end
       for _, kid in ipairs(e._children or {}) do
         if kid._type == 'ELEMENT' then
@@ -149,7 +150,7 @@ return function(datalua, xmlwarningqueue)
           local vv = dispatch(attributeTypes, attr, v)
           if vv == nil then
             if ty.warnsinvalid[an] then
-              QueueXmlWarning(('%s %s: Invalid %s value: %s'):format(e._name, nameOf(e), k, v))
+              QueueRuntimeError(('%s %s: Invalid %s value: %s'):format(e._name, nameOf(e), k, v))
             end
             table.insert(warnings, 'attribute ' .. k .. ' has invalid value ' .. v)
           else

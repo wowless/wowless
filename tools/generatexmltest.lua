@@ -79,10 +79,14 @@ local content = {
       -- UIObjectApis.Actor.scripts, which only has this product's own
       -- valid names -- issue #864) so a name invalid here still gets
       -- classified, not silently skipped.
+      -- The template's unrecognized elements are reported when this
+      -- document is parsed, before the CreateActor call below binds its
+      -- scripts, so they are expected first.
       return ([[
         CreateFrame('ModelScene'):CreateActor(nil, 'WowlessActorTemplate')
         local allNames = {%s}
         local expected = {}
+        local unknownScripts = {}
         for _, k in ipairs(allNames) do
           local v = _G.WowlessData.UIObjectApis.Actor.scripts[k]
           if v then
@@ -90,10 +94,13 @@ local content = {
           elseif _G.WowlessData.ScriptTypes[k] then
             local prefix = _G.WowlessData.Config.runtime.bareScriptWarning and '' or 'Frame '
             local fmt = prefix .. 'ModelSceneActor: Unknown script element %%s'
-            table.insert(_G.Wowless.ExpectedLuaWarnings, fmt:format(k))
+            table.insert(unknownScripts, fmt:format(k))
           else
-            table.insert(_G.Wowless.ExpectedXmlWarnings, 'Unrecognized XML: ' .. k)
+            _G.Wowless.ExpectXmlRuntimeError('Unrecognized XML: ' .. k)
           end
+        end
+        for _, msg in ipairs(unknownScripts) do
+          _G.Wowless.ExpectRuntimeError(msg)
         end
         assertEquals(table.concat(expected, ','), table.concat(WowlessLog, ','))
       ]]):format(table.concat(names, ','))

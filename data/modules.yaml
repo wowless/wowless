@@ -5,6 +5,7 @@ api:
   deps:
     datalua:
     intrinsics:
+    scripterrorqueue:
     templates:
     uiobjecttypes:
     warningqueue:
@@ -49,6 +50,8 @@ env:
   deps:
 errorhandler:
   deps:
+    datalua:
+    scripterrorqueue:
     uiobjects:
     uiobjecttypes:
     warningqueue:
@@ -109,6 +112,7 @@ mainloop:
   deps:
     eventqueue:
     region:
+    scripterrorqueue:
     scripts:
     time:
     visibility:
@@ -136,6 +140,10 @@ region:
     dirty:
     system:
     visibility:
+scripterrorqueue:
+  deps:
+    datalua:
+    events:
 scripts:
   deps:
     env:
@@ -191,6 +199,7 @@ warningqueue:
 xml:
   deps:
     datalua:
+    scripterrorqueue:
     xmlwarningqueue:
 xmleval:
   deps:
@@ -202,6 +211,7 @@ xmleval:
     log:
     loglevel:
     points:
+    scripterrorqueue:
     scripts:
     security:
     templates:
