@@ -3829,6 +3829,13 @@ C_BattleNet.IsFriendTagSupportedForCurrentGameType:
   outputs:
   - name: isFriendTagSupportedForCurrentGameType
     type: boolean
+C_BattleNet.IsGameAccountOnSameRealm:
+  inputs:
+  - name: id
+    type: number
+  outputs:
+  - name: isOnSameRealm
+    type: boolean
 C_BattleNet.SearchFriends:
   inputs:
   - name: searchInfo
@@ -18770,6 +18777,11 @@ C_Mail.HasInboxMoney:
   outputs:
   - name: inboxItemHasMoneyAttached
     type: boolean
+C_Mail.IsCODEnabled:
+  inputs:
+  outputs:
+  - name: isCODEnabled
+    type: boolean
 C_Mail.IsCommandPending:
   inputs:
   outputs:
@@ -30206,6 +30218,13 @@ C_TradeSkillUI.HasFavoriteOrderRecipes:
   outputs:
   - name: hasFavorites
     type: boolean
+C_TradeSkillUI.HasNoReagentCost:
+  inputs:
+  - name: recipeID
+    type: number
+  outputs:
+  - name: hasNoReagentCost
+    type: boolean
 C_TradeSkillUI.IsAnyRecipeFromSource:
 C_TradeSkillUI.IsDataSourceChanging:
 C_TradeSkillUI.IsEnchantTargetValid:
@@ -31926,6 +31945,9 @@ C_TransmogOutfitInfo.GetSecondarySlotState:
   - name: slot
     type:
       enum: TransmogOutfitSlot
+  - name: option
+    type:
+      enum: TransmogOutfitSlotOption
   outputs:
   - name: state
     type: boolean
@@ -32153,6 +32175,9 @@ C_TransmogOutfitInfo.SetSecondarySlotState:
   - name: slot
     type:
       enum: TransmogOutfitSlot
+  - name: option
+    type:
+      enum: TransmogOutfitSlotOption
   - name: state
     type: boolean
   mayreturnnothing: true

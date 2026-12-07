@@ -1130,6 +1130,8 @@ C_BattleNet.BNetGameAccountInfo:
       type: number
     hasFocus:
       type: boolean
+    hasRealmInfo:
+      type: boolean
     isAppearOffline:
       type: boolean
     isGameAFK:

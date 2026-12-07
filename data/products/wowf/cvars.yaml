@@ -3106,8 +3106,6 @@ outlineselectionfadeduration:
   default: '0.32'
 outlinesoftinteractfadeduration:
   default: '0.3'
-overridearchive:
-  default: '0'
 overridescreenflash:
   account: true
   default: '0'
@@ -3678,9 +3676,6 @@ showfootprintparticles:
   default: '1'
 showhonorasexperience:
   character: true
-  default: '0'
-showingamenavigation:
-  account: true
   default: '0'
 showkeyring:
   account: true

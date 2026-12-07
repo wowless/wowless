@@ -214,6 +214,8 @@ type:
               type: flag
             RequiresNonSecureCVar:
               type: flag
+            RequiresPlayerPositionAccess:
+              type: flag
             RequiresRecentAllies:
               type: flag
             RequiresRestrictedAbbreviationBreakpoints:

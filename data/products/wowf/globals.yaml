@@ -155,6 +155,7 @@ Constants:
     EditModeDefaultLayout: 0
   EncodingLimits:
     EncodingDecompressSizeLimit: 104857600
+    EncodingDeserializeSizeLimit: 104857600
     EncodingStackSizeLimit: 100
   EncounterTimelineEventConstants:
     ENCOUNTER_TIMELINE_INVALID_EVENT: 0
