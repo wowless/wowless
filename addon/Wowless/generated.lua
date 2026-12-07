@@ -429,11 +429,9 @@ G.testsuite.generated = function()
         events = _G.WowlessData.Events,
       },
       env = _G,
-      expectScriptError = G.ExpectScriptError,
       match = G.match,
       mixin = G.mixin,
       retn = G.retn,
-      scriptErrorModel = G.ScriptErrorModel,
       wowless = _G.__wowless,
     }
     for impl, data in pairs(_G.WowlessData.ImplTests) do

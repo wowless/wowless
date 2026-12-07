@@ -165,7 +165,6 @@ G.asynctests = {
   end,
   ['securecallfunction error handler throws'] = function(done)
     local actual = G.ScriptErrorModel and G.ActualScriptErrors or G.ActualLuaWarnings
-    local expected = G.ScriptErrorModel and G.ExpectedScriptErrors or G.ExpectedLuaWarnings
     local before = #actual
     local oldhandler = _G.geterrorhandler()
     _G.seterrorhandler(function()
@@ -174,17 +173,14 @@ G.asynctests = {
     _G.securecallfunction(error, 'original error')
     _G.seterrorhandler(oldhandler)
     assertEquals(before, #actual)
-    if not G.ScriptErrorModel then
-      table.insert(expected, 'handler error')
+    if G.ScriptErrorModel then
+      G.ExpectScriptError('Lua', 'handler error')
+    else
+      table.insert(G.ExpectedLuaWarnings, 'handler error')
     end
     _G.C_Timer.After(0, function()
-      done(function()
-        assertEquals(before + 1, #actual)
-        if G.ScriptErrorModel then
-          assertEquals('Lua: ', actual[before + 1]:sub(1, 5))
-          table.insert(expected, actual[before + 1])
-        end
-      end)
+      -- The warning arrives the next frame.
+      done(function() end)
     end)
   end,
   ['heartbeat clears region dirty bits'] = function(done)

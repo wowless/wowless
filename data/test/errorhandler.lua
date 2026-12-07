@@ -33,9 +33,6 @@ local tests = {
     end)
     securecallfunction(error, 'hello')
     T.assertEquals('hello', received)
-    if T.scriptErrorModel then
-      T.expectScriptError('Lua', 'hello')
-    end
   end,
   ['table error delivered to handler'] = function()
     local received
@@ -45,9 +42,6 @@ local tests = {
     local t = { key = 'value' }
     securecallfunction(error, t)
     T.assertEquals('UNKNOWN ERROR', received)
-    if T.scriptErrorModel then
-      T.expectScriptError('Lua', 'UNKNOWN ERROR')
-    end
   end,
   ['star source replaced with named object name'] = function()
     local frame = CreateFrame('Frame', 'WowlessEHTestFrame')
@@ -57,12 +51,11 @@ local tests = {
     end)
     local chunk = 'local _ = ...; WowlessEHTestGlobal1 = WowlessEHTestGlobal1 + 1'
     securecall(loadstring(chunk, '*:OnBanana'), frame)
-    local expected = [[[string "WowlessEHTestFrame:OnBanana"]:1: attempt to perform arithmetic on global ]]
-      .. [['WowlessEHTestGlobal1' (a nil value)]]
-    T.assertEquals(expected, received)
-    if T.scriptErrorModel then
-      T.expectScriptError('Lua', expected)
-    end
+    T.assertEquals(
+      [[[string "WowlessEHTestFrame:OnBanana"]:1: attempt to perform arithmetic on global ]]
+        .. [['WowlessEHTestGlobal1' (a nil value)]],
+      received
+    )
   end,
   ['star source replaced with type name for unnamed object'] = function()
     local frame = CreateFrame('Frame')
@@ -72,12 +65,10 @@ local tests = {
     end)
     local chunk = 'local _ = ...; WowlessEHTestGlobal2 = WowlessEHTestGlobal2 + 1'
     securecall(loadstring(chunk, '*:OnBanana'), frame)
-    local expected =
-      [[[string "Frame:OnBanana"]:1: attempt to perform arithmetic on global 'WowlessEHTestGlobal2' (a nil value)]]
-    T.assertEquals(expected, received)
-    if T.scriptErrorModel then
-      T.expectScriptError('Lua', expected)
-    end
+    T.assertEquals(
+      [[[string "Frame:OnBanana"]:1: attempt to perform arithmetic on global 'WowlessEHTestGlobal2' (a nil value)]],
+      received
+    )
   end,
 }
 

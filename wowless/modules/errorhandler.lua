@@ -1,7 +1,6 @@
 return function(datalua, scripterrorqueue, uiobjects, uiobjecttypes, warningqueue)
-  local scripterror = datalua.config.runtime.scripterror
-  local QueueLuaError = scripterrorqueue.QueueLuaError
-  local QueueWarning = warningqueue.QueueWarning
+  local QueueHandlerError = datalua.config.runtime.scripterror and scripterrorqueue.QueueLuaError
+    or warningqueue.QueueWarning
   local UserData = uiobjects.UserData
   local GetObjectType = uiobjecttypes.GetObjectType
   local currentFn
@@ -43,17 +42,14 @@ return function(datalua, scripterrorqueue, uiobjects, uiobjecttypes, warningqueu
     if type(msg) == 'string' then
       msg = SubstituteObjectName(msg)
     end
-    if scripterror then
-      -- Every error reaching the handler is also delivered as a Lua
-      -- SCRIPT_ERROR. What a throwing handler adds on top of that has not
-      -- been established on a real client, so nothing extra is queued.
-      QueueLuaError(tostring(msg))
-      pcall(currentFn, msg)
-    else
-      local ok, err = pcall(currentFn, msg)
-      if not ok then
-        QueueWarning(err)
-      end
+    -- Client-verified on 12.2.0.71269: a handler that returns normally
+    -- produces no SCRIPT_ERROR (FrameXML's default handler reports the
+    -- error itself through C_ScriptErrors.Add); a handler that throws
+    -- produces one Lua SCRIPT_ERROR carrying the handler's own error, as
+    -- LUA_WARNING does.
+    local ok, err = pcall(currentFn, msg)
+    if not ok then
+      QueueHandlerError(err)
     end
   end)
 

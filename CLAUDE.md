@@ -415,8 +415,10 @@ construction, from that flag.
 
 - Payload is `(errorType, errorText, stack, locals)` with `errorType` an
   `Enum.ScriptErrorType`. The messages `LUA_WARNING` used to carry are
-  `Runtime`; every error reaching the error handler is also `Lua`.
-  Wowless always sends `''` for stack and locals.
+  `Runtime`. An error handler that returns normally adds nothing
+  (FrameXML's default handler reports through `C_ScriptErrors.Add`, not
+  yet modeled); one that throws adds a `Lua` entry with the handler's own
+  error (client-verified). Wowless always sends `''` for stack and locals.
 - One queue, no XML staging: entries are delivered next frame (after
   `DrainEvents()`) in the order they occurred.
 - **Hard cap of 200 per frame** (client-verified); excess is dropped, not

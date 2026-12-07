@@ -9,9 +9,6 @@ local function callWithHandler(...)
   local results = { pcall(securecallfunction, ...) }
   seterrorhandler(oldhandler)
   T.assertEquals(true, results[1])
-  if err ~= nil and T.scriptErrorModel then
-    T.expectScriptError('Lua', err)
-  end
   return err, unpack(results, 2)
 end
 
