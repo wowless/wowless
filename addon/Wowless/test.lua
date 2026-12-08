@@ -767,9 +767,6 @@ G.testsuite.loadorder = function()
 end
 
 G.testsuite.chunknames = function()
-  if _G.__wowless then -- TODO make wowless chunknames match the client, issue #925
-    return
-  end
   -- The WowlessChunkNames addon records debugstack(1, 1, 0) from code reached
   -- through TOC entries and XML written in various forms; see its files and
   -- its TOC in CMakeLists.txt.
@@ -780,15 +777,16 @@ G.testsuite.chunknames = function()
   end
   local inline = '[Interface/AddOns/WowlessChunkNames/Xml.xml:<Scripts>]'
   local inlinestr = '[string "Interface/AddOns/WowlessChunkNames/Xml.xml:..."]'
-  return G.assertRecursivelyEqual({
+  local expected = {
     toc_backslash = file('Sub/Back.lua'),
-    toc_case = file('CASE.lua'),
+    toc_case = file('CASE.LUA'),
     toc_dots = file('Sub/Dots.lua'),
     toc_forwardslash = file('Sub/Fwd.lua'),
     toc_plain = file('WowlessChunkNames.lua'),
+    -- One file, loaded by Xml.xml under these two spellings in this order.
     xml_case = {
-      ['[Interface/AddOns/WowlessChunkNames/XMLCASE.lua]:4: in main chunk\n'] = true,
-      ['[Interface/AddOns/WowlessChunkNames/XmlCase.lua]:4: in main chunk\n'] = true,
+      '[Interface/AddOns/WowlessChunkNames/XMLCASE.lua]:4: in main chunk\n',
+      '[Interface/AddOns/WowlessChunkNames/XmlCase.lua]:4: in main chunk\n',
     },
     xml_dots = file('XmlDots.lua'),
     xml_inline = inline .. ':2: in main chunk\n',
@@ -799,7 +797,24 @@ G.testsuite.chunknames = function()
     xml_scriptfile = file('XmlScript.lua'),
     xml_sub_inline = '[Interface/AddOns/WowlessChunkNames/Sub/Inc.xml:<Scripts>]:1: in main chunk\n',
     xml_sub_onload = '[*UnknownFile:9_OnLoad]:1: in function <[string "*UnknownFile:9_OnLoad"]:1>\n',
-  }, _G.WowlessChunkNames)
+  }
+  if _G.__wowless then -- TODO wowless's loader frames sit below each chunk, issue #925
+    -- More than one frame sits below each chunk, so debugstack elides
+    -- everything after the first frame.
+    local function elided(s)
+      return s:match('^[^\n]*\n') .. '...'
+    end
+    for k, v in pairs(expected) do
+      if type(v) == 'table' then
+        for i, s in ipairs(v) do
+          v[i] = elided(s)
+        end
+      else
+        expected[k] = elided(v)
+      end
+    end
+  end
+  return G.assertRecursivelyEqual(expected, _G.WowlessChunkNames)
 end
 
 if _G.WowlessData.Config.runtime.duplicatefileload then

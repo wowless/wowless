@@ -19,6 +19,7 @@ return function(
   templates,
   uiobjects,
   uiobjecttypes,
+  vfs,
   visibility,
   warningqueue,
   xml,
@@ -181,10 +182,9 @@ return function(
   end
 
   -- taint is nil for code from signed addons, else the taint to load it with.
-  local function loadstr(str, filename, line, taint)
+  local function loadstr(str, chunkname, taint)
     local function doload()
-      local pre = line and string.rep('\n', line - 1) or ''
-      return loadstring_untainted(pre .. str, '@' .. path.normalize(filename):gsub('/', '\\'))
+      return loadstring_untainted(str, chunkname)
     end
     if taint then
       debug.setstacktaint(taint)
@@ -211,9 +211,9 @@ return function(
     return 0, 0, 0, 1
   end
 
-  local function loadLuaString(filename, str, line, useSecureEnv, taint, ...)
+  local function loadLuaString(chunkname, str, useSecureEnv, taint, ...)
     local before = genv.ScrollingMessageFrameMixin
-    local fn = loadstr(str, filename, line, taint)
+    local fn = loadstr(str, chunkname, taint)
     if useSecureEnv then
       setfenv(fn, secureenv)
     end
@@ -231,7 +231,7 @@ return function(
 
   local scriptCache = {}
 
-  local function precacheScriptText(script, obj, env, filename, taint)
+  local function precacheScriptText(script, obj, env, taint)
     if not scripts.HasScript(obj, script.type) then
       return
     end
@@ -245,8 +245,11 @@ return function(
     local fn
     if script.text then
       local args = xmlimpls[string.lower(script.type)].tag.script.args or 'self, ...'
-      local fnstr = 'return function(' .. args .. ') ' .. script.text .. ' end'
-      local outfn = loadstr(fnstr, filename, script.line, taint)
+      -- Line numbers count from the script text, without leading whitespace.
+      local fnstr = 'return function(' .. args .. ') ' .. script.text:match('^%s*(.*)$') .. ' end'
+      -- The client names script handler chunks this way, without the file.
+      local chunkname = ('*UnknownFile:%d_%s'):format(script.line, script.name)
+      local outfn = loadstr(fnstr, chunkname, taint)
       local success, ret = security.CallSandbox(outfn)
       assert(success)
       fn = setfenv(ret, env)
@@ -614,15 +617,7 @@ return function(
     if attr.impl == 'internal' then
       xmlattrlang[attr.name](ctx, obj, v)
     elseif attr.impl == 'loadfile' then
-      LoadFile(
-        ctx.addonName,
-        ctx.addonEnv,
-        ctx.addonRoot,
-        ctx.useSecureEnv,
-        ctx.taint,
-        path.join(ctx.dir, v),
-        path.join(ctx.addonRoot, v)
-      )
+      LoadFile(ctx.addonName, ctx.addonEnv, ctx.addonRoot, ctx.useSecureEnv, ctx.taint, ctx.dir, v, ctx.addonRoot)
     elseif attr.impl.scope then
       return { [attr.impl.scope] = v }
     elseif attr.impl.method then
@@ -792,7 +787,7 @@ return function(
       local fn = xmllang[e.type]
       if type(impl) == 'table' and impl.script then
         local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
-        precacheScriptText(e, parent, env, ctx.filename, ctx.taint)
+        precacheScriptText(e, parent, env, ctx.taint)
       elseif type(impl) == 'table' and impl.call then
         local elt = impl.call.argument == 'lastkid' and e.kids[#e.kids] or mixin({}, e, { type = impl.call.argument })
         local obj = loadElement(ctx, elt, parent)
@@ -810,13 +805,17 @@ return function(
         end
         loadElements(ctxmix, e.kids, parent)
         if impl == 'loadstring' and e.text then
-          loadLuaString(ctx.filename, e.text, e.line, ctx.useSecureEnv, ctx.taint)
+          -- The client names every inline script in a file this way, without
+          -- @, with line numbers counting from the text sans leading space.
+          local chunkname = ctx.filename .. ':<Scripts>'
+          loadLuaString(chunkname, e.text:match('^%s*(.*)$'), ctx.useSecureEnv, ctx.taint)
         end
       elseif e.type == 'binding' then -- TODO do this another way
         -- TODO interpret all binding attributes
         if not e.attr.debug then -- TODO support debug bindings
-          local bfn = 'return function(keystate) ' .. e.text .. ' end'
-          bindings[e.attr.name] = loadstr(bfn, ctx.filename, e.line, ctx.taint)()
+          -- The client's chunkname for bindings is not known.
+          local bfn = string.rep('\n', e.line - 1) .. 'return function(keystate) ' .. e.text .. ' end'
+          bindings[e.attr.name] = loadstr(bfn, '@' .. ctx.filename, ctx.taint)()
         end
       elseif e.type == 'fontfamily' then -- TODO do this another way
         local font = e.kids[1].kids[1]
@@ -834,7 +833,7 @@ return function(
   end
 
   local function loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, filename, xmlstr)
-    local dir = path.dirname(filename)
+    local dir = filename:match('^(.*)/') or ''
     security.CallSafely(function()
       local ctx = {
         addonEnv = addonEnv,
@@ -858,37 +857,31 @@ return function(
     end)
   end
 
-  function LoadFile(addonName, addonEnv, addonRoot, useSecureEnv, taint, filename, secondaryFileName)
-    filename = path.normalize(filename)
+  -- Loads the file at relpath relative to the vpath base, falling back to
+  -- fallbackbase if there is none there.
+  function LoadFile(addonName, addonEnv, addonRoot, useSecureEnv, taint, base, relpath, fallbackbase)
     security.CallSafely(function()
-      log(2, 'loading file %s', filename)
-      local isXml
-      if filename:sub(-4) == '.lua' then
-        isXml = false
-      elseif filename:sub(-4) == '.xml' then
-        isXml = true
-      else
-        error('unknown file type ' .. filename)
+      local content, vpath = vfs.Read(base, relpath)
+      if not content and fallbackbase then
+        content, vpath = vfs.Read(fallbackbase, relpath)
       end
-      local success, content = pcall(readFile, filename)
-      if not success and secondaryFileName then
-        success, content = pcall(readFile, secondaryFileName)
-      end
-      if success then
-        if isXml then
-          loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, filename, content)
-        else
-          loadLuaString(filename, content, nil, useSecureEnv, taint, addonName, addonEnv)
-        end
+      log(2, 'loading file %s', vpath)
+      local ext = vpath:sub(-4):lower()
+      if ext ~= '.lua' and ext ~= '.xml' then
+        error('unknown file type ' .. vpath)
+      elseif not content then
+        log(1, 'skipping missing file %s', vpath)
+      elseif ext == '.xml' then
+        loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, vpath, content)
       else
-        log(1, 'skipping missing file %s', filename)
+        loadLuaString('@' .. vpath, content, useSecureEnv, taint, addonName, addonEnv)
       end
     end)
   end
 
-  -- Loads with the given taint, like any other file of the addon; functions
-  -- defined by an untainted (signed) addon's saved variables are tainted
-  -- 'SavedVariables', issue #143.
+  -- Read from disk, outside the vfs. Loads with the given taint, like any
+  -- other file of the addon; functions defined by an untainted (signed)
+  -- addon's saved variables are tainted 'SavedVariables', issue #143.
   local function LoadSavedVariables(addonName, addonEnv, useSecureEnv, taint, filename)
     filename = path.normalize(filename)
     security.CallSafely(function()
@@ -898,7 +891,7 @@ return function(
         log(1, 'skipping missing file %s', filename)
         return
       end
-      local fn = loadstr(content, filename, nil, taint)
+      local fn = loadstr(content, filename, taint)
       if useSecureEnv then
         setfenv(fn, secureenv)
       end

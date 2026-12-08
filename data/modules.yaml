@@ -93,6 +93,7 @@ loader:
     loadercfg:
     log:
     scripterrorqueue:
+    vfs:
     xmleval:
     xmlwarningqueue:
 loadercfg:
@@ -193,6 +194,9 @@ uiobjecttypes:
 units:
   deps:
     datalua:
+vfs:
+  deps:
+    loadercfg:
 visibility:
   deps:
     scripts:
@@ -220,6 +224,7 @@ xmleval:
     templates:
     uiobjects:
     uiobjecttypes:
+    vfs:
     visibility:
     warningqueue:
     xml:

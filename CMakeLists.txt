@@ -975,6 +975,7 @@ lua2c(
   wowless.modules.uiobjects=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/uiobjects.lua
   wowless.modules.uiobjecttypes=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/uiobjecttypes.lua
   wowless.modules.units=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/units.lua
+  wowless.modules.vfs=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/vfs.lua
   wowless.modules.visibility=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/visibility.lua
   wowless.modules.warningqueue=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/warningqueue.lua
   wowless.modules.xml=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/xml.lua
@@ -1219,7 +1220,7 @@ list(APPEND testaddon_outs ${out})
 add_custom_command(
   OUTPUT ${out}
   COMMAND gentoc ${out} WowlessChunkNames.lua Sub\\Back.lua Sub/Fwd.lua
-          Sub\\..\\Sub\\Dots.lua CASE.lua Xml.xml
+          Sub\\..\\Sub\\Dots.lua CASE.LUA Xml.xml
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   DEPENDS gentoc data/products.yaml ${tocdeps}
   VERBATIM)
@@ -1331,6 +1332,7 @@ set(specs
     spec/wowless/bubblewrap_spec.lua
     spec/wowless/hlist_spec.lua
     spec/wowless/modules/scripterrorqueue_spec.lua
+    spec/wowless/modules/vfs_spec.lua
     spec/wowless/modules/warningqueue_spec.lua
     spec/wowless/modules/xml_spec.lua
     spec/wowless/sqlite_spec.lua
