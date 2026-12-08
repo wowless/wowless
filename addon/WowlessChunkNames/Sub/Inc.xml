@@ -1,0 +1,14 @@
+<Ui>
+  <Script file="RootOnly.lua"/>
+  <Script file="..\XmlDots.lua"/>
+  <Script>
+    _G.WowlessChunkNames['xml_sub_inline'] = debugstack(1, 1, 0)
+  </Script>
+  <Frame name="WowlessChunkNamesSubFrame">
+    <Scripts>
+      <OnLoad>
+        _G.WowlessChunkNames['xml_sub_onload'] = debugstack(1, 1, 0)
+      </OnLoad>
+    </Scripts>
+  </Frame>
+</Ui>

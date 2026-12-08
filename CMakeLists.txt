@@ -1185,6 +1185,43 @@ foreach(a WowlessLoadOrderA WowlessLoadOrderC WowlessLoadOrderb)
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     DEPENDS gentoc data/products.yaml ${tocdeps})
 endforeach()
+set(a WowlessChunkNames)
+set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
+foreach(
+  f
+  Case.lua
+  RootOnly.lua
+  Sub/Back.lua
+  Sub/Dots.lua
+  Sub/Fwd.lua
+  Sub/Inc.xml
+  WowlessChunkNames.lua
+  Xml.xml
+  XmlDots.lua
+  XmlScript.lua)
+  get_filename_component(fdir ${d}/${f} DIRECTORY)
+  file(MAKE_DIRECTORY ${fdir})
+  set(out ${d}/${f})
+  list(APPEND testaddon_outs ${out})
+  add_custom_command(
+    OUTPUT ${out}
+    COMMAND
+      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
+      -DDST_DIR=${fdir} -P
+      ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
+    DEPENDS addon/${a}/${f})
+endforeach()
+set(out ${d}/${a}.toc)
+list(APPEND testaddon_outs ${out})
+# TOC entries deliberately vary separators, case, and .. relative to the files
+# on disk; the addon records the chunkname each one is loaded under.
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND gentoc ${out} WowlessChunkNames.lua Sub\\Back.lua Sub/Fwd.lua
+          Sub\\..\\Sub\\Dots.lua CASE.lua Xml.xml
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  DEPENDS gentoc data/products.yaml ${tocdeps}
+  VERBATIM)
 add_custom_command(
   OUTPUT testaddon.txt
   COMMAND ${CMAKE_COMMAND} -E touch testaddon.txt

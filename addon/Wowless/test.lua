@@ -766,6 +766,38 @@ G.testsuite.loadorder = function()
   return G.assertScalarArrayEquals(expected, _G.WowlessLoadOrder)
 end
 
+G.testsuite.chunknames = function()
+  if _G.__wowless then -- TODO make wowless chunknames match the client, issue #925
+    return
+  end
+  -- The WowlessChunkNames addon records debugstack(1, 1, 0) from code reached
+  -- through TOC entries and XML written in various forms; see its files and
+  -- its TOC in CMakeLists.txt.
+  -- Each chunk is the bottom of the stack at addon load time, so nothing
+  -- follows it (no "..." elision marker).
+  local function file(f)
+    return ('[Interface/AddOns/WowlessChunkNames/%s]:2: in main chunk\n'):format(f)
+  end
+  local inline = '[Interface/AddOns/WowlessChunkNames/Xml.xml:<Scripts>]'
+  local inlinestr = '[string "Interface/AddOns/WowlessChunkNames/Xml.xml:..."]'
+  return G.assertRecursivelyEqual({
+    toc_backslash = file('Sub/Back.lua'),
+    toc_case = file('CASE.lua'),
+    toc_dots = file('Sub/Dots.lua'),
+    toc_forwardslash = file('Sub/Fwd.lua'),
+    toc_plain = file('WowlessChunkNames.lua'),
+    xml_dots = file('XmlDots.lua'),
+    xml_inline = inline .. ':2: in main chunk\n',
+    xml_inline2 = inline .. ':1: in main chunk\n',
+    xml_inline_fn = inline .. ':4: in function <' .. inlinestr .. ':3>\n' .. inline .. ':6: in main chunk\n',
+    xml_onload = '[*UnknownFile:16_OnLoad]:2: in function <[string "*UnknownFile:16_OnLoad"]:1>\n',
+    xml_rootfallback = file('RootOnly.lua'),
+    xml_scriptfile = file('XmlScript.lua'),
+    xml_sub_inline = '[Interface/AddOns/WowlessChunkNames/Sub/Inc.xml:<Scripts>]:1: in main chunk\n',
+    xml_sub_onload = '[*UnknownFile:9_OnLoad]:1: in function <[string "*UnknownFile:9_OnLoad"]:1>\n',
+  }, _G.WowlessChunkNames)
+end
+
 G.testsuite.tocprecedence = function()
   -- Highest precedence first; must stay in sync with tools/gentoc.lua.
   -- Each per-product WowlessToc<A><B> addon holds only that product's tocs
