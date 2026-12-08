@@ -14,17 +14,8 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
   local function forAddon(addon, addonEnv, useSecureEnv)
     -- Unsigned addon code loads tainted with the addon's name.
     local taint = not addon.signed and addon.name or nil
-    return function(filename, closureTaint, secondaryFileName)
-      return xmleval.LoadFile(
-        addon.name,
-        addonEnv,
-        addon.dir,
-        useSecureEnv,
-        taint,
-        filename,
-        closureTaint,
-        secondaryFileName
-      )
+    return function(filename)
+      return xmleval.LoadFile(addon.name, addonEnv, addon.dir, useSecureEnv, taint, filename)
     end
   end
 
@@ -277,7 +268,13 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
       loadAddonFile(addon.bindings)
       SendEvent('UPDATE_BINDINGS')
     end
-    loadAddonFile(('out/%s/SavedVariables/%s.lua'):format(product, addonName), addon.signed and 'SavedVariables' or nil)
+    xmleval.LoadSavedVariables(
+      addonName,
+      addon.env,
+      useSecureEnv,
+      not addon.signed and addonName or nil,
+      ('out/%s/SavedVariables/%s.lua'):format(product, addonName)
+    )
     if forceSecure then
       addon.secdeploaded = true
     else

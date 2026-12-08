@@ -211,15 +211,13 @@ return function(
     return 0, 0, 0, 1
   end
 
-  local function loadLuaString(filename, str, line, useSecureEnv, taint, closureTaint, ...)
+  local function loadLuaString(filename, str, line, useSecureEnv, taint, ...)
     local before = genv.ScrollingMessageFrameMixin
     local fn = loadstr(str, filename, line, taint)
     if useSecureEnv then
       setfenv(fn, secureenv)
     end
-    debug.setnewclosuretaint(closureTaint)
     security.CallSandbox(fn, ...)
-    debug.setnewclosuretaint(nil)
     -- Super hacky hack to hook ScrollingMessageFrameMixin.AddMessage
     local after = genv.ScrollingMessageFrameMixin
     if after and not before then
@@ -623,7 +621,6 @@ return function(
         ctx.useSecureEnv,
         ctx.taint,
         path.join(ctx.dir, v),
-        nil,
         path.join(ctx.addonRoot, v)
       )
     elseif attr.impl.scope then
@@ -861,7 +858,7 @@ return function(
     end)
   end
 
-  function LoadFile(addonName, addonEnv, addonRoot, useSecureEnv, taint, filename, closureTaint, secondaryFileName)
+  function LoadFile(addonName, addonEnv, addonRoot, useSecureEnv, taint, filename, secondaryFileName)
     filename = path.normalize(filename)
     security.CallSafely(function()
       log(2, 'loading file %s', filename)
@@ -881,7 +878,7 @@ return function(
         if isXml then
           loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, filename, content)
         else
-          loadLuaString(filename, content, nil, useSecureEnv, taint, closureTaint, addonName, addonEnv)
+          loadLuaString(filename, content, nil, useSecureEnv, taint, addonName, addonEnv)
         end
       else
         log(1, 'skipping missing file %s', filename)
@@ -889,9 +886,32 @@ return function(
     end)
   end
 
+  -- Loads with the given taint, like any other file of the addon; functions
+  -- defined by an untainted (signed) addon's saved variables are tainted
+  -- 'SavedVariables', issue #143.
+  local function LoadSavedVariables(addonName, addonEnv, useSecureEnv, taint, filename)
+    filename = path.normalize(filename)
+    security.CallSafely(function()
+      log(2, 'loading saved variables %s', filename)
+      local success, content = pcall(readFile, filename)
+      if not success then
+        log(1, 'skipping missing file %s', filename)
+        return
+      end
+      local fn = loadstr(content, filename, nil, taint)
+      if useSecureEnv then
+        setfenv(fn, secureenv)
+      end
+      debug.setnewclosuretaint(not taint and 'SavedVariables' or nil)
+      security.CallSandbox(fn, addonName, addonEnv)
+      debug.setnewclosuretaint(nil)
+    end)
+  end
+
   return {
     CreateUIObject = CreateUIObject,
     frames = frames,
     LoadFile = LoadFile,
+    LoadSavedVariables = LoadSavedVariables,
   }
 end
