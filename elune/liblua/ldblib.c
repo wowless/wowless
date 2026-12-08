@@ -500,6 +500,20 @@ static const char *stack_source(const lua_Debug *ar) {
   }
 }
 
+/*
+ * wowless: frame header source as rendered by the client: "[C]" for C
+ * functions, otherwise the untruncated source in brackets with only a
+ * leading '@' removed ('=' sources keep their '=').
+ */
+static void push_frame_source(lua_State *L, const lua_Debug *ar) {
+  if (*ar->what == 'C') {
+    lua_pushliteral(L, "[C]:");
+  } else {
+    const char *src = ar->source + (ar->source[0] == '@');
+    lua_pushfstring(L, "[%s]:", src);
+  }
+}
+
 static int db_stack(lua_State *L) {
   lua_State *L1 = L;
   int level = 1;
@@ -552,7 +566,7 @@ static int db_stack(lua_State *L) {
       if (!lua_getstack(L1, level + nbase, &ar)) {
         level--;
       } else {
-        lua_pushliteral(L, "...\n");
+        lua_pushliteral(L, "..."); /* wowless: no newline, matching client */
         while (lua_getstack(L1, level + nbase, &ar)) {
           level++;
         }
@@ -563,7 +577,7 @@ static int db_stack(lua_State *L) {
     }
 
     lua_getinfo(L1, "Snl", &ar);
-    lua_pushfstring(L, "%s:", stack_source(&ar));
+    push_frame_source(L, &ar);
 
     if (ar.currentline > 0) {
       lua_pushfstring(L, "%d:", ar.currentline);
@@ -574,7 +588,7 @@ static int db_stack(lua_State *L) {
       case 'l':
       case 'f':
       case 'm':
-        lua_pushfstring(L, " in function `%s'", ar.name);
+        lua_pushfstring(L, " in function '%s'", ar.name);
         break;
       default: {
         if (*ar.what == 'm') {

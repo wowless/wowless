@@ -11,10 +11,11 @@ local T, debuglocals = ...
 -- the real client), so a nested table's own contents always render as an
 -- immediately-closed empty block. Table values below are therefore left as
 -- an opaque 'table' kind rather than parsed further, and likewise for
--- functions/userdata/other non-scalar kinds, which can't be reconstructed
--- from text anyway. String values are not escaped by the engine, so a
--- string containing '"' or a newline will not round-trip correctly; that's
--- an ambiguity in the source format itself, not a bug in this parser.
+-- userdata/other non-scalar kinds, which can't be reconstructed from text
+-- anyway. A function's value is the source (chunkname) it was defined in.
+-- String values are not escaped by the engine, so a string containing '"'
+-- or a newline will not round-trip correctly; that's an ambiguity in the
+-- source format itself, not a bug in this parser.
 
 local function classify(text)
   if text == 'nil' then
@@ -30,7 +31,7 @@ local function classify(text)
   elseif text:sub(-1) == '{' then
     return 'table'
   elseif text:find(' defined ', 1, true) then
-    return 'function'
+    return 'function', text:match(' defined (.-):%-?%d+$')
   elseif tonumber(text) then
     return 'number', tonumber(text)
   else
@@ -130,15 +131,18 @@ return {
       end,
       ['function value'] = function()
         assertEntries(
-          { { name = 'f', kind = 'function' } },
+          { { name = 'f', kind = 'function', value = '@Interface/AddOns/Foo/Bar.lua' } },
           parse('f = <function> defined @Interface/AddOns/Foo/Bar.lua:12\n')
         )
       end,
       ['named function value'] = function()
         assertEntries(
-          { { name = 'f', kind = 'function' } },
+          { { name = 'f', kind = 'function', value = '@Interface/AddOns/Foo/Bar.lua' } },
           parse('f = foo() defined @Interface/AddOns/Foo/Bar.lua:12\n')
         )
+      end,
+      ['C function value'] = function()
+        assertEntries({ { name = 'f', kind = 'function', value = '=[C]' } }, parse('f=<function> defined =[C]:-1\n'))
       end,
       ['userdata value'] = function()
         assertEntries({ { name = 'u', kind = 'userdata' } }, parse('u = <userdata>\n'))
@@ -185,9 +189,38 @@ return {
       { name = 's', kind = 'string', value = 'closed-over-value' },
       { name = 'b', kind = 'boolean', value = true },
       { name = 't', kind = 'table' },
-      { name = 'nested', kind = 'function' },
+      { name = 'nested', kind = 'function', value = '@data/test/debuglocals.lua' },
       { name = 'upvalueVar', kind = 'string', value = 'closed-over' },
-      { name = 'debuglocals', kind = 'function' },
+      { name = 'debuglocals', kind = 'function', value = '=[C]' },
     }, entries)
+  end,
+  chunknames = function()
+    if T.wowless then -- TODO make wowless chunknames match the client, issue #925
+      return
+    end
+    -- luacheck: ignore 212
+    local function dumpof(fn)
+      -- Not a tail call, so this frame (with fn as its only local) is still
+      -- on the stack when debuglocals runs.
+      local dump = debuglocals()
+      return dump
+    end
+    local function check(expected, fn)
+      assertEntries({
+        { name = 'fn', kind = 'function', value = expected },
+        { name = 'debuglocals', kind = 'function', value = '=[C]' },
+      }, parse(dumpof(fn)))
+    end
+    local tests = {
+      addon = function()
+        check(('@Interface/AddOns/%s/util.lua'):format(T.addonName), T.check1)
+      end,
+    }
+    if not (T.wowless and T.wowless.lite) then
+      tests.framexml = function()
+        check('@Interface/AddOns/Blizzard_SharedXMLBase/Mixin.lua', T.env.CreateAndInitFromMixin)
+      end
+    end
+    return tests
   end,
 }

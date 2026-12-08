@@ -39,6 +39,9 @@ debuglocals:
 debugprofilestop:
   debugprofilestart:
   debugprofilestop:
+debugstack:
+  debugstack:
+  loadstring:
 EnumerateFrames:
   CreateFrame:
   EnumerateFrames:
