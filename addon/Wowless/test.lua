@@ -802,17 +802,37 @@ G.testsuite.chunknames = function()
   }, _G.WowlessChunkNames)
 end
 
-if _G.WowlessData.Config.runtime.scripterror then
-  G.ExpectRuntimeError(
-    'Duplicate File Load Detected. [Interface/AddOns/WowlessRepeatLoad/Dup.lua] first loaded at [UnknownFile:3]'
-  )
+if _G.WowlessData.Config.runtime.duplicatefileload then
+  for _, e in ipairs({
+    { 'Dup.lua', 6 },
+    { 'Dup.lua', 6 },
+    { 'Sub/Sep.lua', 11 },
+    { 'Dot.lua', 13 },
+    { 'Slash.lua', 18 },
+    { 'Sub/Mid.lua', 20 },
+  }) do
+    G.ExpectXmlRuntimeError(
+      ('Duplicate File Load Detected. [Interface/AddOns/WowlessRepeatLoad/%s] first loaded at [UnknownFile:%d]'):format(
+        e[1],
+        e[2]
+      )
+    )
+  end
 end
 
 G.testsuite.repeatload = function()
-  -- The WowlessRepeatLoad addon's TOC lists Again.lua once and Dup.lua twice,
-  -- then Xml.xml, whose <Script file> elements load Dup.lua and Again.lua
-  -- again. Each file counts its own runs.
-  return G.assertRecursivelyEqual({ again = 2, dup = 3 }, _G.WowlessRepeatLoad)
+  -- See the WowlessRepeatLoad TOC in CMakeLists.txt. Each file counts its
+  -- own runs.
+  return G.assertRecursivelyEqual({
+    again = 2,
+    case = 2,
+    dot = 2,
+    dup = 4,
+    late = 2,
+    mid = 2,
+    sep = 2,
+    slash = 2,
+  }, _G.WowlessRepeatLoad)
 end
 
 G.testsuite.tocprecedence = function()

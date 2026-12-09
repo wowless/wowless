@@ -94,6 +94,7 @@ loader:
     log:
     scripterrorqueue:
     xmleval:
+    xmlwarningqueue:
 loadercfg:
   root:
     default: '{}'

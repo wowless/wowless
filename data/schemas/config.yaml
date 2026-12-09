@@ -89,6 +89,8 @@ type:
             type: flag
           discord:
             type: flag
+          duplicatefileload:
+            type: flag
           enummetafix:
             type: flag
           expansion_level:

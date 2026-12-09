@@ -1,4 +1,4 @@
-return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorqueue, xmleval)
+return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorqueue, xmleval, xmlwarningqueue)
   local genv = envmodule.genv
   local SendEvent = events.SendEvent
 
@@ -18,6 +18,11 @@ return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorq
       return xmleval.LoadFile(addon.name, addonEnv, addon.dir, useSecureEnv, taint, filename)
     end
   end
+
+  -- On the LUA_WARNING model, duplicate TOC listings are delivered like
+  -- XML-time warnings, after warnings from actual Lua calls.
+  local QueueDuplicateFileLoad = datalua.config.runtime.duplicatefileload
+    and (datalua.config.runtime.scripterror and scripterrorqueue.QueueRuntimeError or xmlwarningqueue.QueueXmlWarning)
 
   local toccfg = datalua.config.toc
   local tocutil = require('wowless.toc')
@@ -250,12 +255,14 @@ return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorq
     local loadAddonFile = forAddon(addon, addon.env, useSecureEnv)
     local firstlines = {}
     for _, file in ipairs(addon.files) do
-      local firstline = firstlines[file.name]
+      -- Separators and .. segments are normalized; case is not.
+      local tocpath = path.normalize('/' .. file.tocname:gsub('\\', '/')):sub(2)
+      local firstline = firstlines[tocpath]
       if not firstline then
-        firstlines[file.name] = file.line
-      elseif datalua.config.runtime.scripterror then
-        local fname = ('Interface/AddOns/%s/%s'):format(addonName, (file.tocname:gsub('\\', '/')))
-        scripterrorqueue.QueueRuntimeError(
+        firstlines[tocpath] = file.line
+      elseif QueueDuplicateFileLoad then
+        local fname = ('Interface/AddOns/%s/%s'):format(addonName, tocpath)
+        QueueDuplicateFileLoad(
           ('Duplicate File Load Detected. [%s] first loaded at [UnknownFile:%d]'):format(fname, firstline)
         )
       end

@@ -444,8 +444,9 @@ construction, from that flag.
   than 100 warnings in one frame must paginate across real frame boundaries
   (e.g. `LoadOnDemand` addons paced with `C_Timer.After(0, ...)`).
 - Sites: `wowless/modules/warningqueue.lua`, `xmlwarningqueue.lua`,
-  `api.lua`, `xmleval.lua`, `errorhandler.lua`, `mainloop.lua` (which runs
-  `DrainEvents()` → `xmlwarningqueue.Dump()` → `warningqueue.DrainWarnings()`
+  `api.lua`, `loader.lua`, `xmleval.lua`, `errorhandler.lua`,
+  `mainloop.lua` (which runs `DrainEvents()` → `xmlwarningqueue.Dump()`
+  → `warningqueue.DrainWarnings()`
   → `scripterrorqueue.DrainScriptErrors()` → `Advance`). Get real-client
   confirmation before changing ordering here —
   this subsystem has needed real-client corrections twice.

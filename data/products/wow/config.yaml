@@ -109,6 +109,7 @@ runtime:
   bareScriptWarning: true
   createframetaint: true
   discord: true
+  duplicatefileload: true
   enummetafix: true
   expansion_level: 10
   send_isfromitem: true

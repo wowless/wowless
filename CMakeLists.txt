@@ -1225,25 +1225,45 @@ add_custom_command(
   VERBATIM)
 set(a WowlessRepeatLoad)
 set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
-file(MAKE_DIRECTORY ${d})
-foreach(f Again.lua Dup.lua Xml.xml)
+foreach(
+  f
+  Again.lua
+  Case.lua
+  Dot.lua
+  Dup.lua
+  First.xml
+  Late.lua
+  Slash.lua
+  Sub/Mid.lua
+  Sub/Sep.lua
+  Xml.xml)
+  get_filename_component(fdir ${d}/${f} DIRECTORY)
+  file(MAKE_DIRECTORY ${fdir})
   set(out ${d}/${f})
   list(APPEND testaddon_outs ${out})
   add_custom_command(
     OUTPUT ${out}
     COMMAND
       ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
-      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
+      -DDST_DIR=${fdir} -P
+      ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
     DEPENDS addon/${a}/${f})
 endforeach()
 set(out ${d}/${a}.toc)
 list(APPEND testaddon_outs ${out})
-# Dup.lua is listed twice; Xml.xml loads Dup.lua and Again.lua yet again.
+# A comment line and two blank lines precede the file entries. Dup.lua is listed
+# three times; Case.lua, Sub/Sep.lua, Dot.lua, Slash.lua, and Sub/Mid.lua are
+# each listed twice under different spellings. Xml.xml loads Dup.lua and
+# Again.lua yet again. First.xml loads Late.lua before the TOC lists it.
 add_custom_command(
   OUTPUT ${out}
-  COMMAND gentoc ${out} Again.lua Dup.lua Dup.lua Xml.xml
+  COMMAND
+    gentoc ${out} "# comment" "" "" Again.lua Dup.lua Dup.lua Dup.lua Case.lua
+    CASE.lua Sub/Sep.lua Sub\\Sep.lua Dot.lua Sub/../Dot.lua Xml.xml First.xml
+    Late.lua Slash.lua ./Slash.lua Sub/Mid.lua Sub/./Mid.lua
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DEPENDS gentoc data/products.yaml ${tocdeps})
+  DEPENDS gentoc data/products.yaml ${tocdeps}
+  VERBATIM)
 add_custom_command(
   OUTPUT testaddon.txt
   COMMAND ${CMAKE_COMMAND} -E touch testaddon.txt
