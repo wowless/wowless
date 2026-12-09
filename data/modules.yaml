@@ -92,6 +92,7 @@ loader:
     events:
     loadercfg:
     log:
+    scripterrorqueue:
     xmleval:
 loadercfg:
   root:

@@ -1222,6 +1222,27 @@ add_custom_command(
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   DEPENDS gentoc data/products.yaml ${tocdeps}
   VERBATIM)
+set(a WowlessRepeatLoad)
+set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
+file(MAKE_DIRECTORY ${d})
+foreach(f Again.lua Dup.lua Xml.xml)
+  set(out ${d}/${f})
+  list(APPEND testaddon_outs ${out})
+  add_custom_command(
+    OUTPUT ${out}
+    COMMAND
+      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
+      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
+    DEPENDS addon/${a}/${f})
+endforeach()
+set(out ${d}/${a}.toc)
+list(APPEND testaddon_outs ${out})
+# Dup.lua is listed twice; Xml.xml loads Dup.lua and Again.lua yet again.
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND gentoc ${out} Again.lua Dup.lua Dup.lua Xml.xml
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  DEPENDS gentoc data/products.yaml ${tocdeps})
 add_custom_command(
   OUTPUT testaddon.txt
   COMMAND ${CMAKE_COMMAND} -E touch testaddon.txt

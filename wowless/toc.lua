@@ -77,7 +77,10 @@ local function parse(toccfg, content)
   -- Fixed stand-in; the real client's value for this token is not yet determined.
   content = content:gsub('%[RegionalTextLocale%]', 'enUS')
   local toc = { attrs = {}, deps = {}, files = {}, optionaldeps = {} }
-  for line in content:gmatch('[^\r\n]+') do
+  local lineno, lastpos = 1, 1
+  for pos, line in content:gmatch('()([^\r\n]+)') do
+    lineno = lineno + select(2, content:sub(lastpos, pos - 1):gsub('\n', ''))
+    lastpos = pos
     local allok = true
     local tags = {}
     line = line:match('^%s*(.-)%s*$')
@@ -125,6 +128,7 @@ local function parse(toccfg, content)
         end
       end
     elseif allok and line ~= '' and line:sub(1, 1) ~= '#' then
+      tags.line = lineno
       tags.name = line:match('^([^%s]+)')
       table.insert(toc.files, tags)
     end

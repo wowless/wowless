@@ -798,6 +798,19 @@ G.testsuite.chunknames = function()
   }, _G.WowlessChunkNames)
 end
 
+if _G.WowlessData.Config.runtime.scripterror then
+  G.ExpectRuntimeError(
+    'Duplicate File Load Detected. [Interface/AddOns/WowlessRepeatLoad/Dup.lua] first loaded at [UnknownFile:3]'
+  )
+end
+
+G.testsuite.repeatload = function()
+  -- The WowlessRepeatLoad addon's TOC lists Again.lua once and Dup.lua twice,
+  -- then Xml.xml, whose <Script file> elements load Dup.lua and Again.lua
+  -- again. Each file counts its own runs.
+  return G.assertRecursivelyEqual({ again = 2, dup = 3 }, _G.WowlessRepeatLoad)
+end
+
 G.testsuite.tocprecedence = function()
   -- Highest precedence first; must stay in sync with tools/gentoc.lua.
   -- Each per-product WowlessToc<A><B> addon holds only that product's tocs

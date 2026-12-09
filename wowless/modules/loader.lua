@@ -1,4 +1,4 @@
-return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
+return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorqueue, xmleval)
   local genv = envmodule.genv
   local SendEvent = events.SendEvent
 
@@ -27,6 +27,7 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
     local dir = path.dirname(tocFile)
     local toc = tocutil.parse(toccfg, content)
     for i, f in ipairs(toc.files) do
+      toc.files[i].tocname = f.name
       toc.files[i].name = path.join(dir, f.name)
     end
     return toc
@@ -247,7 +248,17 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
     local kindstr = forceSecure and ' (secure dependency)' or useSecureEnv and ' (secure)' or ''
     log(1, 'loading addon files for %s%s', addonName, kindstr)
     local loadAddonFile = forAddon(addon, addon.env, useSecureEnv)
+    local firstlines = {}
     for _, file in ipairs(addon.files) do
+      local firstline = firstlines[file.name]
+      if not firstline then
+        firstlines[file.name] = file.line
+      elseif datalua.config.runtime.scripterror then
+        local fname = ('Interface/AddOns/%s/%s'):format(addonName, (file.tocname:gsub('\\', '/')))
+        scripterrorqueue.QueueRuntimeError(
+          ('Duplicate File Load Detected. [%s] first loaded at [UnknownFile:%d]'):format(fname, firstline)
+        )
+      end
       if forceSecure and file.name:lower():sub(-4) == '.xml' then
         log(1, 'skipping insecure xml %s during forceSecure', file.name)
       elseif useSecureEnv and file.AllowLoadEnvironment == 'global' then

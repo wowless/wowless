@@ -25,7 +25,7 @@ describe('wowless.toc', function()
       }
       local toc = parse(cfg(), table.concat(lines, '\n'))
       assert.same({ Key = 'Value' }, toc.attrs)
-      assert.same({ { name = 'aaa' }, { name = 'bbb' }, { name = 'ccc' } }, toc.files)
+      assert.same({ { line = 4, name = 'aaa' }, { line = 5, name = 'bbb' }, { line = 6, name = 'ccc' } }, toc.files)
     end)
     it('handles SavedVariables field', function()
       local lines = {
@@ -100,7 +100,7 @@ describe('wowless.toc', function()
       }
       local toc = parse(cfg(), table.concat(lines, '\n'))
       assert.same({ ['A' .. family .. 'Key'] = 'B' .. family .. 'Value' .. family }, toc.attrs)
-      assert.same({ { name = 'a' .. family .. 'b' } }, toc.files)
+      assert.same({ { line = 4, name = 'a' .. family .. 'b' } }, toc.files)
     end)
     it('does game substitution', function()
       local lines = {
@@ -111,7 +111,7 @@ describe('wowless.toc', function()
       }
       local toc = parse(cfg(), table.concat(lines, '\n'))
       assert.same({ ['A' .. gametype .. 'Key'] = 'B' .. gametype .. 'Value' .. gametype }, toc.attrs)
-      assert.same({ { name = 'a' .. gametype .. 'b' } }, toc.files)
+      assert.same({ { line = 4, name = 'a' .. gametype .. 'b' } }, toc.files)
     end)
     it('substitutes game and family only outside directives with filenameonlysubstitution', function()
       local lines = {
@@ -127,7 +127,10 @@ describe('wowless.toc', function()
       c.filenameonlysubstitution = true
       local toc = parse(c, table.concat(lines, '\n'))
       assert.same({ Plain = 'value' }, toc.attrs)
-      assert.same({ { name = 'a' .. family .. 'b' }, { name = 'c' .. gametype .. 'd' } }, toc.files)
+      assert.same({
+        { line = 6, name = 'a' .. family .. 'b' },
+        { line = 7, name = 'c' .. gametype .. 'd' },
+      }, toc.files)
     end)
     it('does regional text locale substitution', function()
       local lines = {
@@ -138,7 +141,7 @@ describe('wowless.toc', function()
       }
       local toc = parse(cfg(), table.concat(lines, '\n'))
       assert.same({ AenUSKey = 'BenUSValueenUS' }, toc.attrs)
-      assert.same({ { name = 'aenUSb' } }, toc.files)
+      assert.same({ { line = 4, name = 'aenUSb' } }, toc.files)
     end)
     it('does AllowLoad filtering', function()
       local lines = {
@@ -146,7 +149,7 @@ describe('wowless.toc', function()
         'alglue [AllowLoad Glue]',
       }
       local files = parse(cfg(), table.concat(lines, '\n')).files
-      assert.same({ { name = 'algame' } }, files)
+      assert.same({ { line = 1, name = 'algame' } }, files)
     end)
     it('never excludes via AllowLoadGameType when the value is unknown', function()
       local lines = {
@@ -155,7 +158,7 @@ describe('wowless.toc', function()
         'ccc [AllowLoadGameType nomatch]',
       }
       local files = parse(cfg(), table.concat(lines, '\n')).files
-      assert.same({ { name = 'aaa' }, { name = 'bbb' }, { name = 'ccc' } }, files)
+      assert.same({ { line = 1, name = 'aaa' }, { line = 2, name = 'bbb' }, { line = 3, name = 'ccc' } }, files)
     end)
     it('excludes via AllowLoadGameType when the value is known but different', function()
       local lines = {
@@ -166,7 +169,7 @@ describe('wowless.toc', function()
       }
       local toccfg = cfg({ otherfamily = true, othergametype = true })
       local files = parse(toccfg, table.concat(lines, '\n')).files
-      assert.same({ { name = 'aaa' }, { name = 'ddd' } }, files)
+      assert.same({ { line = 1, name = 'aaa' }, { line = 4, name = 'ddd' } }, files)
     end)
     it('flips ExcludeLoadGameType relative to AllowLoadGameType, except when nothing is recognized', function()
       local lines = {
@@ -180,7 +183,7 @@ describe('wowless.toc', function()
       -- aaa (own) and bbb/ccc (known but different) flip relative to
       -- AllowLoadGameType's result for the same lines; ddd (nothing
       -- recognized) is a no-op for either directive, so it loads for both
-      assert.same({ { name = 'bbb' }, { name = 'ccc' }, { name = 'ddd' } }, files)
+      assert.same({ { line = 2, name = 'bbb' }, { line = 3, name = 'ccc' }, { line = 4, name = 'ddd' } }, files)
     end)
     it('does not let an unrecognized token rescue a known-different-only list', function()
       local lines = {
@@ -189,7 +192,7 @@ describe('wowless.toc', function()
       }
       local toccfg = cfg({ otherfamily = true })
       local files = parse(toccfg, table.concat(lines, '\n')).files
-      assert.same({ { name = 'bbb' } }, files)
+      assert.same({ { line = 2, name = 'bbb' } }, files)
     end)
     it('treats an extra positive gametype like the declared ones', function()
       local lines = {
@@ -198,12 +201,12 @@ describe('wowless.toc', function()
       }
       local toccfg = cfg({ othergametype = true }, 'extragametype')
       local files = parse(toccfg, table.concat(lines, '\n')).files
-      assert.same({ { name = 'aaa' } }, files)
+      assert.same({ { line = 1, name = 'aaa' } }, files)
     end)
     it('handles multiple filters', function()
       local line = 'aaa [AllowLoadGameType ' .. gametype .. '] [AllowLoadEnvironment Global] [Bootstrap]'
       local files = parse(cfg(), line).files
-      assert.same({ { AllowLoadEnvironment = 'global', Bootstrap = true, name = 'aaa' } }, files)
+      assert.same({ { AllowLoadEnvironment = 'global', Bootstrap = true, line = 1, name = 'aaa' } }, files)
     end)
   end)
   describe('suffixes', function()

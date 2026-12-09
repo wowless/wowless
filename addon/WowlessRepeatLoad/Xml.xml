@@ -1,0 +1,4 @@
+<Ui>
+  <Script file="Dup.lua"/>
+  <Script file="Again.lua"/>
+</Ui>
