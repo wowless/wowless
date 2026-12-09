@@ -786,6 +786,10 @@ G.testsuite.chunknames = function()
     toc_dots = file('Sub/Dots.lua'),
     toc_forwardslash = file('Sub/Fwd.lua'),
     toc_plain = file('WowlessChunkNames.lua'),
+    xml_case = {
+      ['[Interface/AddOns/WowlessChunkNames/XMLCASE.lua]:4: in main chunk\n'] = true,
+      ['[Interface/AddOns/WowlessChunkNames/XmlCase.lua]:4: in main chunk\n'] = true,
+    },
     xml_dots = file('XmlDots.lua'),
     xml_inline = inline .. ':2: in main chunk\n',
     xml_inline2 = inline .. ':1: in main chunk\n',

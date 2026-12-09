@@ -1197,6 +1197,7 @@ foreach(
   Sub/Inc.xml
   WowlessChunkNames.lua
   Xml.xml
+  XmlCase.lua
   XmlDots.lua
   XmlScript.lua)
   get_filename_component(fdir ${d}/${f} DIRECTORY)

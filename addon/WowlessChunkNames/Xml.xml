@@ -19,5 +19,7 @@
       </OnLoad>
     </Scripts>
   </Frame>
+  <Script file="XMLCASE.lua"/>
+  <Script file="XmlCase.lua"/>
   <Include file="Sub\Inc.xml"/>
 </Ui>
