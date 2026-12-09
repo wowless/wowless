@@ -211,22 +211,13 @@ return function(
     return 0, 0, 0, 1
   end
 
-  local function loadLuaString(chunkname, str, useSecureEnv, taint, ...)
-    local before = genv.ScrollingMessageFrameMixin
+  -- Compiles a chunk, to run in the secure environment if useSecureEnv.
+  local function compile(chunkname, str, useSecureEnv, taint)
     local fn = loadstr(str, chunkname, taint)
     if useSecureEnv then
       setfenv(fn, secureenv)
     end
-    security.CallSandbox(fn, ...)
-    -- Super hacky hack to hook ScrollingMessageFrameMixin.AddMessage
-    local after = genv.ScrollingMessageFrameMixin
-    if after and not before then
-      local f = after.AddMessage
-      after.AddMessage = function(self, text, ...)
-        log(1, '[%s] %s', self:GetDebugName(), tostring(text))
-        f(self, text, ...)
-      end
-    end
+    return fn
   end
 
   local scriptCache = {}
@@ -808,7 +799,7 @@ return function(
           -- The client names every inline script in a file this way, without
           -- @, with line numbers counting from the text sans leading space.
           local chunkname = ctx.filename .. ':<Scripts>'
-          loadLuaString(chunkname, e.text:match('^%s*(.*)$'), ctx.useSecureEnv, ctx.taint)
+          security.CallSandbox(compile(chunkname, e.text:match('^%s*(.*)$'), ctx.useSecureEnv, ctx.taint))
         end
       elseif e.type == 'binding' then -- TODO do this another way
         -- TODO interpret all binding attributes
@@ -874,7 +865,18 @@ return function(
       elseif ext == '.xml' then
         loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, vpath, content)
       else
-        loadLuaString('@' .. vpath, content, useSecureEnv, taint, addonName, addonEnv)
+        local before = genv.ScrollingMessageFrameMixin
+        security.CallSandbox(compile('@' .. vpath, content, useSecureEnv, taint), addonName, addonEnv)
+        -- Super hacky hack to hook ScrollingMessageFrameMixin.AddMessage, which
+        -- is defined in a Lua file.
+        local after = genv.ScrollingMessageFrameMixin
+        if after and not before then
+          local f = after.AddMessage
+          after.AddMessage = function(self, text, ...)
+            log(1, '[%s] %s', self:GetDebugName(), tostring(text))
+            f(self, text, ...)
+          end
+        end
       end
     end)
   end
@@ -891,10 +893,7 @@ return function(
         log(1, 'skipping missing file %s', filename)
         return
       end
-      local fn = loadstr(content, filename, taint)
-      if useSecureEnv then
-        setfenv(fn, secureenv)
-      end
+      local fn = compile(filename, content, useSecureEnv, taint)
       debug.setnewclosuretaint(not taint and 'SavedVariables' or nil)
       security.CallSandbox(fn, addonName, addonEnv)
       debug.setnewclosuretaint(nil)
