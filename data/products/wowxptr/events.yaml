@@ -4334,6 +4334,10 @@ CONVERT_TO_RAID_CONFIRMATION:
   payload:
 COOLDOWN_VIEWER_DATA_LOADED:
   payload:
+COOLDOWN_VIEWER_DATA_SAVED:
+  payload:
+  - name: autoReload
+    type: boolean
 COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED:
   payload:
   - name: baseSpellID
@@ -5725,6 +5729,10 @@ HOUSING_DECOR_ADD_TO_PREVIEW_LIST:
   - name: previewItemData
     type:
       structure: C_HousingCatalog.HousingPreviewItemData
+HOUSING_DECOR_COPY_PASTE_AVAILABILITY_CHANGED:
+  payload:
+  - name: copyPasteEnabled
+    type: boolean
 HOUSING_DECOR_COPY_RESPONSE:
   payload:
   - name: result
@@ -5760,6 +5768,14 @@ HOUSING_DECOR_GROUP_IDS_UPDATED:
 HOUSING_DECOR_GROUP_TOGGLED:
   payload:
   - name: isSelectionGrouped
+    type: boolean
+HOUSING_DECOR_GROUPING_AVAILABILITY_CHANGED:
+  payload:
+  - name: groupingEnabled
+    type: boolean
+HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED:
+  payload:
+  - name: multiselectEnabled
     type: boolean
 HOUSING_DECOR_PASTE_RESPONSE:
   payload:

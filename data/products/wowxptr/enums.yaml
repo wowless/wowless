@@ -398,6 +398,7 @@ AuctionHouseError:
     LimitedDurationItem: 18
     LootItem: 22
     MinBid: 11
+    NotAuctionable: 28
     NotEnoughItems: 12
     NotEnoughMoney: 0
     QuestItem: 15
@@ -777,6 +778,7 @@ BnetAccountFlag:
     CataLegendaryMountChecked: 262144
     CataLegendaryMountObtained: 524288
     DarkRealmLightCopy: 2048
+    DisableBlueprintExport: 4194304
     Employee: 16
     EmployeeFlagIsManual: 32
     GdprErased: 1024
@@ -2832,7 +2834,7 @@ EditModeDamageMeterSetting:
     FrameHeight: 4
     FrameWidth: 3
     Numbers: 2
-    ObsoleteReuse1: 7
+    ObsoleteDeprecated: 7
     Padding: 5
     ShowClassColor: 9
     ShowSpecIcon: 8
@@ -3334,78 +3336,79 @@ FragmentID:
     DeferredMessages: 11
     EntityPosition: 3
     FHousingDecor: 22
-    FHousingDecorActor: 30
-    FHousingDecorProxy: 28
-    FHousingFixture: 36
+    FHousingDecorActor: 32
+    FHousingDecorProxy: 30
+    FHousingFixture: 38
     FHousingHouseDecorSet: 26
-    FHousingHouseFixtureSet: 37
+    FHousingHouseFixtureSet: 39
     FHousingHouseRoomSet: 27
     FHousingPlayerHouse: 25
-    FHousingPlotAreaTrigger: 31
+    FHousingPlotAreaTrigger: 33
     FHousingRoom: 23
     FHousingRoomComponentMesh: 24
-    FHousingShowcaseData: 46
-    FHousingStorageMirrorData: 35
-    FJamHousingCornerstone: 29
+    FHousingShowcaseData: 28
+    FHousingShowcasePlayerVisit: 29
+    FHousingStorageMirrorData: 37
+    FJamHousingCornerstone: 31
     FLootObjectList: 14
-    FMapObject: 45
+    FMapObject: 47
     FMeshObjectData: 21
-    FMirroredPositionData: 33
-    FNeighborhoodMirrorData: 32
-    FNeighborhoodStateData: 40
-    FPathingDoor: 43
-    FPathingDynamicLinks: 42
+    FMirroredPositionData: 35
+    FNeighborhoodMirrorData: 34
+    FNeighborhoodStateData: 42
+    FPathingDoor: 45
+    FPathingDynamicLinks: 44
     FPersistableJamServers: 12
     FPhaseShiftData: 18
-    FPlayerHouseInfo: 34
-    FPlayerInitiativeInfo: 39
+    FPlayerHouseInfo: 36
+    FPlayerInitiativeInfo: 41
     FPlayerJamServers: 13
     FPlayerOwnershipLink: 15
     FTransportLink: 7
-    FUnitAIGroupLink: 41
+    FUnitAIGroupLink: 43
     FUnitAreaTriggerLink: 16
     FVendor: 19
-    FWorldStateListenerData: 44
+    FWorldStateListenerData: 46
     HeartbeatData: 6
     JamDispatcher: 5
     MirroredObjectC: 20
     MirrorState: 0
     RemoteMirrorState: 2
     ReservedArchetypeSeparator: 255
-    TagActiveClientS: 63
-    TagActiveObjectC: 64
-    TagActivePlayer: 62
-    TagAIGroup: 59
-    TagAreaTrigger: 56
-    TagAzeriteEmpoweredItem: 49
-    TagAzeriteItem: 50
-    TagContainer: 48
-    TagConversation: 58
-    TagCorpse: 55
-    TagDynamicObject: 54
-    TagGameObject: 53
-    TagHouseExteriorPiece: 71
-    TagHouseExteriorRoot: 72
-    TagHousingDecorCatalogVendor: 74
-    TagHousingDecorProxyGameObject: 73
-    TagHousingPoolObject: 70
-    TagHousingRoom: 67
-    TagHousingSubdivisionObject: 69
-    TagItem: 47
-    TagLootObject: 61
-    TagMeshObject: 68
-    TagPlayer: 52
-    TagScenario: 60
-    TagSceneObject: 57
-    TagUnit: 51
-    TagUnitVehicle: 66
-    TagVisibleObjectC: 65
+    TagActiveClientS: 64
+    TagActiveObjectC: 65
+    TagActivePlayer: 63
+    TagAIGroup: 60
+    TagAreaTrigger: 57
+    TagAzeriteEmpoweredItem: 50
+    TagAzeriteItem: 51
+    TagContainer: 49
+    TagConversation: 59
+    TagCorpse: 56
+    TagDynamicObject: 55
+    TagGameObject: 54
+    TagHouseExteriorPiece: 72
+    TagHouseExteriorRoot: 73
+    TagHousingDecorCatalogVendor: 75
+    TagHousingDecorProxyGameObject: 74
+    TagHousingPoolObject: 71
+    TagHousingRoom: 68
+    TagHousingSubdivisionObject: 70
+    TagItem: 48
+    TagLootObject: 62
+    TagMeshObject: 69
+    TagPlayer: 53
+    TagScenario: 61
+    TagSceneObject: 58
+    TagUnit: 52
+    TagUnitVehicle: 67
+    TagVisibleObjectC: 66
     TestFragment_1: 250
     TestFragment_2: 251
     TestFragment_3: 252
     TestFragment_4: 253
     TestFragment_5: 254
-    Timer: 38
+    Timer: 40
     TimerQueues: 9
     TransferSuspensionData: 10
 FrameTutorialAccount:
@@ -3520,6 +3523,7 @@ GameRule:
     AeLootDisabled: 89
     AfterDeathSpectatingUI: 49
     AIGroupLeashesTogether: 259
+    AllowCorpsesToEnterInstances: 280
     AllowEmptyLoot: 251
     AllowSimpleKeybindOption: 230
     AllowSpecChangeInCombat: 239
@@ -4263,8 +4267,11 @@ HousingCatalogEntryType:
     Room: 2
 HousingCatalogSortType:
   values:
-    Alphabetical: 1
-    DateAdded: 0
+    Alphabetical: 2
+    DateAcquired: 0
+    DateAdded: 1
+    Expansion: 3
+    PlacementCost: 4
 HousingCleanupModeTargetType:
   values:
     Decor: 1
@@ -5415,11 +5422,11 @@ ItemSubclassFlag:
     ItemsubclassQuivernotrequired: 64
     ItemsubclassUsesInvtype: 512
     WeaponsubclassCanparry: 1
-    WeaponsubclassDeprecatedReuseMe: 256
     WeaponsubclassIsrifle: 8
     WeaponsubclassIsthrown: 16
     WeaponsubclassIsunarmed: 4
     WeaponsubclassRanged: 128
+    WeaponsubclassRangednoattackpowerDeprecated: 256
     WeaponsubclassRighthandRanged: 32
     WeaponsubclassSetfingerseq: 2
 ItemTryOnReason:
@@ -6425,10 +6432,10 @@ PlayerCurrencyFlags:
     Loading: 2
 PlayerCurrencyFlagsDbFlags:
   values:
+    Deprecated1: 2
+    Deprecated2: 16
     IgnoreMaxQtyOnload: 1
     InBackpack: 4
-    Reuse1: 2
-    Reuse2: 16
     UnusedInUI: 8
 PlayerDataElementAccountFlags:
   values:
@@ -9177,6 +9184,7 @@ ViewRaidSize:
   values:
     Forty: 2
     Ten: 0
+    Twenty: 3
     TwentyFive: 1
 VignetteObjectiveType:
   values:

@@ -230,6 +230,7 @@ autoquestwatch:
 autorangedcombat:
   character: true
   default: '1'
+  secure: true
 autoselfcast:
   character: true
   default: '1'
@@ -263,10 +264,6 @@ blockchannelinvites:
 blocktrades:
   character: true
   default: '0'
-bloomenable:
-  default: '0'
-bloomusermult:
-  default: '1.000000'
 bodyquota:
   default: '100'
 breakuplargenumbers:
@@ -2280,8 +2277,6 @@ graphicsenvironmentdetail:
   default: '3'
 graphicsgroundclutter:
   default: '3'
-graphicslightmode:
-  default: '2'
 graphicsliquiddetail:
   default: '1'
 graphicsoutlinemode:
@@ -2673,8 +2668,6 @@ lfgselectedroles:
   character: true
   default: '0'
   locked: true
-linear:
-  default: '0'
 loaddeprecationfallbacks:
   default: '1'
   secure: true
@@ -3131,8 +3124,6 @@ outlineselectionfadeduration:
   default: '0.32'
 outlinesoftinteractfadeduration:
   default: '0.3'
-overridearchive:
-  default: '0'
 overridescreenflash:
   account: true
   default: '0'
@@ -3392,8 +3383,6 @@ raidgraphicsenvironmentdetail:
   default: '3'
 raidgraphicsgroundclutter:
   default: '3'
-raidgraphicslightmode:
-  default: '2'
 raidgraphicsliquiddetail:
   default: '1'
 raidgraphicsoutlinemode:

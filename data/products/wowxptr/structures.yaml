@@ -1141,6 +1141,9 @@ C_BattleNet.BNetGameAccountInfo:
       type: string
     gameAccountID:
       type: number
+    hasCompatibleRuleSetForParty:
+      default: true
+      type: boolean
     hasFocus:
       type: boolean
     hasRealmInfo:
@@ -1175,9 +1178,15 @@ C_BattleNet.BNetGameAccountInfo:
     richPresence:
       nilable: true
       type: string
+    ruleSetDisplayName:
+      nilable: true
+      type: string
     subIcon:
       nilable: true
       type: string
+    superDistrictID:
+      nilable: true
+      type: number
     timerunningSeasonID:
       nilable: true
       type: number
@@ -4568,8 +4577,12 @@ C_HousingCatalog.HousingCatalogEntryInfo:
       type:
         arrayof: number
     dataTagsByID:
-      type: table
+      type:
+        arrayof: string
     destroyableInstanceCount:
+      type: number
+    earliestAcquiredDateTime:
+      nilable: true
       type: number
     entryType:
       type:
@@ -4591,6 +4604,9 @@ C_HousingCatalog.HousingCatalogEntryInfo:
     isUniqueTrophy:
       type: boolean
     itemID:
+      nilable: true
+      type: number
+    latestAcquiredDateTime:
       nilable: true
       type: number
     name:
@@ -12886,7 +12902,8 @@ HousingDecorInstanceInfo:
     canBeRemoved:
       type: boolean
     dataTagsByID:
-      type: table
+      type:
+        arrayof: string
     decorGUID:
       type: string
     decorID:

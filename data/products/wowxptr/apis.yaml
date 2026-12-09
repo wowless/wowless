@@ -195,7 +195,6 @@ BNGetSelectedBlock:
 BNGetSelectedFriend:
 BNIsBlocked:
 BNIsFriend:
-BNIsSelf:
 BNRemoveFriend:
 BNRequestFOFInfo:
 BNRequestInviteFriend:
@@ -3517,11 +3516,6 @@ C_Bank.PurchaseBankTab:
     type:
       enum: BankType
   outputs:
-C_Bank.ShouldUsePlayerBagsInBank:
-  inputs:
-  outputs:
-  - name: shouldUsePlayerBagsInBank
-    type: boolean
 C_Bank.UpdateBankTabSettings:
   inputs:
   - name: bankType
@@ -3729,11 +3723,6 @@ C_BattleNet.AreTitleFriendsEnabled:
   outputs:
   - name: areTitleFriendsEnabled
     type: boolean
-C_BattleNet.BNCheckBattleTagInviteToRecentAlly:
-  inputs:
-  - name: recentAllyGUID
-    type: string
-  outputs:
 C_BattleNet.BNCheckTitleFriendInviteToUnit:
   inputs:
   - name: unit
@@ -3879,6 +3868,13 @@ C_BattleNet.IsGameAccountOnSameRealm:
   outputs:
   - name: isOnSameRealm
     type: boolean
+C_BattleNet.IsSelf:
+  inputs:
+  - name: bnetAccountID
+    type: number
+  outputs:
+  - name: isSelf
+    type: boolean
 C_BattleNet.SearchFriends:
   inputs:
   - name: searchInfo
@@ -3888,6 +3884,11 @@ C_BattleNet.SearchFriends:
   - name: friendsData
     type:
       arrayof: number
+C_BattleNet.SendBattleTagFriendInviteToRecentAlly:
+  inputs:
+  - name: recentAllyGUID
+    type: string
+  outputs:
 C_BattleNet.SendGameData:
   inputs:
   - name: gameAccountID
@@ -9407,6 +9408,9 @@ C_CooldownViewer.SetLayoutData:
   inputs:
   - name: data
     type: string
+  - default: false
+    name: autoReload
+    type: boolean
   outputs:
 C_CovenantCallings.AreCallingsUnlocked:
   inputs:
@@ -15436,6 +15440,21 @@ C_HousingDecor.HasMaxPlacementBudget:
   outputs:
   - name: hasMaxBudget
     type: boolean
+C_HousingDecor.IsDecorCopyPasteAvailable:
+  inputs:
+  outputs:
+  - name: canCopyPaste
+    type: boolean
+C_HousingDecor.IsDecorGroupingAvailable:
+  inputs:
+  outputs:
+  - name: canGroup
+    type: boolean
+C_HousingDecor.IsDecorMultiselectAvailable:
+  inputs:
+  outputs:
+  - name: canMultiselect
+    type: boolean
 C_HousingDecor.IsDecorSelected:
   inputs:
   outputs:
@@ -16099,6 +16118,8 @@ C_HousingShowcase.ResetShowcaseData:
   outputs:
 C_HousingShowcase.SetShowcaseFilters:
   inputs:
+  - name: skipUpdate
+    type: boolean
   - name: showcaseEventID
     type: number
   - name: sortType
@@ -22815,6 +22836,13 @@ C_PlayerInfo.IsTutorialsTabAvailable:
   outputs:
   - name: isAvailable
     type: boolean
+C_PlayerInfo.IsUnitSelfFound:
+  inputs:
+  - name: unitToken
+    type: unit
+  outputs:
+  - name: isSelfFound
+    type: boolean
 C_PlayerInfo.ShouldDisplaySurname:
   inputs:
   outputs:
@@ -25832,9 +25860,6 @@ C_ScriptedAnimations.GetAllScriptedAnimationEffects:
         structure: C_ScriptedAnimations.ScriptedAnimationEffect
 C_ScriptErrors.Add:
   inputs:
-  - name: errorType
-    type:
-      enum: ScriptErrorType
   - name: errorMessage
     type: string
   - name: stack
@@ -41917,6 +41942,17 @@ securecopy:
     type: unknown
 secureexecuterange:
   impl: secureexecuterange
+secureget:
+  inputs:
+  - name: table
+    type: table
+  - name: key
+    nilable: true
+    type: any
+  outputs:
+  - name: value
+    nilable: true
+    type: any
 select:
   impl: select
 SelectActiveQuest:
@@ -43367,7 +43403,7 @@ UnitHasIncomingResurrection:
   - name: unit
     type: unit
   outputs:
-  - name: isBeingResurrected
+  - name: hasIncomingResurrection
     type: boolean
 UnitHasLFGDeserter:
   inputs:

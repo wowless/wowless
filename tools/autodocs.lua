@@ -119,6 +119,12 @@ local function fixMissingTypedef(product, source, name)
       return true
     end
   end
+  if name:match('GUID$') then
+    target.typedefs[name] = { type = 'string' }
+    file.write(targetfile, yaml.pprint(target))
+    print(('guessed typedefs.%s -> string from name ending in GUID; verify this is correct'):format(name))
+    return true
+  end
   if name:match('ID$') then
     target.typedefs[name] = { type = 'number' }
     file.write(targetfile, yaml.pprint(target))
