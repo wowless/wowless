@@ -256,7 +256,8 @@ return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorq
     local firstlines = {}
     for _, file in ipairs(addon.files) do
       -- Separators and .. segments are normalized; case is not.
-      local tocpath = path.normalize('/' .. file.tocname:gsub('\\', '/')):sub(2)
+      -- path.normalize emits the host separator, so convert to / after.
+      local tocpath = path.normalize('/' .. file.tocname):sub(2):gsub('\\', '/')
       local firstline = firstlines[tocpath]
       if not firstline then
         firstlines[tocpath] = file.line
