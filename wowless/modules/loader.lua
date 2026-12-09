@@ -1,4 +1,4 @@
-return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorqueue, xmleval, xmlwarningqueue)
+return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorqueue, vfs, xmleval, xmlwarningqueue)
   local genv = envmodule.genv
   local SendEvent = events.SendEvent
 
@@ -9,13 +9,14 @@ return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorq
   local signedAddonDirs = loadercfg.signedAddonDirs or {}
 
   local path = require('path')
-  local readFile = require('wowless.util').readfile
 
+  -- Loads a file named by a path relative to the addon's directory, as
+  -- written in its toc.
   local function forAddon(addon, addonEnv, useSecureEnv)
     -- Unsigned addon code loads tainted with the addon's name.
     local taint = not addon.signed and addon.name or nil
-    return function(filename)
-      return xmleval.LoadFile(addon.name, addonEnv, addon.dir, useSecureEnv, taint, filename)
+    return function(relpath)
+      return xmleval.LoadFile(addon.name, addonEnv, addon.dir, useSecureEnv, taint, addon.dir, relpath)
     end
   end
 
@@ -28,39 +29,30 @@ return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorq
   local tocutil = require('wowless.toc')
   local tocsuffixes = tocutil.suffixes(toccfg)
 
-  local function parseToc(tocFile, content)
-    local dir = path.dirname(tocFile)
-    local toc = tocutil.parse(toccfg, content)
-    for i, f in ipairs(toc.files) do
-      toc.files[i].tocname = f.name
-      toc.files[i].name = path.join(dir, f.name)
-    end
-    return toc
-  end
-
+  -- tocDir is the addon's vpath; the toc's file names stay relative to it.
   local function resolveTocDir(tocDir)
     log(1, 'resolving %s', tocDir)
     local base = path.basename(tocDir)
     for _, suffix in ipairs(tocsuffixes) do
-      local tocFile = path.join(tocDir, base .. suffix .. '.toc')
-      local success, content = pcall(readFile, tocFile)
-      if success then
+      local content, tocFile = vfs.Read(tocDir, base .. suffix .. '.toc')
+      if content then
         log(1, 'using toc %s', tocFile)
-        return parseToc(tocFile, content)
+        return tocutil.parse(toccfg, content)
       end
     end
     log(1, 'no valid toc for %s', tocDir)
     return nil
   end
 
+  -- Returns the bindings file's path relative to tocDir.
   local function resolveBindingsXml(tocDir)
     log(1, 'resolving bindings for %s', tocDir)
     for _, suffix in ipairs(tocsuffixes) do
-      local bindingsFile = path.join(tocDir, 'Bindings' .. suffix .. '.xml')
-      local success, content = pcall(readFile, bindingsFile)
-      if success then
+      local relpath = 'Bindings' .. suffix .. '.xml'
+      local content, bindingsFile = vfs.Read(tocDir, relpath)
+      if content then
         log(1, 'using bindings %s', bindingsFile)
-        return bindingsFile, content
+        return relpath
       end
     end
     log(1, 'no valid bindings for %s', tocDir)
@@ -116,32 +108,37 @@ return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorq
     local function isdir(d)
       return lfs.attributes(d, 'mode') == 'directory'
     end
+    -- Every addon directory beside each of otherAddonDirs is mounted at
+    -- Interface/AddOns (see vfs.lua), so it is loadable too.
     local function maybeAddAll(dir)
       if isdir(dir) then
         for d in lfs.dir(dir) do
-          if d ~= '.' and d ~= '..' then
-            local dd = path.join(dir, d)
-            if isdir(dd) then
-              maybeAdd(dd)
-            end
+          if d ~= '.' and d ~= '..' and isdir(path.join(dir, d)) then
+            maybeAdd('Interface/AddOns/' .. d)
           end
         end
       end
     end
-    if rootDir then
-      local toclist = readFile(path.join(rootDir, 'Interface', 'ui-toc-list.txt'))
-      for filepath in toclist:gmatch('[^\r\n]+') do
-        maybeAdd(path.join(rootDir, path.dirname(filepath)), true)
-      end
-      local genaddonlist = readFile(path.join(rootDir, 'Interface', 'ui-gen-addon-list.txt'))
-      for filepath in genaddonlist:gmatch('[^\r\n]+') do
-        if filepath:sub(-4) == '.toc' then
-          maybeAdd(path.join(rootDir, path.dirname(filepath)), true)
+    -- Lines of these lists name toc files by vpath, e.g.
+    -- Interface\AddOns\Foo\Foo.toc.
+    local function maybeAddList(listname, filter)
+      local content = assert(vfs.Read('Interface', listname), listname)
+      for tocpath in content:gmatch('[^\r\n]+') do
+        if filter(tocpath) then
+          maybeAdd(assert(tocpath:gsub('\\', '/'):match('^(.*)/'), tocpath), true)
         end
       end
     end
+    if rootDir then
+      maybeAddList('ui-toc-list.txt', function()
+        return true
+      end)
+      maybeAddList('ui-gen-addon-list.txt', function(tocpath)
+        return tocpath:sub(-4) == '.toc'
+      end)
+    end
     for _, d in ipairs(signedAddonDirs) do
-      maybeAdd(d, true)
+      maybeAdd('Interface/AddOns/' .. path.basename(d), true)
     end
     for _, d in ipairs(otherAddonDirs) do
       local dir = path.dirname(d)
@@ -257,7 +254,7 @@ return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorq
     for _, file in ipairs(addon.files) do
       -- Separators and .. segments are normalized; case is not.
       -- path.normalize emits the host separator, so convert to / after.
-      local tocpath = path.normalize('/' .. file.tocname):sub(2):gsub('\\', '/')
+      local tocpath = path.normalize('/' .. file.name):sub(2):gsub('\\', '/')
       local firstline = firstlines[tocpath]
       if not firstline then
         firstlines[tocpath] = file.line

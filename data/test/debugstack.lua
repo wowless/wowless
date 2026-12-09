@@ -70,9 +70,6 @@ return {
     )
   end,
   ['known chunknames'] = function()
-    if T.wowless then -- TODO make wowless chunknames match the client, issue #925
-      return
-    end
     local function framesource(s)
       return s:match('^%[(.-)%]:')
     end

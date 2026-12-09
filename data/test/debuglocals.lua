@@ -184,9 +184,6 @@ return {
     }, entries)
   end,
   chunknames = function()
-    if T.wowless then -- TODO make wowless chunknames match the client, issue #925
-      return
-    end
     -- luacheck: ignore 212
     local function dumpof(fn)
       -- Not a tail call, so this frame (with fn as its only local) is still
