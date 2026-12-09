@@ -8929,6 +8929,7 @@ ViewRaidSize:
   values:
     Forty: 2
     Ten: 0
+    Twenty: 3
     TwentyFive: 1
 VignetteObjectiveType:
   values:

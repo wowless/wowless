@@ -228,6 +228,7 @@ autoquestwatch:
 autorangedcombat:
   character: true
   default: '1'
+  secure: true
 autoselfcast:
   character: true
   default: '1'
