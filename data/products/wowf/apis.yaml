@@ -35258,6 +35258,7 @@ CreateFrame:
     type:
       uiobject: Frame
 CreateFrameWithOptions:
+  impl: CreateFrameWithOptions
   inputs:
   - name: options
     type:

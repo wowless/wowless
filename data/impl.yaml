@@ -272,6 +272,9 @@ CreateForbiddenFrame:
 CreateFrame:
   moduledelegate:
     name: api
+CreateFrameWithOptions:
+  moduledelegate:
+    name: api
 CreateFromMixins:
   luadelegate:
     module: wowless.mixin

@@ -28,6 +28,8 @@ ClassicTalents:
   GetTalentPrereqs:
 CreateFrame:
   CreateFrame:
+CreateFrameWithOptions:
+  CreateFrameWithOptions:
 CreateWindow:
   CreateWindow:
 cvars:
