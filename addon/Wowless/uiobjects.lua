@@ -463,23 +463,30 @@ G.testsuite.uiobjects = function()
           -- order of the frame groups varies between runs of the client.
           local cases = {
             ['funtainer twice on one frame'] = {
-              expected = { f1 = 'ft1' },
+              expected = { f1 = { 'ft1' } },
               steps = { { 'f1', 'ft1' }, { 'f1', 'ft1' } },
             },
             ['funtainer twice globally'] = {
-              expected = { global = 'ft1' },
+              expected = { global = { 'ft1' } },
               steps = { { 'global', 'ft1' }, { 'global', 'ft1' } },
             },
             ['funtainer on two frames'] = {
-              expected = { f1 = 'ft1', f2 = 'ft1' },
+              expected = { f1 = { 'ft1' }, f2 = { 'ft1' } },
               steps = { { 'f1', 'ft1' }, { 'f2', 'ft1' } },
             },
             ['funtainer on a frame then globally'] = {
-              expected = { f1 = 'ft1', global = 'ft1' },
+              expected = { f1 = { 'ft1' }, global = { 'ft1' } },
               steps = { { 'f1', 'ft1' }, { 'global', 'ft1' } },
             },
             ['funtainer on five frames then globally'] = {
-              expected = { f1 = 'ft1', f2 = 'ft1', f3 = 'ft1', f4 = 'ft1', f5 = 'ft1', global = 'ft1' },
+              expected = {
+                f1 = { 'ft1' },
+                f2 = { 'ft1' },
+                f3 = { 'ft1' },
+                f4 = { 'ft1' },
+                f5 = { 'ft1' },
+                global = { 'ft1' },
+              },
               steps = {
                 { 'f1', 'ft1' },
                 { 'f2', 'ft1' },
@@ -490,15 +497,15 @@ G.testsuite.uiobjects = function()
               },
             },
             ['funtainer re-registered after others on one frame'] = {
-              expected = { f1 = 'ft1,ft2,ft3' },
+              expected = { f1 = { 'ft1', 'ft2', 'ft3' } },
               steps = { { 'f1', 'ft1' }, { 'f1', 'ft2' }, { 'f1', 'ft3' }, { 'f1', 'ft1' } },
             },
             ['funtainer re-registered after others globally'] = {
-              expected = { global = 'ft1,ft2,ft3' },
+              expected = { global = { 'ft1', 'ft2', 'ft3' } },
               steps = { { 'global', 'ft1' }, { 'global', 'ft2' }, { 'global', 'ft3' }, { 'global', 'ft1' } },
             },
             ['funtainer unregistered globally'] = {
-              expected = { global = 'ft3,ft2' },
+              expected = { global = { 'ft3', 'ft2' } },
               steps = {
                 { 'global', 'ft1' },
                 { 'global', 'ft2' },
@@ -507,15 +514,15 @@ G.testsuite.uiobjects = function()
               },
             },
             ['funtainer unregistered globally when not registered'] = {
-              expected = { global = 'ft1' },
+              expected = { global = { 'ft1' } },
               steps = { { 'global', 'ft1' }, { 'global', 'ft2', unregister = true } },
             },
             ['funtainer on a frame unregistered globally'] = {
-              expected = { f1 = 'ft1' },
+              expected = { f1 = { 'ft1' } },
               steps = { { 'f1', 'ft1' }, { 'global', 'ft1', unregister = true } },
             },
             ['funtainer on a frame and globally unregistered globally'] = {
-              expected = { f1 = 'ft1' },
+              expected = { f1 = { 'ft1' } },
               steps = { { 'f1', 'ft1' }, { 'global', 'ft1' }, { 'global', 'ft1', unregister = true } },
             },
             ['funtainer on a frame removed by UnregisterAllEvents'] = {
@@ -527,7 +534,7 @@ G.testsuite.uiobjects = function()
               steps = { { 'f1', 'ft1' }, { 'f1', unregisterevent = true } },
             },
             ['funtainers interleaved across frames and global'] = {
-              expected = { f1 = 'ft1,ft4', f2 = 'ft3,ft6', global = 'ft2,ft5' },
+              expected = { f1 = { 'ft1', 'ft4' }, f2 = { 'ft3', 'ft6' }, global = { 'ft2', 'ft5' } },
               steps = {
                 { 'f1', 'ft1' },
                 { 'global', 'ft2' },
@@ -538,11 +545,11 @@ G.testsuite.uiobjects = function()
               },
             },
             ['function twice on one frame'] = {
-              expected = { f1 = 'fn1,fn1' },
+              expected = { f1 = { 'fn1', 'fn1' } },
               steps = { { 'f1', 'fn1' }, { 'f1', 'fn1' } },
             },
             ['function twice globally'] = {
-              expected = { global = 'fn1,fn1' },
+              expected = { global = { 'fn1', 'fn1' } },
               steps = { { 'global', 'fn1' }, { 'global', 'fn1' } },
             },
           }
@@ -593,9 +600,6 @@ G.testsuite.uiobjects = function()
               end
               if actual.global then
                 assertEquals('global', order[1])
-              end
-              for oname, cnames in pairs(actual) do
-                actual[oname] = table.concat(cnames, ',')
               end
               return G.assertRecursivelyEqual(case.expected, actual)
             end

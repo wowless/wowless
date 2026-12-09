@@ -31,37 +31,45 @@ local function assertRecursivelyEqual(expected, actual)
   local ty = type(expected)
   assertEquals(ty, type(actual))
   if ty == 'table' then
+    -- Sub-test keys must be strings, so number keys (arrays) are keyed by
+    -- tostring(k). A table mixing number and string keys could collide
+    -- after that conversion, so it is rejected, as is any other key type.
+    local keytype
+    local function checkkey(k)
+      local kty = type(k)
+      if kty ~= 'string' and kty ~= 'number' then
+        error(('unsupported key type %s'):format(kty), 0)
+      end
+      keytype = keytype or kty
+      if kty ~= keytype then
+        error('cannot mix number and string keys', 0)
+      end
+    end
+    for k in pairs(expected) do
+      checkkey(k)
+    end
+    for k in pairs(actual) do
+      checkkey(k)
+    end
     local t = {}
     for k, v in pairs(expected) do
-      t[k] = function()
+      local name = tostring(k)
+      assert(t[name] == nil, 'duplicate test name ' .. name)
+      t[name] = function()
         return assertRecursivelyEqual(v, actual[k])
       end
     end
     for k, v in pairs(actual) do
-      t[k] = t[k] or function()
-        error(('missing key %q with value %s'):format(k, quote(v)))
-      end
+      local name = tostring(k)
+      t[name] = t[name]
+        or function()
+          error(('missing key %s with value %s'):format(quote(k), quote(v)))
+        end
     end
     return t
   elseif ty == 'string' or ty == 'number' or ty == 'boolean' then
     assertEquals(expected, actual)
   end
-end
-
--- Lua arrays can't be handed to assertRecursivelyEqual directly: it turns
--- table values into sub-tests keyed by whatever keys the table has, and the
--- addon test framework requires every sub-test key to be a non-empty
--- string, which array indices aren't. This returns the same shape of
--- sub-test table assertRecursivelyEqual does, keyed by tostring(index)
--- instead of the raw integer.
-local function assertScalarArrayEquals(expected, actual)
-  local t = {}
-  for i = 1, math.max(#expected, #actual) do
-    t[tostring(i)] = function()
-      assertEquals(expected[i], actual[i])
-    end
-  end
-  return t
 end
 
 local function match(k, ...)
@@ -211,7 +219,6 @@ G.addonEnv = G
 G.assertEquals = assertEquals
 G.assertEqualSets = assertEqualSets
 G.assertRecursivelyEqual = assertRecursivelyEqual
-G.assertScalarArrayEquals = assertScalarArrayEquals
 G.check0 = check0
 G.check1 = check1
 G.check2 = check2

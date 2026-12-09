@@ -10,7 +10,7 @@ for name, case in pairs(cases) do
   tests[name] = function()
     local t = case.t
     T.check1(case.count, removevalue(t, case.value))
-    return T.assertScalarArrayEquals(case.expected, t)
+    return T.assertRecursivelyEqual(case.expected, t)
   end
 end
 return tests

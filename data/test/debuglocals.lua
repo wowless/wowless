@@ -73,25 +73,11 @@ local function parse(dump)
   return entries
 end
 
--- Entries are Lua arrays, so they can't be handed to T.assertRecursivelyEqual
--- directly: it turns table values into sub-tests keyed by whatever keys the
--- table has, and the addon test framework requires every sub-test key to be
--- a non-empty string, which array indices aren't.
-local function assertEntries(expected, actual)
-  T.assertEquals(#expected, #actual, 'entry count')
-  for i = 1, #expected do
-    local e, a = expected[i], actual[i]
-    T.assertEquals(e.name, a.name, 'entry ' .. i .. ' name')
-    T.assertEquals(e.kind, a.kind, 'entry ' .. i .. ' kind')
-    T.assertEquals(e.value, a.value, 'entry ' .. i .. ' value')
-  end
-end
-
 return {
   parser = function()
     return {
       scalars = function()
-        assertEntries({
+        return T.assertRecursivelyEqual({
           { name = 'a', kind = 'number', value = 1 },
           { name = 'b', kind = 'string', value = 'hello' },
           { name = 'c', kind = 'boolean', value = true },
@@ -100,61 +86,64 @@ return {
         }, parse('a = 1\nb = "hello"\nc = true\nd = false\ne = nil\n'))
       end,
       ['empty string'] = function()
-        assertEntries({ { name = 's', kind = 'string', value = '' } }, parse('s = ""\n'))
+        return T.assertRecursivelyEqual({ { name = 's', kind = 'string', value = '' } }, parse('s = ""\n'))
       end,
       ['no spaces around equals'] = function()
-        assertEntries({
+        return T.assertRecursivelyEqual({
           { name = 'argOne', kind = 'string', value = 'one' },
           { name = 'argTwo', kind = 'nil' },
         }, parse('argOne="one"\nargTwo=nil\n'))
       end,
       ['negative and decimal numbers'] = function()
-        assertEntries({
+        return T.assertRecursivelyEqual({
           { name = 'a', kind = 'number', value = -1.5 },
           { name = 'b', kind = 'number', value = 100 },
         }, parse('a = -1.5\nb = 100\n'))
       end,
       ['empty table'] = function()
-        assertEntries({ { name = 't', kind = 'table' } }, parse('t = <table> {\n}\n'))
+        return T.assertRecursivelyEqual({ { name = 't', kind = 'table' } }, parse('t = <table> {\n}\n'))
       end,
       ['table contents are opaque'] = function()
-        assertEntries({ { name = 't', kind = 'table' } }, parse('t = <table> {\n 1 = 1\n 2 = 2\n}\n'))
+        return T.assertRecursivelyEqual({ { name = 't', kind = 'table' } }, parse('t = <table> {\n 1 = 1\n 2 = 2\n}\n'))
       end,
       ['nested table stays within outer block'] = function()
-        assertEntries(
+        return T.assertRecursivelyEqual(
           { { name = 't', kind = 'table' }, { name = 'after', kind = 'number', value = 1 } },
           parse('t = <table> {\n inner = <table> {\n }\n}\nafter = 1\n')
         )
       end,
       ['named table value'] = function()
-        assertEntries({ { name = 't', kind = 'table' } }, parse('t = SomeMixin {\n}\n'))
+        return T.assertRecursivelyEqual({ { name = 't', kind = 'table' } }, parse('t = SomeMixin {\n}\n'))
       end,
       ['function value'] = function()
-        assertEntries(
+        return T.assertRecursivelyEqual(
           { { name = 'f', kind = 'function', value = '@Interface/AddOns/Foo/Bar.lua' } },
           parse('f = <function> defined @Interface/AddOns/Foo/Bar.lua:12\n')
         )
       end,
       ['named function value'] = function()
-        assertEntries(
+        return T.assertRecursivelyEqual(
           { { name = 'f', kind = 'function', value = '@Interface/AddOns/Foo/Bar.lua' } },
           parse('f = foo() defined @Interface/AddOns/Foo/Bar.lua:12\n')
         )
       end,
       ['C function value'] = function()
-        assertEntries({ { name = 'f', kind = 'function', value = '=[C]' } }, parse('f=<function> defined =[C]:-1\n'))
+        return T.assertRecursivelyEqual(
+          { { name = 'f', kind = 'function', value = '=[C]' } },
+          parse('f=<function> defined =[C]:-1\n')
+        )
       end,
       ['userdata value'] = function()
-        assertEntries({ { name = 'u', kind = 'userdata' } }, parse('u = <userdata>\n'))
+        return T.assertRecursivelyEqual({ { name = 'u', kind = 'userdata' } }, parse('u = <userdata>\n'))
       end,
       ['other value'] = function()
-        assertEntries({ { name = 'c', kind = 'other' } }, parse('c = <thread>\n'))
+        return T.assertRecursivelyEqual({ { name = 'c', kind = 'other' } }, parse('c = <thread>\n'))
       end,
       ['no trailing newline'] = function()
-        assertEntries({ { name = 'a', kind = 'number', value = 1 } }, parse('a = 1'))
+        return T.assertRecursivelyEqual({ { name = 'a', kind = 'number', value = 1 } }, parse('a = 1'))
       end,
       empty = function()
-        assertEntries({}, parse(''))
+        return T.assertRecursivelyEqual({}, parse(''))
       end,
     }
   end,
@@ -182,7 +171,7 @@ return {
     -- Upvalues are listed in the order they're first referenced while
     -- compiling inner's body: upvalueVar (in s's initializer) before
     -- debuglocals (in the final statement).
-    assertEntries({
+    return T.assertRecursivelyEqual({
       { name = 'argOne', kind = 'string', value = 'one' },
       { name = 'argTwo', kind = 'nil' },
       { name = 'n', kind = 'number', value = 42 },
@@ -206,19 +195,19 @@ return {
       return dump
     end
     local function check(expected, fn)
-      assertEntries({
+      return T.assertRecursivelyEqual({
         { name = 'fn', kind = 'function', value = expected },
         { name = 'debuglocals', kind = 'function', value = '=[C]' },
       }, parse(dumpof(fn)))
     end
     local tests = {
       addon = function()
-        check(('@Interface/AddOns/%s/util.lua'):format(T.addonName), T.check1)
+        return check(('@Interface/AddOns/%s/util.lua'):format(T.addonName), T.check1)
       end,
     }
     if not (T.wowless and T.wowless.lite) then
       tests.framexml = function()
-        check('@Interface/AddOns/Blizzard_SharedXMLBase/Mixin.lua', T.env.CreateAndInitFromMixin)
+        return check('@Interface/AddOns/Blizzard_SharedXMLBase/Mixin.lua', T.env.CreateAndInitFromMixin)
       end
     end
     return tests

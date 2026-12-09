@@ -763,7 +763,7 @@ end
 
 G.testsuite.loadorder = function()
   local expected = { 'WowlessLoadOrderA', 'WowlessLoadOrderb', 'WowlessLoadOrderC' }
-  return G.assertScalarArrayEquals(expected, _G.WowlessLoadOrder)
+  return G.assertRecursivelyEqual(expected, _G.WowlessLoadOrder)
 end
 
 G.testsuite.chunknames = function()
