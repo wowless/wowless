@@ -111,34 +111,37 @@ local function run(cfg)
     modules.points.SetAllPointsInternal(worldframe)
   end
   return withglobaltable(genv, function()
-    loader.loadAddons()
-
     local CallSafely = modules.security.CallSafely
     local CallSandbox = modules.security.CallSandbox
     local NextFrame = modules.mainloop.NextFrame
     local SendEvent = modules.events.SendEvent
     local UserData = modules.uiobjects.UserData
 
-    system.LogIn()
-    SendEvent('PLAYER_LOGIN')
-    SendEvent('UPDATE_CHAT_WINDOWS')
-    SendEvent('VARIABLES_LOADED')
-    SendEvent('PLAYER_ENTERING_WORLD', true, false)
-    SendEvent('TRIAL_STATUS_UPDATE')
-    SendEvent('DISPLAY_SIZE_CHANGED')
-    SendEvent('SPELLS_CHANGED')
-    if datalua.events.COOLDOWN_VIEWER_DATA_LOADED then
-      SendEvent('COOLDOWN_VIEWER_DATA_LOADED')
-    end
-    if datalua.events.COMBAT_LOG_APPLY_FILTER_SETTINGS then
-      SendEvent('COMBAT_LOG_APPLY_FILTER_SETTINGS', {
-        colors = {
-          unitColoring = {},
-        },
-        filters = {},
-        settings = {},
-      })
-    end
+    -- Startup loading is one operation, which ends after the login events
+    -- (client-verified).
+    modules.xmleval.RunOperation(function()
+      loader.loadAddons()
+      system.LogIn()
+      SendEvent('PLAYER_LOGIN')
+      SendEvent('UPDATE_CHAT_WINDOWS')
+      SendEvent('VARIABLES_LOADED')
+      SendEvent('PLAYER_ENTERING_WORLD', true, false)
+      SendEvent('TRIAL_STATUS_UPDATE')
+      SendEvent('DISPLAY_SIZE_CHANGED')
+      SendEvent('SPELLS_CHANGED')
+      if datalua.events.COOLDOWN_VIEWER_DATA_LOADED then
+        SendEvent('COOLDOWN_VIEWER_DATA_LOADED')
+      end
+      if datalua.events.COMBAT_LOG_APPLY_FILTER_SETTINGS then
+        SendEvent('COMBAT_LOG_APPLY_FILTER_SETTINGS', {
+          colors = {
+            unitColoring = {},
+          },
+          filters = {},
+          settings = {},
+        })
+      end
+    end)
     if cfg.frame0 and cfg.output then
       local render = require('wowless.render')
       local screenWidth, screenHeight = system.GetScreenWidth(), system.GetScreenHeight()

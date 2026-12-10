@@ -1,9 +1,8 @@
-return function(eventqueue, region, scripterrorqueue, scripts, time, visibility, warningqueue, xmleval, xmlwarningqueue)
+return function(eventqueue, region, scripterrorqueue, scripts, time, visibility, warningqueue, xmleval)
   local Advance = time.Advance
   local DrainEvents = eventqueue.DrainEvents
   local DrainScriptErrors = scripterrorqueue.DrainScriptErrors
   local DrainWarnings = warningqueue.DrainWarnings
-  local DumpXmlWarnings = xmlwarningqueue.Dump
   local frames = xmleval.frames
   local GetRect = region.GetRect
   local IsVisible = visibility.IsVisible
@@ -11,7 +10,6 @@ return function(eventqueue, region, scripterrorqueue, scripts, time, visibility,
 
   local function NextFrame(elapsed)
     DrainEvents()
-    DumpXmlWarnings()
     DrainWarnings()
     DrainScriptErrors()
     Advance(elapsed)

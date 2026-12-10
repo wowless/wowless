@@ -1,0 +1,31 @@
+<Ui>
+  <Frame name="WowlessXmlOperationsAnchorT" virtual="true">
+    <Anchors>
+      <Anchor point="TOPLEFT" relativeTo="WowlessXmlOperationsNoSuchT"/>
+    </Anchors>
+  </Frame>
+  <Frame name="WowlessXmlOperationsUnknownT" virtual="true">
+    <Frames>
+      <WowlessEvenMoreIntrinsicType name="$parentKid"/>
+    </Frames>
+  </Frame>
+  <Frame name="WowlessXmlOperationsOuterT" virtual="true">
+    <Anchors>
+      <Anchor point="TOPLEFT" relativeTo="WowlessXmlOperationsNoSuchOuter"/>
+    </Anchors>
+    <Scripts>
+      <OnLoad>CreateFrame('Frame', self:GetName() .. 'Inner', nil, 'WowlessXmlOperationsAnchorT')</OnLoad>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessXmlOperationsX">
+    <Anchors>
+      <Anchor point="TOPLEFT" relativeTo="WowlessXmlOperationsNoSuchX"/>
+    </Anchors>
+  </Frame>
+  <Frame name="WowlessXmlOperationsY">
+    <Frames>
+      <WowlessEvenMoreIntrinsicType name="$parentKid"/>
+    </Frames>
+  </Frame>
+  <Frame name="WowlessXmlOperationsZ" inherits="WowlessXmlOperationsOuterT"/>
+</Ui>

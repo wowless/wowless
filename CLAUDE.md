@@ -441,17 +441,26 @@ construction, from that flag.
 - All `LUA_WARNING`s are queued and delivered next-frame, after other
   same-frame queued events (via a dedicated queue drained after the general
   `eventqueue`). Nothing fires inline.
-- XML-parse-time warnings stage in `xmlwarningqueue` and dump into the main
-  warning queue once per frame, before it drains. Warnings from an actual
-  Lua call (`CreateFrame`, `bindScript`) enqueue directly, bypassing XML
-  staging.
+- Every operation that evaluates XML collects the messages it raises and
+  reports them when it finishes (client-verified): an on-demand
+  `LoadAddOn` when it returns; startup loading after the runner's login
+  events; `CreateFrame`, `CreateTexture` and the like when they return. A
+  nested operation therefore reports before the one it runs in, e.g. a
+  `CreateFrame` in an `OnLoad` before the `CreateFrame` or load that ran
+  the `OnLoad`. `xmleval.RunOperation` runs one; sites report through
+  `xmleval.QueueOperationError`, which adds to the innermost running
+  operation (or, on `SCRIPT_ERROR`, queues immediately). `api.lua`'s
+  `CreateFrame` argument checks enqueue directly. So does `bindScript`'s
+  unknown script element, though it is raised during XML evaluation; it
+  has only been checked through `CreateActor`, a Lua call, where both
+  rules give the same order.
 - **Hard cap of 100 `LUA_WARNING`s per frame** (client-verified); excess is
   silently dropped, shared across all sources. A test that can produce more
   than 100 warnings in one frame must paginate across real frame boundaries
   (e.g. `LoadOnDemand` addons paced with `C_Timer.After(0, ...)`).
-- Sites: `wowless/modules/warningqueue.lua`, `xmlwarningqueue.lua`,
-  `api.lua`, `loader.lua`, `xmleval.lua`, `errorhandler.lua`,
-  `mainloop.lua` (which runs `DrainEvents()` → `xmlwarningqueue.Dump()`
+- Sites: `wowless/modules/warningqueue.lua`, `api.lua`, `loader.lua`,
+  `xml.lua`, `xmleval.lua`, `errorhandler.lua`, `runner.lua`,
+  `mainloop.lua` (which runs `DrainEvents()`
   → `warningqueue.DrainWarnings()`
   → `scripterrorqueue.DrainScriptErrors()` → `Advance`). Get real-client
   confirmation before changing ordering here —

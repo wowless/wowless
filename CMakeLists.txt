@@ -980,7 +980,6 @@ lua2c(
   wowless.modules.warningqueue=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/warningqueue.lua
   wowless.modules.xml=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/xml.lua
   wowless.modules.xmleval=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/xmleval.lua
-  wowless.modules.xmlwarningqueue=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/xmlwarningqueue.lua
   wowless.profiler=${CMAKE_CURRENT_SOURCE_DIR}/wowless/profiler.lua
   wowless.runner=${CMAKE_CURRENT_SOURCE_DIR}/wowless/runner.lua
   wowless.luaobject=c
@@ -1215,6 +1214,29 @@ list(APPEND testaddon_outs ${out})
 add_custom_command(
   OUTPUT ${out}
   COMMAND gentoc --loadondemand ${out} bad.lua x.xml lua.lua
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  DEPENDS gentoc data/products.yaml ${tocdeps})
+# WowlessXmlOperations raises messages as it loads, from its XML elements and
+# from CreateFrame calls with its templates, some nested in OnLoads, to test
+# when each operation reports them. It is LoadOnDemand, so a test can load it.
+set(a WowlessXmlOperations)
+set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
+file(MAKE_DIRECTORY ${d})
+foreach(f lua.lua x.xml)
+  set(out ${d}/${f})
+  list(APPEND testaddon_outs ${out})
+  add_custom_command(
+    OUTPUT ${out}
+    COMMAND
+      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
+      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
+    DEPENDS addon/${a}/${f})
+endforeach()
+set(out ${d}/${a}.toc)
+list(APPEND testaddon_outs ${out})
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND gentoc --loadondemand ${out} x.xml lua.lua
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   DEPENDS gentoc data/products.yaml ${tocdeps})
 set(a WowlessChunkNames)

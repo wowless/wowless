@@ -968,6 +968,29 @@
     Wowless.ExpectXmlRuntimeError("Unknown: Couldn't find relative frame: thisisdefinitelynotsomethingin_G")
   </Script>
 
+  <!--
+    Startup loading reports its XML elements' messages after the login
+    events, so a CreateFrame in a PLAYER_LOGIN handler, which reports when
+    it returns, comes first.
+  -->
+  <Frame name='WowlessLoginAnchorTemplate' virtual='true'>
+    <Anchors>
+      <Anchor relativeTo='WowlessNoSuchLoginAnchor' />
+    </Anchors>
+  </Frame>
+  <Frame>
+    <Scripts>
+      <OnLoad>
+        self:RegisterEvent('PLAYER_LOGIN')
+      </OnLoad>
+      <OnEvent>
+        self:UnregisterAllEvents()
+        CreateFrame('Frame', 'WowlessLoginAnchor', nil, 'WowlessLoginAnchorTemplate')
+        Wowless.ExpectRuntimeError("WowlessLoginAnchor: Couldn't find relative frame: WowlessNoSuchLoginAnchor")
+      </OnEvent>
+    </Scripts>
+  </Frame>
+
   <Frame name='WowlessSelfAnchor'>
     <Anchors>
       <Anchor relativeTo='WowlessSelfAnchor' />
