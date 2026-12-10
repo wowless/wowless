@@ -40,17 +40,24 @@ return function(datalua, scripterrorqueue, security, uiobjects, uiobjecttypes, w
     return string.sub(msg, 1, s - 1) .. name .. string.sub(msg, e)
   end
 
+  -- Sends msg to the addon's error handler, which runs in the sandbox with
+  -- the given taint: the taint of the code that errored, or for a load
+  -- error, of the addon being loaded (both client-verified). An error the
+  -- handler throws is queued.
+  local function ReportError(taint, msg)
+    local ok, err = security.CallSandboxAs(taint, currentFn, msg)
+    if not ok then
+      QueueHandlerError(err)
+    end
+  end
+
   -- Elune calls the dispatcher from the sandbox, so it is a host function
-  -- like any other; the addon's handler goes back to the sandbox with the
-  -- taint of the code that errored (client-verified).
+  -- like any other.
   seterrorhandler(bubblewrap(function(msg)
     if type(msg) == 'string' then
       msg = SubstituteObjectName(msg)
     end
-    local ok, err = security.CallSandboxAs(_G.THETAINT, currentFn, msg)
-    if not ok then
-      QueueHandlerError(err)
-    end
+    ReportError(_G.THETAINT, msg)
   end))
 
   local function geterrorhandler()
@@ -62,6 +69,7 @@ return function(datalua, scripterrorqueue, security, uiobjects, uiobjecttypes, w
   end
 
   return {
+    ReportError = ReportError,
     geterrorhandler = geterrorhandler,
     seterrorhandler = seterrorhandler,
   }

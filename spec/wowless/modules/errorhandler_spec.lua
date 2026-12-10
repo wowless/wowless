@@ -90,4 +90,59 @@ describe('errorhandler', function()
       end)
     end)
   end)
+
+  describe('ReportError', function()
+    local cases = {
+      ['calls the handler with the given taint'] = {
+        taint = 'taintytaint',
+        expected = { msg = 'load error', mode = { taintmode = 'rw', stacktaint = 'taintytaint' } },
+      },
+      ['calls the handler securely for no taint'] = {
+        taint = nil,
+        expected = { msg = 'load error', mode = { taintmode = 'rw' } },
+      },
+    }
+    for name, case in pairs(cases) do
+      it(name, function()
+        safely(function()
+          local seen
+          local eh = mkhandler({})
+          eh.seterrorhandler(sandboxed(function(msg)
+            seen = { msg = msg, mode = mode() }
+          end))
+          eh.ReportError(case.taint, 'load error')
+          assert.same(case.expected, seen)
+          assert.same({ taintmode = 'disabled' }, mode())
+        end)
+      end)
+    end
+
+    local queued = {
+      ['queues an error from the handler'] = {
+        handler = sandboxed(function()
+          error('handler error', 0)
+        end),
+        expected = { 'handler error' },
+      },
+      ['queues an error for no handler'] = {
+        handler = nil,
+        expected = { 'attempt to call a nil value' },
+      },
+    }
+    for name, case in pairs(queued) do
+      it(name, function()
+        safely(function()
+          local warnings = {}
+          local eh = mkhandler({
+            QueueWarning = function(msg)
+              table.insert(warnings, msg)
+            end,
+          })
+          eh.seterrorhandler(case.handler)
+          eh.ReportError('taintytaint', 'load error')
+          assert.same(case.expected, warnings)
+        end)
+      end)
+    end
+  end)
 end)
