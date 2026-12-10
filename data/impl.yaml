@@ -607,6 +607,9 @@ SecureCmdOptionParse:
   impl:
 secureexecuterange:
   stdlib: secureexecuterange
+secureget:
+  luadelegate:
+    module: wowless.secure
 select:
   stdlib: select
 SendSystemMessage:

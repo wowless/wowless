@@ -75,12 +75,23 @@ local function names(list, stride)
   return result
 end
 
+-- Output names in a usage string are never bracketed. Kept in sync with
+-- tools/prep.lua's own outnames().
+local function outnames(list, stride)
+  assert(not stride or stride == 0, 'outnames: stride not supported')
+  local t = {}
+  for _, item in ipairs(list or {}) do
+    table.insert(t, item.name)
+  end
+  return table.concat(t, ', ')
+end
+
 local function genusage(fullname, api)
   if not api.genusage then
     return nil
   end
   assert(api.inputs[1] and api.inputs[1].type == 'table', fullname)
-  return ('local %s = %s(%s)'):format(names(api.outputs, api.outstride), fullname, names(api.inputs, api.instride))
+  return ('local %s = %s(%s)'):format(outnames(api.outputs, api.outstride), fullname, names(api.inputs, api.instride))
 end
 
 local function renderXml(x)

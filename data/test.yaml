@@ -139,6 +139,8 @@ securecallfunction:
   seterrorhandler:
 secureexecuterange:
   secureexecuterange:
+secureget:
+  secureget:
 string.format:
   string.format:
 string.trim:

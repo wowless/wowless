@@ -1081,6 +1081,17 @@ local function stub_inputcheck(inp, idx)
   return dispatch(cinputtypes, inp.type)('stubcheck', nilable, idx) .. ';'
 end
 
+-- Output names in a generated usage string are never bracketed. Kept in
+-- sync with tools/gentest.lua's own outnames().
+local function outnames(list, stride)
+  assert(not stride or stride == 0, 'outnames: stride not supported')
+  local t = {}
+  for _, item in ipairs(list or {}) do
+    table.insert(t, item.name)
+  end
+  return table.concat(t, ', ')
+end
+
 -- Joins names for a Usage: string, bracketing a trailing run of nilable
 -- args (e.g. "table [, value]") to match the real client's convention.
 -- Requires the list to be shaped exactly [non-nilables..., nilables...]
@@ -1174,7 +1185,9 @@ local function emit_implstub_body(name, v, fn, extra_first_input, native)
     if v.genusage then
       emit(
         '  const char *usage = %s;',
-        cstring(('Usage: local %s = %s(%s)'):format(names(v.outputs, v.outstride), name, names(v.inputs, v.instride)))
+        cstring(
+          ('Usage: local %s = %s(%s)'):format(outnames(v.outputs, v.outstride), name, names(v.inputs, v.instride))
+        )
       )
     end
     local inputcheck = v.genusage and genusagecheck or v.usage and usagecheck or check

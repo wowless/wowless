@@ -41945,6 +41945,8 @@ securecopy:
 secureexecuterange:
   impl: secureexecuterange
 secureget:
+  genusage: true
+  impl: secureget
   inputs:
   - name: table
     type: table
