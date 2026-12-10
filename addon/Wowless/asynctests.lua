@@ -178,6 +178,21 @@ G.asynctests = {
       done(function() end)
     end)
   end,
+  ['C_ScriptErrors.Add'] = function(done)
+    if not _G.C_ScriptErrors then
+      done(function() end)
+      return
+    end
+    local msg = 'WowlessScriptErrorsAdd message'
+    local stack = 'WowlessScriptErrorsAdd stack'
+    local locals = 'WowlessScriptErrorsAdd locals'
+    G.check0(_G.C_ScriptErrors.Add(msg, stack, locals))
+    G.ExpectLuaError(msg, stack, locals)
+    _G.C_Timer.After(0, function()
+      -- The error arrives the next frame.
+      done(function() end)
+    end)
+  end,
   ['heartbeat clears region dirty bits'] = function(done)
     local f = CreateFrame('Frame')
     f:SetSize(100, 100)

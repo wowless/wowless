@@ -6,8 +6,8 @@ local _, G = ...
 --   (CreateFrame, bindScript).
 -- * G.ExpectXmlRuntimeError(msg): expect a message from XML processing
 --   (anchor resolution, unrecognized elements).
--- * G.ExpectLuaError(msg): expect a Lua error reported by the client, such
---   as one thrown by the error handler itself.
+-- * G.ExpectLuaError(msg[, stack, locals]): expect a Lua error reported by
+--   the client, such as one thrown by the error handler itself.
 -- * G.ActualErrors / G.ExpectedErrors: the streams being compared.
 -- * G.ReportErrors(): stop recording; returns the WowlessTestFailures key
 --   and the diff, or nil if there is none.
@@ -18,8 +18,7 @@ local event
 
 if _G.WowlessData.Config.runtime.scripterror then
   -- Lua errors and runtime messages arrive as one stream in the order they
-  -- occurred, so XML-time messages need no staging. Every expected entry
-  -- has empty stack and locals.
+  -- occurred, so XML-time messages need no staging.
   event = 'SCRIPT_ERROR'
   frame:SetScript('OnEvent', function(_, _, ...)
     table.insert(G.ActualErrors, { ... })
@@ -30,8 +29,8 @@ if _G.WowlessData.Config.runtime.scripterror then
   end
   G.ExpectXmlRuntimeError = G.ExpectRuntimeError
 
-  function G.ExpectLuaError(msg)
-    table.insert(G.ExpectedErrors, { _G.Enum.ScriptErrorType.Lua, msg, '', '' })
+  function G.ExpectLuaError(msg, stack, locals)
+    table.insert(G.ExpectedErrors, { _G.Enum.ScriptErrorType.Lua, msg, stack or '', locals or '' })
   end
 else
   event = 'LUA_WARNING'

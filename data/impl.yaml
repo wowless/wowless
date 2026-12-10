@@ -167,6 +167,10 @@ C_ScriptedAnimations.GetAllScriptedAnimationEffects:
   impl:
     sqls:
     - C_ScriptedAnimations.GetAllScriptedAnimationEffects
+C_ScriptErrors.Add:
+  moduledelegate:
+    function: Add
+    name: scripterrorqueue
 C_SpecializationInfo.GetSpecializationInfo:
   impl:
     modules:

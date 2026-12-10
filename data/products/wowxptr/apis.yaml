@@ -25859,6 +25859,7 @@ C_ScriptedAnimations.GetAllScriptedAnimationEffects:
       arrayof:
         structure: C_ScriptedAnimations.ScriptedAnimationEffect
 C_ScriptErrors.Add:
+  impl: C_ScriptErrors.Add
   inputs:
   - name: errorMessage
     type: string
