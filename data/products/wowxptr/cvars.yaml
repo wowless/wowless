@@ -264,6 +264,10 @@ blockchannelinvites:
 blocktrades:
   character: true
   default: '0'
+bloomenable:
+  default: '0'
+bloomusermult:
+  default: '1.000000'
 bodyquota:
   default: '100'
 breakuplargenumbers:
@@ -2668,6 +2672,8 @@ lfgselectedroles:
   character: true
   default: '0'
   locked: true
+linear:
+  default: '0'
 loaddeprecationfallbacks:
   default: '1'
   secure: true
