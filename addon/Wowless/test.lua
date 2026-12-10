@@ -757,8 +757,9 @@ G.testsuite.sync = function()
   }
 end
 
-G.testsuite.xml = function()
-  assertEquals('', table.concat(_G.WowlessXmlErrors, '\n'))
+G.testsuite.errorhandler = function()
+  _G.securecallfunction(error, 'WowlessErrorHandler message')
+  G.ExpectHandlerError('WowlessErrorHandler message')
 end
 
 G.testsuite.loadorder = function()
@@ -934,8 +935,9 @@ do
       local asyncName, asyncFn = next(G.asynctests, asyncCurKey)
       if asyncName == nil then
         frame:SetScript('OnUpdate', nil)
-        local errorsKey, errorsDiff = G.ReportErrors()
+        local errorsKey, errorsDiff, handlerErrors = G.ReportErrors()
         _G.WowlessTestFailures[errorsKey] = errorsDiff
+        _G.WowlessTestFailures.errorhandler = handlerErrors
         _G.WowlessTestsDone = true
         local print = DevTools_Dump and print or function() end
         print(('Wowless testing completed in %.1fs (%d frames).'):format(totalTime, numFrames))

@@ -8,11 +8,25 @@ local _, G = ...
 --   (anchor resolution, unrecognized elements).
 -- * G.ExpectLuaError(msg[, stack, locals]): expect a Lua error reported by
 --   the client, such as one thrown by the error handler itself.
+-- * G.ExpectHandlerError(msg): expect an error to reach the error handler,
+--   which the test addon owns for the whole run.
 -- * G.ActualErrors / G.ExpectedErrors: the streams being compared.
--- * G.ReportErrors(): stop recording; returns the WowlessTestFailures key
---   and the diff, or nil if there is none.
+-- * G.ReportErrors(): stop recording and restore the error handler; returns
+--   the WowlessTestFailures key and the diff, or nil if there is none, then
+--   the diff of errors that reached the error handler, or nil if there is
+--   none.
 G.ActualErrors = {}
 G.ExpectedErrors = {}
+local handlerErrors = {}
+local expectedHandlerErrors = {}
+local oldErrorHandler = _G.geterrorhandler()
+_G.seterrorhandler(function(e)
+  table.insert(handlerErrors, e)
+end)
+
+function G.ExpectHandlerError(msg)
+  table.insert(expectedHandlerErrors, msg)
+end
 local frame = CreateFrame('Frame')
 local event
 
@@ -72,6 +86,10 @@ function G.ReportErrors()
     _G.ScriptErrorsFrame:RegisterEvent('LUA_WARNING')
   end
   frame:UnregisterAllEvents()
+  if oldErrorHandler then
+    _G.seterrorhandler(oldErrorHandler)
+  end
   local diff = G.arraydiff(G.ExpectedErrors, G.ActualErrors)
-  return event, #diff > 0 and diff or nil
+  local handlerDiff = G.arraydiff(expectedHandlerErrors, handlerErrors)
+  return event, #diff > 0 and diff or nil, #handlerDiff > 0 and handlerDiff or nil
 end
