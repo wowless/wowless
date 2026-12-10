@@ -183,19 +183,8 @@ return function(
 
   -- taint is nil for code from signed addons, else the taint to load it with.
   local function loadstr(str, chunkname, taint)
-    local function doload()
-      return loadstring_untainted(str, chunkname)
-    end
-    if taint then
-      debug.setstacktaint(taint)
-      debug.settaintmode('rw')
-      local fn = doload()
-      debug.settaintmode('disabled')
-      debug.setstacktaint(nil)
-      return assert(fn)
-    else
-      return assert(doload())
-    end
+    local _, fn, err = security.CallSandboxAs(taint, loadstring_untainted, str, chunkname)
+    return assert(fn, err)
   end
 
   local function getColor(e)

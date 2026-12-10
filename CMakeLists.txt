@@ -1331,7 +1331,9 @@ set(specs
     spec/wowless/blp_spec.lua
     spec/wowless/bubblewrap_spec.lua
     spec/wowless/hlist_spec.lua
+    spec/wowless/modules/errorhandler_spec.lua
     spec/wowless/modules/scripterrorqueue_spec.lua
+    spec/wowless/modules/security_spec.lua
     spec/wowless/modules/vfs_spec.lua
     spec/wowless/modules/warningqueue_spec.lua
     spec/wowless/modules/xml_spec.lua

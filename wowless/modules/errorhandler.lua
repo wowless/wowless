@@ -1,4 +1,5 @@
-return function(datalua, scripterrorqueue, uiobjects, uiobjecttypes, warningqueue)
+local bubblewrap = require('wowless.bubblewrap')
+return function(datalua, scripterrorqueue, security, uiobjects, uiobjecttypes, warningqueue)
   local QueueHandlerError = datalua.config.runtime.scripterror and scripterrorqueue.QueueLuaError
     or warningqueue.QueueWarning
   local UserData = uiobjects.UserData
@@ -13,20 +14,21 @@ return function(datalua, scripterrorqueue, uiobjects, uiobjecttypes, warningqueu
   -- replicate the substitution here instead, using wowless's own uiobject
   -- registry to resolve the name field (as GetClickFrame does), falling back
   -- to the object's type name (as GetObjectType does) when it has no name;
-  -- confirmed against the real client. Level 4 (relative to this function)
+  -- confirmed against the real client. Level 5 (relative to this function)
   -- is empirically the function that errored: 1 is this function, 2 is the
-  -- dispatcher below, 3 is an elune-internal C frame that invokes the
-  -- dispatcher on behalf of f_errorhandler, and 4 is the erroring function.
+  -- dispatcher below, 3 is bubblewrap's C frame, 4 is an elune-internal C
+  -- frame that invokes the dispatcher on behalf of f_errorhandler, and 5 is
+  -- the erroring function.
   local function SubstituteObjectName(msg)
     local s, e = string.find(msg, '*:', 1, true)
     if not s then
       return msg
     end
-    local info = debug.getinfo(4, 'S')
+    local info = debug.getinfo(5, 'S')
     if not info or string.sub(info.source, 1, 1) ~= '*' then
       return msg
     end
-    local _, frame = debug.getlocal(4, 1)
+    local _, frame = debug.getlocal(5, 1)
     if type(frame) ~= 'table' then
       return msg
     end
@@ -38,15 +40,18 @@ return function(datalua, scripterrorqueue, uiobjects, uiobjecttypes, warningqueu
     return string.sub(msg, 1, s - 1) .. name .. string.sub(msg, e)
   end
 
-  seterrorhandler(function(msg)
+  -- Elune calls the dispatcher from the sandbox, so it is a host function
+  -- like any other; the addon's handler goes back to the sandbox with the
+  -- taint of the code that errored (client-verified).
+  seterrorhandler(bubblewrap(function(msg)
     if type(msg) == 'string' then
       msg = SubstituteObjectName(msg)
     end
-    local ok, err = pcall(currentFn, msg)
+    local ok, err = security.CallSandboxAs(_G.THETAINT, currentFn, msg)
     if not ok then
       QueueHandlerError(err)
     end
-  end)
+  end))
 
   local function geterrorhandler()
     return currentFn

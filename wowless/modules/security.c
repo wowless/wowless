@@ -26,23 +26,48 @@ static int call_safely(lua_State *L) {
   return 0;
 }
 
-static int call_sandbox(lua_State *L) {
+/*
+ * Calls the function at index base in sandbox taint mode with the given stack
+ * taint, with errfunc as lua_pcall's error function, then returns to host
+ * mode. Leaves lua_pcall's results in place of the function and its args.
+ */
+static int sandbox_pcall(lua_State *L, int base, const char *taint,
+                         int errfunc) {
   assert_host_mode(L);
-  lua_getfenv(L, 1);
-  if (lua_rawequal(L, -1, LUA_ENVIRONINDEX) && !lua_iscfunction(L, 1)) {
+  lua_getfenv(L, base);
+  if (lua_rawequal(L, -1, LUA_ENVIRONINDEX) && !lua_iscfunction(L, base)) {
     return luaL_error(L, "wowless bug: expected sandbox function");
   }
   lua_pop(L, 1);
-  lua_pushvalue(L, lua_upvalueindex(1));
-  lua_insert(L, 1);
+  lua_setstacktaint(L, taint);
   lua_settaintmode(L, LUA_TAINTRDRW);
-  int err = lua_pcall(L, lua_gettop(L) - 2, LUA_MULTRET, 1);
+  int err = lua_pcall(L, lua_gettop(L) - base, LUA_MULTRET, errfunc);
   int tm = lua_gettaintmode(L);
   lua_settaintmode(L, LUA_TAINTDISABLED);
   lua_setstacktaint(L, NULL);
   if (tm != LUA_TAINTRDRW) {
     return luaL_error(L, "wowless bug: sandbox taint mode %d", tm);
   }
+  return err;
+}
+
+static int call_sandbox(lua_State *L) {
+  lua_pushvalue(L, lua_upvalueindex(1));
+  lua_insert(L, 1);
+  int err = sandbox_pcall(L, 2, NULL, 1);
+  lua_pushboolean(L, !err);
+  lua_replace(L, 1);
+  return lua_gettop(L);
+}
+
+/*
+ * CallSandboxAs(taint, fn, ...) is pcall(fn, ...) run in the sandbox with the
+ * given stack taint (nil for secure): host code calling back into the
+ * sandbox, the reverse of bubblewrap.
+ */
+static int call_sandbox_as(lua_State *L) {
+  const char *taint = luaL_optstring(L, 1, NULL);
+  int err = sandbox_pcall(L, 2, taint, 0);
   lua_pushboolean(L, !err);
   lua_replace(L, 1);
   return lua_gettop(L);
@@ -57,6 +82,8 @@ static int make_module(lua_State *L) {
   lua_pushvalue(L, 2);
   lua_pushcclosure(L, call_sandbox, 1);
   lua_setfield(L, 3, "CallSandbox");
+  lua_pushcfunction(L, call_sandbox_as);
+  lua_setfield(L, 3, "CallSandboxAs");
   return 1;
 }
 

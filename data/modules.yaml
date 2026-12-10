@@ -53,6 +53,7 @@ errorhandler:
   deps:
     datalua:
     scripterrorqueue:
+    security:
     uiobjects:
     uiobjecttypes:
     warningqueue:
