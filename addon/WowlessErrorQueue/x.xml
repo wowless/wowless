@@ -1,0 +1,24 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <Frame name="WowlessErrorQueueBroken" virtual="true">
+    <Scripts>
+      <OnEvent>local x = = 'broken'</OnEvent>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessErrorQueueLate" virtual="true">
+    <Scripts>
+      <OnEvent>local x = = 'late'</OnEvent>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessErrorQueueParent" virtual="true">
+    <Frames>
+      <Frame name="$parentKid" inherits="WowlessErrorQueueBroken"/>
+    </Frames>
+  </Frame>
+  <Frame name="WowlessErrorQueueA" inherits="WowlessErrorQueueBroken"/>
+  <Frame name="WowlessErrorQueueB" inherits="WowlessErrorQueueBroken"/>
+  <Frame name="WowlessErrorQueueF">
+    <Scripts>
+      <OnLoad>CreateFrame('Frame', 'WowlessErrorQueueE', nil, 'WowlessErrorQueueBroken')</OnLoad>
+    </Scripts>
+  </Frame>
+</Ui>

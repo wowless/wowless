@@ -1118,6 +1118,7 @@ foreach(
   apitemplates.xml
   arraydiff.lua
   asynctests.lua
+  debugapis.lua
   errors.lua
   evenmoreintrinsic.xml
   evenmoreintrinsic2.xml
@@ -1186,6 +1187,36 @@ foreach(a WowlessLoadOrderA WowlessLoadOrderC WowlessLoadOrderb)
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     DEPENDS gentoc data/products.yaml ${tocdeps})
 endforeach()
+# WowlessErrorQueue errors deliberately as it loads, to test which queue its
+# messages use. It is LoadOnDemand, so a test can load it with Lua running.
+# bad.lua is copied from a .txt file, which is deliberately not valid Lua.
+set(a WowlessErrorQueue)
+set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
+file(MAKE_DIRECTORY ${d})
+foreach(f lua.lua x.xml)
+  set(out ${d}/${f})
+  list(APPEND testaddon_outs ${out})
+  add_custom_command(
+    OUTPUT ${out}
+    COMMAND
+      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
+      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
+    DEPENDS addon/${a}/${f})
+endforeach()
+set(out ${d}/bad.lua)
+list(APPEND testaddon_outs ${out})
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND ${CMAKE_COMMAND} -E copy
+          ${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/bad.txt ${out}
+  DEPENDS addon/${a}/bad.txt)
+set(out ${d}/${a}.toc)
+list(APPEND testaddon_outs ${out})
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND gentoc --loadondemand ${out} bad.lua x.xml lua.lua
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  DEPENDS gentoc data/products.yaml ${tocdeps})
 set(a WowlessChunkNames)
 set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
 foreach(

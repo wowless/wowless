@@ -193,6 +193,136 @@ G.asynctests = {
       done(function() end)
     end)
   end,
+  ['FrameXML handler runs with the erroring taint'] = function(done)
+    if _G.__wowless then -- TODO runtests has no FrameXML
+      return done(function() end)
+    end
+    -- FrameXML's handler records errors in ScriptErrorsFrame.seen: directly
+    -- under LUA_WARNING, and from the SCRIPT_ERROR it reports under
+    -- SCRIPT_ERROR. Each entry's taint shows the taint it was written with.
+    local marker = 'WowlessErrorHandler FrameXML taint'
+    local seen = _G.ScriptErrorsFrame.seen
+    local function entries()
+      local found = {}
+      for k in pairs(seen) do
+        if type(k) == 'string' and k:sub(1, #marker + 1) == marker .. '\n' then
+          table.insert(found, { _G.issecurevariable(seen, k) })
+        end
+      end
+      return found
+    end
+    local collector = _G.geterrorhandler()
+    _G.seterrorhandler(G.OriginalErrorHandler)
+    _G.securecallfunction(error, marker, 0)
+    _G.seterrorhandler(collector)
+    local sync = entries()
+    _G.C_Timer.After(1, function()
+      local reported = {}
+      for _, e in ipairs(G.ActualErrors) do
+        if type(e) == 'table' and e[2] == marker then
+          table.insert(reported, e)
+          -- The stack and locals are FrameXML's own debugstack and
+          -- debuglocals output; only the type and text are checked.
+          G.ExpectLuaError(marker, e[3], e[4])
+        end
+      end
+      done(function()
+        local actual = { sync = sync, later = entries(), reported = #reported }
+        if _G.WowlessData.Config.runtime.scripterror then
+          -- The handler writes nothing itself; the entry comes from the
+          -- SCRIPT_ERROR it reports, delivered securely.
+          G.assertRecursivelyEqual({ sync = {}, later = { { true } }, reported = 1 }, actual)
+        else
+          -- The handler writes the entry as it runs, with this addon's taint.
+          local tainted = { { false, 'Wowless' } }
+          G.assertRecursivelyEqual({ sync = tainted, later = tainted, reported = 0 }, actual)
+        end
+      end)
+    end)
+  end,
+  ['loader messages are held until LoadAddOn returns'] = function(done)
+    if _G.__wowless then -- TODO model the client's holding rule, #927
+      return done(function() end)
+    end
+    local root = 'Interface/AddOns/WowlessErrorQueue/'
+    local bad = root .. 'bad.lua:1: unexpected symbol near \'=\''
+    local broken = '[string "*UnknownFile:4_OnEvent"]:1: unexpected symbol near \'=\''
+    local late = '[string "*UnknownFile:9_OnEvent"]:1: unexpected symbol near \'=\''
+    local function reuse(name)
+      return 'Frame ' .. name .. ': Attempt to reuse function 0 with different environment'
+    end
+    -- A C function as OnEvent stores each event's first argument, keeping
+    -- its taint.
+    local observer = CreateFrame('Frame')
+    observer:SetScript('OnEvent', _G.rawset)
+    observer:RegisterEvent('ADDON_LOADED')
+    local msgs = {}
+    local oldhandler = _G.geterrorhandler()
+    _G.seterrorhandler(function(msg)
+      table.insert(msgs, msg)
+    end)
+    local loaded = (function(...)
+      return { n = select('#', ...), ... }
+    end)(_G.C_AddOns.LoadAddOn('WowlessErrorQueue'))
+    CreateFrame('Frame', 'WowlessErrorQueueAfter', nil, 'WowlessErrorQueueBroken')
+    _G.seterrorhandler(oldhandler)
+    if _G.WowlessData.Config.runtime.scripterror then
+      -- In the order they happened.
+      G.ExpectLuaError(bad)
+      G.ExpectLuaError(broken)
+      G.ExpectRuntimeError(reuse('WowlessErrorQueueB'))
+      G.ExpectRuntimeError(reuse('WowlessErrorQueueE'))
+      G.ExpectLuaError(late)
+      G.ExpectRuntimeError(reuse('WowlessErrorQueueC'))
+      G.ExpectRuntimeError(reuse('WowlessErrorQueueDKid'))
+      G.ExpectRuntimeError(reuse('WowlessErrorQueueAfter'))
+    else
+      -- Messages from Lua calls made during the load go straight to the
+      -- queue: CreateFrame in an OnLoad, then in lua.lua, which compiles a
+      -- template's script first.
+      G.ExpectRuntimeError(reuse('WowlessErrorQueueE'))
+      G.ExpectLuaError(late)
+      G.ExpectRuntimeError(reuse('WowlessErrorQueueC'))
+      G.ExpectRuntimeError(reuse('WowlessErrorQueueDKid'))
+      -- The loader holds its own messages until LoadAddOn returns.
+      G.ExpectLuaError(bad)
+      G.ExpectLuaError(broken)
+      G.ExpectRuntimeError(reuse('WowlessErrorQueueB'))
+      G.ExpectRuntimeError(reuse('WowlessErrorQueueAfter'))
+    end
+    _G.C_Timer.After(0, function()
+      observer:UnregisterAllEvents()
+      done(function()
+        assertEquals(2, loaded.n)
+        assertEquals(true, loaded[1])
+        assertEquals(nil, loaded[2])
+        G.assertRecursivelyEqual({ bad, broken, late }, msgs)
+        -- Even a client-generated argument is stored tainted by the code
+        -- that set up the observer.
+        G.assertRecursivelyEqual(
+          { 'WowlessErrorQueue', false, 'Wowless' },
+          { _G.rawget(observer, 'ADDON_LOADED'), _G.issecurevariable(observer, 'ADDON_LOADED') }
+        )
+        -- An XML object's source location is its element's line; a
+        -- template's kid gets the template's line, even under CreateFrame.
+        local locations = {}
+        for _, name in ipairs({ 'A', 'B', 'C', 'D', 'DKid', 'E', 'F', 'L', 'After' }) do
+          locations[name] = _G['WowlessErrorQueue' .. name]:GetSourceLocation()
+        end
+        G.assertRecursivelyEqual({
+          A = 'UnknownFile:17',
+          B = 'UnknownFile:18',
+          C = 'UnknownFile:0',
+          D = 'UnknownFile:0',
+          DKid = 'UnknownFile:14',
+          E = 'UnknownFile:0',
+          F = 'UnknownFile:19',
+          L = 'UnknownFile:0',
+          After = 'UnknownFile:0',
+        }, locations)
+      end)
+    end)
+  end,
   ['heartbeat clears region dirty bits'] = function(done)
     local f = CreateFrame('Frame')
     f:SetSize(100, 100)

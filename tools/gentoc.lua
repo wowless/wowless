@@ -10,6 +10,7 @@ local args = (function()
   parser:option('--tocprecedence', 'directory to write toc precedence test addons into')
   parser:option('--tocnonpositive', 'directory to write the non-positive gametype toc test addon into')
   parser:option('--product', 'product for --tocprecedence and --tocnonpositive'):choices(products)
+  parser:flag('--loadondemand', 'make a simple addon LoadOnDemand')
   return parser:parse()
 end)()
 
@@ -132,6 +133,9 @@ end
 
 if #args.files > 0 then
   local lines = { '## Interface: ' .. table.concat(interfacestrs, ', ') }
+  if args.loadondemand then
+    table.insert(lines, '## LoadOnDemand: 1')
+  end
   for _, f in ipairs(args.files) do
     table.insert(lines, f)
   end
@@ -156,6 +160,7 @@ local lines = {
   'arraydiff.lua',
   'funtainer.lua',
   'luaobjects.lua',
+  'debugapis.lua',
   'test.xml',
   'generated.lua',
   'uiobjects.lua',

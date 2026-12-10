@@ -425,10 +425,16 @@ construction, from that flag.
 - **Hard cap of 200 per frame** (client-verified); excess is dropped, not
   carried over.
 - The test addon models both delivery models in `addon/Wowless/errors.lua`;
-  `SCRIPT_ERROR` entries are compared whole, in order, and every expected
-  entry has `''` stack and locals. Tests use the same API for both models
-  (`G.ExpectRuntimeError`, `G.ExpectXmlRuntimeError`, `G.ExpectLuaError`,
-  `G.ActualErrors`/`G.ExpectedErrors`) and never branch on the model.
+  `SCRIPT_ERROR` entries are compared whole, in order. Expected entries
+  have `''` stack and locals unless a test copies them from an actual
+  entry it can't predict (FrameXML's own reports). Tests use the same API
+  for both models (`G.ExpectRuntimeError`, `G.ExpectXmlRuntimeError`,
+  `G.ExpectLuaError`, `G.ActualErrors`/`G.ExpectedErrors`). A hand-written
+  test may branch on `config.runtime.scripterror` where the two models
+  deliver a different stream, and should spell out each model's stream
+  literally rather than hide the difference behind a helper. Generated
+  tests (`tools/generatexmltest.lua`) stay model-neutral via
+  `G.ExpectXmlRuntimeError`.
 
 `LUA_WARNING` model:
 

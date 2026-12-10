@@ -11,6 +11,7 @@ local _, G = ...
 -- * G.ExpectHandlerError(msg): expect an error to reach the error handler,
 --   which the test addon owns for the whole run.
 -- * G.ActualErrors / G.ExpectedErrors: the streams being compared.
+-- * G.OriginalErrorHandler: the error handler installed before this one.
 -- * G.ReportErrors(): stop recording and restore the error handler; returns
 --   the WowlessTestFailures key and the diff, or nil if there is none, then
 --   the diff of errors that reached the error handler, or nil if there is
@@ -20,6 +21,7 @@ G.ExpectedErrors = {}
 local handlerErrors = {}
 local expectedHandlerErrors = {}
 local oldErrorHandler = _G.geterrorhandler()
+G.OriginalErrorHandler = oldErrorHandler
 _G.seterrorhandler(function(e)
   table.insert(handlerErrors, e)
 end)
