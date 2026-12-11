@@ -24046,6 +24046,7 @@ C_QuestLog.GetLogIndexForQuestID:
   outputs:
   - name: questLogIndex
     nilable: true
+    stubnotnil: true
     type: number
 C_QuestLog.GetMapForQuestPOIs:
   inputs:
