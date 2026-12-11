@@ -329,6 +329,10 @@ GetAuctionItemSubClasses:
   impl:
     sqls:
     - C_AuctionHouse.GetAuctionItemSubClasses
+GetBindingKey:
+  moduledelegate:
+    function: GetBindingKey
+    name: bindings
 GetBuildInfo_10_1:
   impl:
     modules:

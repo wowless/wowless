@@ -124,5 +124,6 @@ for line in processFile('Interface/ui-gen-addon-list.txt'):gmatch('[^\r\n]+') do
   end
 end
 processFile('Interface/AddOns/Blizzard_SharedXML/UI.xsd')
+processFile('WTF/DefaultBindings.wtf')
 
 save('roothash.lua', require('tools.util').returntable(fetch:rootnamehashes()))

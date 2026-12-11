@@ -16,6 +16,7 @@ atlas:
     env:
 bindings:
   deps:
+    vfs:
 calendar:
   deps:
 cgencode:

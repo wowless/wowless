@@ -36651,6 +36651,7 @@ GetBinding:
   outstride: 1
 GetBindingAction:
 GetBindingKey:
+  impl: GetBindingKey
   inputs:
   - name: command
     type: string
