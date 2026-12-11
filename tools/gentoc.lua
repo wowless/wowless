@@ -10,6 +10,7 @@ local args = (function()
   parser:option('--tocprecedence', 'directory to write toc precedence test addons into')
   parser:option('--tocnonpositive', 'directory to write the non-positive gametype toc test addon into')
   parser:option('--product', 'product for --tocprecedence and --tocnonpositive'):choices(products)
+  parser:option('--dependencies', 'Dependencies value of a simple addon')
   parser:flag('--loadondemand', 'make a simple addon LoadOnDemand')
   return parser:parse()
 end)()
@@ -133,6 +134,9 @@ end
 
 if #args.files > 0 then
   local lines = { '## Interface: ' .. table.concat(interfacestrs, ', ') }
+  if args.dependencies then
+    table.insert(lines, '## Dependencies: ' .. args.dependencies)
+  end
   if args.loadondemand then
     table.insert(lines, '## LoadOnDemand: 1')
   end
@@ -145,7 +149,8 @@ if #args.files > 0 then
 end
 
 local lines = {
-  '## Dependencies: WowlessData',
+  '## Dependencies: WowlessData, WowlessImportDep',
+  '## OptionalDeps: WowlessImportOptional',
   '## Interface: ' .. table.concat(interfacestrs, ', '),
   '## SavedVariables: WowlessLastTestFailures',
   '## Notes: WoW client unit tests',
@@ -162,6 +167,8 @@ local lines = {
   'luaobjects.lua',
   'debugapis.lua',
   'test.xml',
+  'import.lua',
+  'importtests.lua',
   'generated.lua',
   'uiobjects.lua',
   'templates.lua',
@@ -173,5 +180,6 @@ for token in sorted(gametypes) do
   table.insert(lines, ('%s [AllowLoadGameType %s]'):format(fname, token:lower()))
   pfile.write(path.join(dir, fname), ('local _, G = ...\nG.GameTypes[%q] = true\n'):format(token))
 end
+table.insert(lines, 'lateimport.lua')
 table.insert(lines, '')
 pfile.write(args.output, table.concat(lines, '\n'))

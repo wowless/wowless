@@ -106,6 +106,8 @@ GetSpecializationInfoByID:
   GetSpecializationInfoByID:
 hooksecurefunc:
   hooksecurefunc:
+import:
+  import:
 IsDebugBuild:
   IsDebugBuild:
 IsGMClient:

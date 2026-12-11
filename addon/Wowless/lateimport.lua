@@ -1,0 +1,3 @@
+local _, G = ...
+G.LateImportRunCount = (G.LateImportRunCount or 0) + 1
+return ('y'):rep(G.LateImportRunCount)

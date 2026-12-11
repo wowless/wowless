@@ -40436,6 +40436,7 @@ HideRepairCursor:
 hooksecurefunc:
   impl: hooksecurefunc
 import:
+  impl: import
 InboxItemCanDelete:
   inputs:
   - name: index

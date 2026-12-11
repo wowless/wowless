@@ -952,6 +952,7 @@ lua2c(
   wowless.modules.fontinstance=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/fontinstance.lua
   wowless.modules.funtainer=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/funtainer.lua
   wowless.modules.gencode=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/gencode.lua
+  wowless.modules.imports=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/imports.lua
   wowless.modules.intrinsics=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/intrinsics.lua
   wowless.modules.loader=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/loader.lua
   wowless.modules.luaobjects=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/luaobjects.lua
@@ -1124,7 +1125,10 @@ foreach(
   framework.lua
   funtainer.lua
   generated.lua
+  import.lua
+  importtests.lua
   init.lua
+  lateimport.lua
   luaobjects.lua
   statemachine.lua
   templates.lua
@@ -1167,25 +1171,43 @@ add_custom_command(
   COMMAND ${CMAKE_COMMAND} -DSRC=${staged} -DDST_DIR=${d} -P
           ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
   DEPENDS ${staged})
-foreach(a WowlessLoadOrderA WowlessLoadOrderC WowlessLoadOrderb)
-  set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
-  file(MAKE_DIRECTORY ${d})
-  set(out ${d}/${a}.lua)
+# A purpose-built test addon: files copied from addon/${name}, listed in a
+# generated toc in the order given. deps is its Dependencies value, or "".
+macro(simpleaddon name deps)
+  set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${name})
+  foreach(f ${ARGN})
+    get_filename_component(sub ${f} DIRECTORY)
+    file(MAKE_DIRECTORY ${d}/${sub})
+    set(out ${d}/${f})
+    list(APPEND testaddon_outs ${out})
+    add_custom_command(
+      OUTPUT ${out}
+      COMMAND
+        ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${name}/${f}
+        -DDST_DIR=${d}/${sub} -P
+        ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
+      DEPENDS addon/${name}/${f})
+  endforeach()
+  set(depargs)
+  if(NOT "${deps}" STREQUAL "")
+    set(depargs --dependencies=${deps})
+  endif()
+  set(out ${d}/${name}.toc)
   list(APPEND testaddon_outs ${out})
   add_custom_command(
     OUTPUT ${out}
-    COMMAND
-      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${a}.lua
-      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-    DEPENDS addon/${a}/${a}.lua)
-  set(out ${d}/${a}.toc)
-  list(APPEND testaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND gentoc ${out} ${a}.lua
+    COMMAND gentoc ${depargs} ${out} ${ARGN}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     DEPENDS gentoc data/products.yaml ${tocdeps})
-endforeach()
+endmacro()
+simpleaddon(WowlessLoadOrderA "" WowlessLoadOrderA.lua)
+simpleaddon(WowlessLoadOrderC "" WowlessLoadOrderC.lua)
+simpleaddon(WowlessLoadOrderb "" WowlessLoadOrderb.lua)
+simpleaddon(WowlessImportDep WowlessImportTransitive sub/inner.lua
+            sub/outer.lua module.lua)
+simpleaddon(WowlessImportNonDep "" module.lua)
+simpleaddon(WowlessImportOptional "" Init.lua module.lua)
+simpleaddon(WowlessImportTransitive "" module.lua)
 # WowlessLoadErrors errors deliberately as it loads. It is LoadOnDemand, so a
 # test can load it under its own error handler. Its syntax errors are copied
 # from .txt files, which are deliberately not valid Lua.
@@ -1437,6 +1459,7 @@ set(specs
     spec/wowless/bubblewrap_spec.lua
     spec/wowless/hlist_spec.lua
     spec/wowless/modules/errorhandler_spec.lua
+    spec/wowless/modules/imports_spec.lua
     spec/wowless/modules/scripterrorqueue_spec.lua
     spec/wowless/modules/security_spec.lua
     spec/wowless/modules/vfs_spec.lua

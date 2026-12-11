@@ -454,7 +454,9 @@ GetTime:
 hooksecurefunc:
   stdlib: hooksecurefunc
 import:
-  impl:
+  moduledelegate:
+    function: Import
+    name: imports
 ipairs:
   stdlib: ipairs
 IsAddOnLoaded:

@@ -82,6 +82,10 @@ gencode:
   deps:
     uiobjects:
     xmleval:
+imports:
+  deps:
+    addons:
+    env:
 intrinsics:
   deps:
     log:
@@ -211,6 +215,7 @@ xmleval:
     datalua:
     env:
     errorhandler:
+    imports:
     intrinsics:
     log:
     loglevel:
