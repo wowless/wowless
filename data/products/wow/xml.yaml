@@ -1271,6 +1271,19 @@ QuestPOIFrame:
   extends: POIFrame
   impl:
     uiobject: QuestPOIFrame
+RadialProgress:
+  attributes:
+    frompercent:
+      impl:
+        field: fromPercent
+      type: number
+    topercent:
+      impl:
+        field: toPercent
+      type: number
+  extends: Animation
+  impl:
+    uiobject: RadialProgress
 Rect:
   attributes:
     llx:

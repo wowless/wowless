@@ -7038,25 +7038,43 @@ QuestPOIFrame:
         type: number
 RadialProgress:
   fields:
+    fromPercent:
+      init: 0
+      type: number
+    toPercent:
+      init: 0
+      type: number
   inherits:
     Animation:
   methods:
     GetFromPercent:
+      impl:
+        getter:
+        - name: fromPercent
       inputs:
       outputs:
       - name: percent
         type: number
     GetToPercent:
+      impl:
+        getter:
+        - name: toPercent
       inputs:
       outputs:
       - name: percent
         type: number
     SetFromPercent:
+      impl:
+        setter:
+        - name: fromPercent
       inputs:
       - name: percent
         type: number
       outputs:
     SetToPercent:
+      impl:
+        setter:
+        - name: toPercent
       inputs:
       - name: percent
         type: number
