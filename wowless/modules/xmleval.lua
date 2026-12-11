@@ -22,21 +22,49 @@ return function(
   vfs,
   visibility,
   warningqueue,
-  xml,
-  xmlwarningqueue
+  xml
 )
   local genv = envmodule.genv
   local secureenv = envmodule.secureenv
-  -- LUA_WARNING products stage XML-time messages (xmlwarningqueue) apart
-  -- from Lua-call-time ones; SCRIPT_ERROR products queue both directly, in
-  -- the order they occur.
-  local QueueRuntimeError, QueueXmlRuntimeError
-  if datalua.config.runtime.scripterror then
-    QueueRuntimeError = scripterrorqueue.QueueRuntimeError
-    QueueXmlRuntimeError = scripterrorqueue.QueueRuntimeError
-  else
-    QueueRuntimeError = warningqueue.QueueWarning
-    QueueXmlRuntimeError = xmlwarningqueue.QueueXmlWarning
+  local scripterror = datalua.config.runtime.scripterror
+  local QueueRuntimeError = scripterror and scripterrorqueue.QueueRuntimeError or warningqueue.QueueWarning
+
+  -- On the LUA_WARNING model, every operation that evaluates XML (an
+  -- on-demand LoadAddOn, startup loading, CreateFrame and the like) collects
+  -- the messages it raises and reports them when it finishes, so a nested
+  -- operation reports before the one it runs in (client-verified). current
+  -- is the innermost running operation's list; each operation's saved outer
+  -- list lives in its own RunOperation frame. On the SCRIPT_ERROR model,
+  -- messages are reported as they are raised.
+  local current
+
+  local function finishOperation(outer, mine, success, ...)
+    current = outer
+    for _, msg in ipairs(mine) do
+      QueueRuntimeError(msg)
+    end
+    if not success then
+      error((...), 0)
+    end
+    return ...
+  end
+
+  -- Runs fn as an operation and returns its results.
+  local function RunOperation(fn, ...)
+    local outer = current
+    local mine = {}
+    current = mine
+    return finishOperation(outer, mine, pcall(fn, ...))
+  end
+
+  -- Reports msg as part of the running operation.
+  local function QueueOperationError(msg)
+    assert(current, 'wowless bug: message raised outside an operation')
+    if scripterror then
+      QueueRuntimeError(msg)
+    else
+      table.insert(current, msg)
+    end
   end
   local parseXml = xml
   local bindings = bindingsmodule.bindings
@@ -325,7 +353,7 @@ return function(
   -- enableSourceLocationLookup cvar is on. The addon forces it off
   -- (init.lua) so both sides can just compare bare messages.
   local function anchorWarning(parent, reason, value)
-    QueueXmlRuntimeError(('%s: %s: %s'):format(parent.name or 'Unknown', reason, value))
+    QueueOperationError(('%s: %s: %s'):format(parent.name or 'Unknown', reason, value))
   end
 
   local xmllang = {
@@ -733,7 +761,7 @@ return function(
           -- intrinsic fine, but refuses to instantiate it, the same way it
           -- warns on an unknown frame type.
           if intrinsicEntry and intrinsicEntry.nested then
-            QueueXmlRuntimeError('Unknown frame type: ' .. intrinsicEntry.displayName)
+            QueueOperationError('Unknown frame type: ' .. intrinsicEntry.displayName)
             return nil
           end
           -- issue #863: this tag parses (structurally valid per xml.yaml)
@@ -741,7 +769,7 @@ return function(
           -- client refuses to instantiate it, the same way it does an
           -- unknown frame type passed to CreateFrame.
           if unknownType then
-            QueueXmlRuntimeError('Unknown frame type: ' .. e.name)
+            QueueOperationError('Unknown frame type: ' .. e.name)
             return nil
           end
           local name = e.attr.name
@@ -827,11 +855,14 @@ return function(
         useAddonEnv = false,
         useSecureEnv = useSecureEnv,
       }
-      local root, warnings = parseXml(xmlstr)
+      local root, warnings, messages = parseXml(xmlstr)
       if loglevel >= 3 then
         for _, warning in ipairs(warnings) do
           log(3, filename .. ': ' .. warning)
         end
+      end
+      for _, msg in ipairs(messages) do
+        QueueOperationError(msg)
       end
       loadElement(ctx, root)
     end)
@@ -890,9 +921,14 @@ return function(
   end
 
   return {
-    CreateUIObject = CreateUIObject,
+    -- Creating an object from Lua is an operation of its own.
+    CreateUIObject = function(...)
+      return RunOperation(CreateUIObject, ...)
+    end,
     frames = frames,
     LoadFile = LoadFile,
     LoadSavedVariables = LoadSavedVariables,
+    QueueOperationError = QueueOperationError,
+    RunOperation = RunOperation,
   }
 end

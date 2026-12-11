@@ -41,9 +41,7 @@ local function xml2dom(xmlstr)
   return stack[1]._children[1]
 end
 
-return function(datalua, scripterrorqueue, xmlwarningqueue)
-  local QueueRuntimeError = datalua.config.runtime.scripterror and scripterrorqueue.QueueRuntimeError
-    or xmlwarningqueue.QueueXmlWarning
+return function(datalua)
   local lang = datalua.xmlflat
   local rootTags = {}
   for k, v in pairs(lang) do
@@ -90,6 +88,8 @@ return function(datalua, scripterrorqueue, xmlwarningqueue)
 
   local function parseRoot(root, intrinsics, snapshot)
     local warnings = {}
+    -- Runtime error messages for the caller to queue, in order.
+    local messages = {}
     -- A real client only prefixes these LUA_WARNINGs with a file:line
     -- (and, for invalid attribute values, does so via a surprising,
     -- non-local "last region encountered" cursor rather than the
@@ -108,9 +108,9 @@ return function(datalua, scripterrorqueue, xmlwarningqueue)
     -- children and attributes rather than dropping the whole subtree
     -- silently, flagging each one individually too.
     local function warnUnrecognized(e)
-      QueueRuntimeError(('Unrecognized XML: %s'):format(e._name))
+      table.insert(messages, ('Unrecognized XML: %s'):format(e._name))
       for _, k in ipairs(e._attr) do
-        QueueRuntimeError(('Unrecognized XML attribute: %s'):format(k))
+        table.insert(messages, ('Unrecognized XML attribute: %s'):format(k))
       end
       for _, kid in ipairs(e._children or {}) do
         if kid._type == 'ELEMENT' then
@@ -150,7 +150,7 @@ return function(datalua, scripterrorqueue, xmlwarningqueue)
           local vv = dispatch(attributeTypes, attr, v)
           if vv == nil then
             if ty.warnsinvalid[an] then
-              QueueRuntimeError(('%s %s: Invalid %s value: %s'):format(e._name, nameOf(e), k, v))
+              table.insert(messages, ('%s %s: Invalid %s value: %s'):format(e._name, nameOf(e), k, v))
             end
             table.insert(warnings, 'attribute ' .. k .. ' has invalid value ' .. v)
           else
@@ -209,7 +209,7 @@ return function(datalua, scripterrorqueue, xmlwarningqueue)
       end
     end
     local result = run(root, 'toplevel', rootTags, true)
-    return result, warnings
+    return result, warnings, messages
   end
 
   local intrinsics = {}

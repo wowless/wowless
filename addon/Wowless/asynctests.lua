@@ -240,6 +240,49 @@ G.asynctests = {
       end)
     end)
   end,
+  ['XML operations report their messages when they finish'] = function(done)
+    local function anchor(name, relativeTo)
+      return 'WowlessXmlOperations'
+        .. name
+        .. ': Couldn\'t find relative frame: WowlessXmlOperationsNoSuch'
+        .. relativeTo
+    end
+    local unknown = 'Unknown frame type: WowlessEvenMoreIntrinsicType'
+    -- OuterT's OnLoad creates <name>Inner from AnchorT.
+    assertEquals(true, (_G.C_AddOns.LoadAddOn('WowlessXmlOperations')))
+    CreateFrame('Frame', 'WowlessXmlOperationsA1', nil, 'WowlessXmlOperationsOuterT')
+    if _G.WowlessData.Config.runtime.scripterror then
+      -- In the order they happened.
+      G.ExpectRuntimeError(anchor('X', 'X'))
+      G.ExpectRuntimeError(unknown)
+      G.ExpectRuntimeError(anchor('Z', 'Outer'))
+      G.ExpectRuntimeError(anchor('ZInner', 'T'))
+      G.ExpectRuntimeError(anchor('L1', 'T'))
+      G.ExpectRuntimeError(unknown)
+      G.ExpectRuntimeError(anchor('L3', 'Outer'))
+      G.ExpectRuntimeError(anchor('L3Inner', 'T'))
+      G.ExpectRuntimeError(anchor('A1', 'Outer'))
+      G.ExpectRuntimeError(anchor('A1Inner', 'T'))
+    else
+      -- Each CreateFrame reports when it returns, so one made in an OnLoad
+      -- reports before the CreateFrame that ran the OnLoad, and before the
+      -- load. The load reports its XML elements' messages when LoadAddOn
+      -- returns.
+      G.ExpectRuntimeError(anchor('ZInner', 'T'))
+      G.ExpectRuntimeError(anchor('L1', 'T'))
+      G.ExpectRuntimeError(unknown)
+      G.ExpectRuntimeError(anchor('L3Inner', 'T'))
+      G.ExpectRuntimeError(anchor('L3', 'Outer'))
+      G.ExpectRuntimeError(anchor('X', 'X'))
+      G.ExpectRuntimeError(unknown)
+      G.ExpectRuntimeError(anchor('Z', 'Outer'))
+      G.ExpectRuntimeError(anchor('A1Inner', 'T'))
+      G.ExpectRuntimeError(anchor('A1', 'Outer'))
+    end
+    _G.C_Timer.After(0, function()
+      done(function() end)
+    end)
+  end,
   ['loader messages are held until LoadAddOn returns'] = function(done)
     if _G.__wowless then -- TODO model the client's holding rule, #927
       return done(function() end)

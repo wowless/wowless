@@ -93,10 +93,8 @@ loader:
     events:
     loadercfg:
     log:
-    scripterrorqueue:
     vfs:
     xmleval:
-    xmlwarningqueue:
 loadercfg:
   root:
     default: '{}'
@@ -123,7 +121,6 @@ mainloop:
     visibility:
     warningqueue:
     xmleval:
-    xmlwarningqueue:
 maxErrors:
   root:
     default: '0'
@@ -207,8 +204,6 @@ warningqueue:
 xml:
   deps:
     datalua:
-    scripterrorqueue:
-    xmlwarningqueue:
 xmleval:
   deps:
     bindings:
@@ -229,7 +224,3 @@ xmleval:
     visibility:
     warningqueue:
     xml:
-    xmlwarningqueue:
-xmlwarningqueue:
-  deps:
-    warningqueue:

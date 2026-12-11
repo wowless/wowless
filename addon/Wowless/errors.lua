@@ -62,14 +62,12 @@ else
   end
   G.ExpectLuaError = G.ExpectRuntimeError
 
-  -- Mirrors wowless's own warningqueue/xmlwarningqueue split: every
-  -- LUA_WARNING is queued for next-frame delivery, none fire inline, so
-  -- that alone isn't a reason to track two buckets. The real distinction
-  -- is XML-time warnings, which stage separately and only get dumped into
-  -- the main warning queue once a frame has passed, versus warnings from an
-  -- actual Lua call, which queue directly. XML-time expectations stage here
-  -- too; a single After(0) call moves the whole batch across at once, since
-  -- ordering among multiple After(0) callbacks isn't guaranteed.
+  -- Startup loading reports its XML's messages when it finishes, after the
+  -- login events, so after the messages of CreateFrame and the like made
+  -- during startup, which report when they return. Startup XML
+  -- expectations are held here until then; a single After(0) call moves
+  -- the whole batch across at once, since ordering among multiple After(0)
+  -- callbacks isn't guaranteed.
   local expectedXml = {}
   function G.ExpectXmlRuntimeError(msg)
     table.insert(expectedXml, msg)

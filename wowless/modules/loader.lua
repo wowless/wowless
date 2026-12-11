@@ -1,4 +1,4 @@
-return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorqueue, vfs, xmleval, xmlwarningqueue)
+return function(addons, datalua, envmodule, events, loadercfg, log, vfs, xmleval)
   local genv = envmodule.genv
   local SendEvent = events.SendEvent
 
@@ -20,10 +20,8 @@ return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorq
     end
   end
 
-  -- On the LUA_WARNING model, duplicate TOC listings are delivered like
-  -- XML-time warnings, after warnings from actual Lua calls.
-  local QueueDuplicateFileLoad = datalua.config.runtime.duplicatefileload
-    and (datalua.config.runtime.scripterror and scripterrorqueue.QueueRuntimeError or xmlwarningqueue.QueueXmlWarning)
+  -- Duplicate TOC listings are reported as part of the load.
+  local QueueDuplicateFileLoad = datalua.config.runtime.duplicatefileload and xmleval.QueueOperationError
 
   local toccfg = datalua.config.toc
   local tocutil = require('wowless.toc')
@@ -351,7 +349,8 @@ return function(addons, datalua, envmodule, events, loadercfg, log, scripterrorq
     elseif not addon.loadable then
       return false, 'LOAD_FAILED'
     else
-      doLoadAddon(addon)
+      -- An on-demand load is an operation of its own.
+      xmleval.RunOperation(doLoadAddon, addon)
       return true, nil
     end
   end
