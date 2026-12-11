@@ -193,6 +193,71 @@ G.asynctests = {
       done(function() end)
     end)
   end,
+  ['load errors reach the error handler'] = function(done)
+    local root = 'Interface/AddOns/WowlessLoadErrors/'
+    local syn = root .. 'syn.lua:3: unexpected symbol near \'<eof>\''
+    local synx = root .. 'synx.lua:3: unexpected symbol near \'<eof>\''
+    local synonload = '[string "*UnknownFile:25_OnLoad"]:3: unexpected symbol near \'end\''
+    local synonevent = '[string "*UnknownFile:43_OnEvent"]:2: unexpected symbol near \'end\''
+    local msgs = {}
+    local oldhandler = _G.geterrorhandler()
+    _G.seterrorhandler(function(msg)
+      table.insert(msgs, msg)
+    end)
+    local loaded = (function(...)
+      return { n = select('#', ...), ... }
+    end)(_G.C_AddOns.LoadAddOn('WowlessLoadErrors'))
+    _G.seterrorhandler(oldhandler)
+    -- Syntax errors in files and script handlers are also reported as Lua
+    -- errors, the next frame; ones in inline Scripts are not.
+    G.ExpectLuaError(syn)
+    G.ExpectLuaError(synx)
+    G.ExpectLuaError(synonload)
+    G.ExpectLuaError(synonevent)
+    -- Later objects that use script text that did not compile are warned.
+    G.ExpectRuntimeError('Frame WowlessLoadErrorsB: Attempt to reuse function 0 with different environment')
+    _G.C_Timer.After(0, function()
+      done(function()
+        assertEquals(2, loaded.n)
+        assertEquals(true, loaded[1])
+        assertEquals(nil, loaded[2])
+        return {
+          handler = function()
+            return G.assertRecursivelyEqual({
+              root .. 'rt.lua:3: WowlessLoadErrors: runtime error in a TOC file',
+              syn,
+              root .. 'rtx.lua:3: WowlessLoadErrors: runtime error in a Script file',
+              synx,
+              -- Lua shortens the long chunk name.
+              '[string "' .. root .. 'x.xml:<S..."]:2: WowlessLoadErrors: runtime error in an inline Script',
+              '[string "*UnknownFile:10_OnLoad"]:2: WowlessLoadErrors: runtime error in OnLoad',
+              -- Syntax errors shorten it less.
+              '[string "' .. root .. 'x.xml:<Scripts>"]:3: unexpected symbol near \'<eof>\'',
+              synonload,
+              -- The client still calls an OnLoad that did not compile.
+              'attempt to call a nil value',
+              -- Reported once, for the first frame to use the template; the
+              -- unused template is never compiled.
+              synonevent,
+            }, msgs)
+          end,
+          ran = function()
+            return G.assertRecursivelyEqual(
+              { 'rt.lua', 'rtx.lua', 'inline', 'OnLoad', 'inline after syntax', 'OnShow', 'last.lua' },
+              _G.WowlessLoadErrorsRan
+            )
+          end,
+          scripts = function()
+            local onloadsyntax = _G.WowlessLoadErrorsOnLoadSyntax
+            assertEquals(nil, onloadsyntax:GetScript('OnLoad'))
+            assertEquals('function', type(onloadsyntax:GetScript('OnShow')))
+            assertEquals(nil, _G.WowlessLoadErrorsA:GetScript('OnEvent'))
+            assertEquals(nil, _G.WowlessLoadErrorsB:GetScript('OnEvent'))
+          end,
+        }
+      end)
+    end)
+  end,
   ['FrameXML handler runs with the erroring taint'] = function(done)
     if _G.__wowless then -- TODO runtests has no FrameXML
       return done(function() end)
@@ -284,9 +349,6 @@ G.asynctests = {
     end)
   end,
   ['loader messages are held until LoadAddOn returns'] = function(done)
-    if _G.__wowless then -- TODO model the client's holding rule, #927
-      return done(function() end)
-    end
     local root = 'Interface/AddOns/WowlessErrorQueue/'
     local bad = root .. 'bad.lua:1: unexpected symbol near \'=\''
     local broken = '[string "*UnknownFile:4_OnEvent"]:1: unexpected symbol near \'=\''
@@ -346,6 +408,9 @@ G.asynctests = {
           -- Even a client-generated argument is stored tainted by the code
           -- that set up the observer.
           observer = function()
+            if _G.__wowless then -- TODO run handlers with the setter's taint, issue #929
+              return
+            end
             return G.assertRecursivelyEqual(
               { 'WowlessErrorQueue', false, 'Wowless' },
               { _G.rawget(observer, 'ADDON_LOADED'), _G.issecurevariable(observer, 'ADDON_LOADED') }
@@ -354,6 +419,9 @@ G.asynctests = {
           -- An XML object's source location is its element's line; a
           -- template's kid gets the template's line, even under CreateFrame.
           locations = function()
+            if _G.__wowless then -- TODO implement Region:GetSourceLocation
+              return
+            end
             local locations = {}
             for _, name in ipairs({ 'A', 'B', 'C', 'D', 'DKid', 'E', 'F', 'L', 'After' }) do
               locations[name] = _G['WowlessErrorQueue' .. name]:GetSourceLocation()
@@ -371,6 +439,55 @@ G.asynctests = {
             }, locations)
           end,
         }
+      end)
+    end)
+  end,
+  ['broken script handlers report every dispatch'] = function(done)
+    local function syntax(line, script)
+      return ('[string "*UnknownFile:%d_%s"]:1: unexpected symbol near \'=\''):format(line, script)
+    end
+    local nilcall = 'attempt to call a nil value'
+    local msgs = {}
+    local oldhandler = _G.geterrorhandler()
+    _G.seterrorhandler(function(msg)
+      table.insert(msgs, msg)
+    end)
+    -- ADDON_LOADED for this load is the event frame's one dispatch.
+    _G.C_AddOns.LoadAddOn('WowlessBrokenScripts')
+    _G.WowlessBrokenScriptsEvent:UnregisterAllEvents()
+    local show = _G.WowlessBrokenScriptsShow
+    show:Show()
+    show:Hide()
+    show:Show()
+    show:Hide()
+    G.ExpectLuaError(syntax(4, 'OnLoad'))
+    G.ExpectLuaError(syntax(10, 'OnEvent'))
+    G.ExpectLuaError(syntax(15, 'OnShow'))
+    G.ExpectLuaError(syntax(20, 'OnUpdate'))
+    local update = _G.WowlessBrokenScriptsUpdate
+    _G.C_Timer.After(0, function()
+      -- OnUpdate runs after timers, this frame and the next.
+      update:Show()
+      _G.C_Timer.After(0, function()
+        _G.C_Timer.After(0, function()
+          update:Hide()
+          _G.seterrorhandler(oldhandler)
+          done(function()
+            return G.assertRecursivelyEqual({
+              syntax(4, 'OnLoad'),
+              -- The client still calls a handler that did not compile.
+              nilcall,
+              syntax(10, 'OnEvent'),
+              syntax(15, 'OnShow'),
+              syntax(20, 'OnUpdate'),
+              nilcall, -- OnEvent
+              nilcall, -- OnShow
+              nilcall, -- OnShow
+              nilcall, -- OnUpdate
+              nilcall, -- OnUpdate
+            }, msgs)
+          end)
+        end)
       end)
     end)
   end,

@@ -52,11 +52,10 @@ static int sandbox_pcall(lua_State *L, int base, const char *taint,
 }
 
 static int call_sandbox(lua_State *L) {
-  lua_pushvalue(L, lua_upvalueindex(1));
-  lua_insert(L, 1);
-  int err = sandbox_pcall(L, 2, NULL, 1);
+  /* Errors in sandbox code go to the in-game error handler. */
+  int err = sandbox_pcall(L, 1, NULL, LUA_ERRORHANDLERINDEX);
   lua_pushboolean(L, !err);
-  lua_replace(L, 1);
+  lua_insert(L, 1);
   return lua_gettop(L);
 }
 
@@ -79,8 +78,7 @@ static int make_module(lua_State *L) {
   lua_pushvalue(L, 2);
   lua_pushcclosure(L, call_safely, 1);
   lua_setfield(L, 3, "CallSafely");
-  lua_pushvalue(L, 2);
-  lua_pushcclosure(L, call_sandbox, 1);
+  lua_pushcfunction(L, call_sandbox);
   lua_setfield(L, 3, "CallSandbox");
   lua_pushcfunction(L, call_sandbox_as);
   lua_setfield(L, 3, "CallSandboxAs");

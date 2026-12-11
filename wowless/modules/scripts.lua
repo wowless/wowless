@@ -1,6 +1,16 @@
 return function(env, log, security, uiobjecttypes)
+  -- The client binds script text that does not compile as a handler that
+  -- GetScript reports as nil but that every dispatch calls.
+  local brokenScript = setfenv(function()
+    error('attempt to call a nil value', 0)
+  end, env.genv)
+
   local function GetScript(obj, name, bindingType)
-    return obj.scripts[bindingType or 1][string.lower(name)]
+    local script = obj.scripts[bindingType or 1][string.lower(name)]
+    if script == brokenScript then
+      return nil
+    end
+    return script
   end
 
   local function HasScript(obj, script)
@@ -50,6 +60,7 @@ return function(env, log, security, uiobjecttypes)
   end
 
   return {
+    brokenScript = brokenScript,
     GetScript = GetScript,
     HasScript = HasScript,
     HookScript = HookScript,

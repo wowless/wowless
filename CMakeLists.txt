@@ -1186,6 +1186,38 @@ foreach(a WowlessLoadOrderA WowlessLoadOrderC WowlessLoadOrderb)
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     DEPENDS gentoc data/products.yaml ${tocdeps})
 endforeach()
+# WowlessLoadErrors errors deliberately as it loads. It is LoadOnDemand, so a
+# test can load it under its own error handler. Its syntax errors are copied
+# from .txt files, which are deliberately not valid Lua.
+set(a WowlessLoadErrors)
+set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
+file(MAKE_DIRECTORY ${d})
+foreach(f last.lua rt.lua rtx.lua x.xml)
+  set(out ${d}/${f})
+  list(APPEND testaddon_outs ${out})
+  add_custom_command(
+    OUTPUT ${out}
+    COMMAND
+      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
+      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
+    DEPENDS addon/${a}/${f})
+endforeach()
+foreach(f syn synx)
+  set(out ${d}/${f}.lua)
+  list(APPEND testaddon_outs ${out})
+  add_custom_command(
+    OUTPUT ${out}
+    COMMAND ${CMAKE_COMMAND} -E copy
+            ${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}.txt ${out}
+    DEPENDS addon/${a}/${f}.txt)
+endforeach()
+set(out ${d}/${a}.toc)
+list(APPEND testaddon_outs ${out})
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND gentoc --loadondemand ${out} rt.lua syn.lua x.xml last.lua
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  DEPENDS gentoc data/products.yaml ${tocdeps})
 # WowlessErrorQueue errors deliberately as it loads, to test which queue its
 # messages use. It is LoadOnDemand, so a test can load it with Lua running.
 # bad.lua is copied from a .txt file, which is deliberately not valid Lua.
@@ -1214,6 +1246,26 @@ list(APPEND testaddon_outs ${out})
 add_custom_command(
   OUTPUT ${out}
   COMMAND gentoc --loadondemand ${out} bad.lua x.xml lua.lua
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  DEPENDS gentoc data/products.yaml ${tocdeps})
+# WowlessBrokenScripts binds script handlers whose text does not compile. It is
+# LoadOnDemand, so a test can load it with Lua running.
+set(a WowlessBrokenScripts)
+set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
+file(MAKE_DIRECTORY ${d})
+set(out ${d}/x.xml)
+list(APPEND testaddon_outs ${out})
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND
+    ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/x.xml
+    -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
+  DEPENDS addon/${a}/x.xml)
+set(out ${d}/${a}.toc)
+list(APPEND testaddon_outs ${out})
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND gentoc --loadondemand ${out} x.xml
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   DEPENDS gentoc data/products.yaml ${tocdeps})
 # WowlessXmlOperations raises messages as it loads, from its XML elements and

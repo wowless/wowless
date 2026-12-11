@@ -1,0 +1,2 @@
+-- A syntax error in a <Script file>; the build copies this to synx.lua.
+return 'synx' +

@@ -931,7 +931,9 @@ do
       if err then
         recordFailure(scope, err)
       end
-      if numSyncTests % 100 == 0 and debugprofilestop() - ts >= budgetMillis then
+      -- Wowless runs a fixed number of frames, so it runs every sync test in
+      -- the first frame rather than spreading them by real time.
+      if not _G.__wowless and numSyncTests % 100 == 0 and debugprofilestop() - ts >= budgetMillis then
         return
       end
     end

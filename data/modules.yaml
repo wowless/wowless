@@ -210,6 +210,7 @@ xmleval:
     cstubs:
     datalua:
     env:
+    errorhandler:
     intrinsics:
     log:
     loglevel:
