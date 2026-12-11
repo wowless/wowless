@@ -1,0 +1,23 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <Frame name="WowlessBrokenScriptsLoad">
+    <Scripts>
+      <OnLoad>local x = = 1</OnLoad>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessBrokenScriptsEvent">
+    <Scripts>
+      <OnLoad>self:RegisterEvent('ADDON_LOADED')</OnLoad>
+      <OnEvent>local x = = 2</OnEvent>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessBrokenScriptsShow" hidden="true">
+    <Scripts>
+      <OnShow>local x = = 3</OnShow>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessBrokenScriptsUpdate" hidden="true">
+    <Scripts>
+      <OnUpdate>local x = = 4</OnUpdate>
+    </Scripts>
+  </Frame>
+</Ui>

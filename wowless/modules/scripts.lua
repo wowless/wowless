@@ -1,6 +1,17 @@
 return function(env, log, security, uiobjecttypes)
+  -- Bound in place of script text that did not compile: dispatched like any
+  -- handler, but GetScript reports no handler.
+  local brokenScripts = {}
+
   local function GetScript(obj, name, bindingType)
-    return obj.scripts[bindingType or 1][string.lower(name)]
+    local script = obj.scripts[bindingType or 1][string.lower(name)]
+    if not brokenScripts[script] then
+      return script
+    end
+  end
+
+  local function RegisterBrokenScript(fn)
+    brokenScripts[fn] = true
   end
 
   local function HasScript(obj, script)
@@ -38,7 +49,10 @@ return function(env, log, security, uiobjecttypes)
   end
 
   local function SetScriptWithBindingType(obj, name, bindingType, script)
-    assert(script == nil or getfenv(script) ~= _G, 'wowless bug: scripts must run in the sandbox')
+    assert(
+      script == nil or brokenScripts[script] or getfenv(script) ~= _G,
+      'wowless bug: scripts must run in the sandbox'
+    )
     obj.scripts[bindingType][string.lower(name)] = script
   end
 
@@ -53,6 +67,7 @@ return function(env, log, security, uiobjecttypes)
     GetScript = GetScript,
     HasScript = HasScript,
     HookScript = HookScript,
+    RegisterBrokenScript = RegisterBrokenScript,
     RunScript = RunScript,
     SetScript = SetScript,
     SetScriptWithBindingType = SetScriptWithBindingType,

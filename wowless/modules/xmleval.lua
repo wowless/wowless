@@ -1,3 +1,4 @@
+local bubblewrap = require('wowless.bubblewrap')
 local hlist = require('wowless.hlist')
 local path = require('path')
 local util = require('wowless.util')
@@ -9,6 +10,7 @@ return function(
   cstubs,
   datalua,
   envmodule,
+  errorhandler,
   intrinsics,
   log,
   loglevel,
@@ -210,9 +212,10 @@ return function(
   end
 
   -- taint is nil for code from signed addons, else the taint to load it with.
+  -- Returns nil and the error message if str does not compile.
   local function loadstr(str, chunkname, taint)
     local _, fn, err = security.CallSandboxAs(taint, loadstring_untainted, str, chunkname)
-    return assert(fn, err)
+    return fn, err
   end
 
   local function getColor(e)
@@ -230,7 +233,7 @@ return function(
 
   -- Compiles a chunk, to run in the secure environment if useSecureEnv.
   local function compile(chunkname, str, useSecureEnv, taint)
-    local fn = loadstr(str, chunkname, taint)
+    local fn = assert(loadstr(str, chunkname, taint))
     if useSecureEnv then
       setfenv(fn, secureenv)
     end
@@ -238,6 +241,13 @@ return function(
   end
 
   local scriptCache = {}
+
+  -- The client binds script text that does not compile as a handler that
+  -- reports a call to nil on every dispatch.
+  local brokenScript = bubblewrap(function()
+    errorhandler.ReportError(_G.THETAINT, 'attempt to call a nil value')
+  end)
+  scripts.RegisterBrokenScript(brokenScript)
 
   local function precacheScriptText(script, obj, env, taint)
     if not scripts.HasScript(obj, script.type) then
@@ -248,6 +258,12 @@ return function(
     end
     scriptCache[env] = scriptCache[env] or {}
     if scriptCache[env][script] ~= nil then
+      if scriptCache[env][script] == brokenScript then
+        -- The client warns each later object that uses script text that did
+        -- not compile.
+        local fmt = '%s %s: Attempt to reuse function 0 with different environment'
+        QueueOperationError(fmt:format(uiobjecttypes.GetObjectType(obj), GetDebugName(obj)))
+      end
       return
     end
     local fn
@@ -257,7 +273,14 @@ return function(
       local fnstr = 'return function(' .. args .. ') ' .. script.text:match('^%s*(.*)$') .. ' end'
       -- The client names script handler chunks this way, without the file.
       local chunkname = ('*UnknownFile:%d_%s'):format(script.line, script.name)
-      local outfn = loadstr(fnstr, chunkname, taint)
+      local outfn, err = loadstr(fnstr, chunkname, taint)
+      if not outfn then
+        -- The client reports script text that does not compile once, when
+        -- an object first uses it.
+        errorhandler.ReportError(taint, err)
+        scriptCache[env][script] = brokenScript
+        return
+      end
       local success, ret = security.CallSandbox(outfn)
       assert(success)
       fn = setfenv(ret, env)
@@ -823,7 +846,7 @@ return function(
         if not e.attr.debug then -- TODO support debug bindings
           -- The client's chunkname for bindings is not known.
           local bfn = string.rep('\n', e.line - 1) .. 'return function(keystate) ' .. e.text .. ' end'
-          bindings[e.attr.name] = loadstr(bfn, '@' .. ctx.filename, ctx.taint)()
+          bindings[e.attr.name] = assert(loadstr(bfn, '@' .. ctx.filename, ctx.taint))()
         end
       elseif e.type == 'fontfamily' then -- TODO do this another way
         local font = e.kids[1].kids[1]

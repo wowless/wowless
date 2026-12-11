@@ -374,6 +374,57 @@ G.asynctests = {
       end)
     end)
   end,
+  ['broken script handlers report every dispatch'] = function(done)
+    local function syntax(line, script)
+      return ('[string "*UnknownFile:%d_%s"]:1: unexpected symbol near \'=\''):format(line, script)
+    end
+    local nilcall = 'attempt to call a nil value'
+    local msgs = {}
+    local oldhandler = _G.geterrorhandler()
+    _G.seterrorhandler(function(msg)
+      table.insert(msgs, msg)
+    end)
+    -- ADDON_LOADED for this load is the event frame's one dispatch.
+    _G.C_AddOns.LoadAddOn('WowlessBrokenScripts')
+    _G.WowlessBrokenScriptsEvent:UnregisterAllEvents()
+    local show = _G.WowlessBrokenScriptsShow
+    show:Show()
+    show:Hide()
+    show:Show()
+    show:Hide()
+    if not _G.__wowless then -- TODO report compile errors as Lua errors, #927
+      G.ExpectLuaError(syntax(4, 'OnLoad'))
+      G.ExpectLuaError(syntax(10, 'OnEvent'))
+      G.ExpectLuaError(syntax(15, 'OnShow'))
+      G.ExpectLuaError(syntax(20, 'OnUpdate'))
+    end
+    local update = _G.WowlessBrokenScriptsUpdate
+    _G.C_Timer.After(0, function()
+      -- OnUpdate runs after timers, this frame and the next.
+      update:Show()
+      _G.C_Timer.After(0, function()
+        _G.C_Timer.After(0, function()
+          update:Hide()
+          _G.seterrorhandler(oldhandler)
+          done(function()
+            return G.assertRecursivelyEqual({
+              syntax(4, 'OnLoad'),
+              -- The client still calls a handler that did not compile.
+              nilcall,
+              syntax(10, 'OnEvent'),
+              syntax(15, 'OnShow'),
+              syntax(20, 'OnUpdate'),
+              nilcall, -- OnEvent
+              nilcall, -- OnShow
+              nilcall, -- OnShow
+              nilcall, -- OnUpdate
+              nilcall, -- OnUpdate
+            }, msgs)
+          end)
+        end)
+      end)
+    end)
+  end,
   ['heartbeat clears region dirty bits'] = function(done)
     local f = CreateFrame('Frame')
     f:SetSize(100, 100)
