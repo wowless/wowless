@@ -1,0 +1,50 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <Script file="rtx.lua"/>
+  <Script file="synx.lua"/>
+  <Script>
+    table.insert(_G.WowlessLoadErrorsRan, 'inline')
+    error('WowlessLoadErrors: runtime error in an inline Script')
+  </Script>
+  <Frame>
+    <Scripts>
+      <OnLoad>
+        table.insert(_G.WowlessLoadErrorsRan, 'OnLoad')
+        error('WowlessLoadErrors: runtime error in OnLoad')
+      </OnLoad>
+    </Scripts>
+  </Frame>
+  <Script>
+    table.insert(_G.WowlessLoadErrorsRan, 'inline syntax')
+    return 'syntax' +
+  </Script>
+  <Script>
+    table.insert(_G.WowlessLoadErrorsRan, 'inline after syntax')
+  </Script>
+  <Frame name="WowlessLoadErrorsOnLoadSyntax">
+    <Scripts>
+      <OnLoad>
+        table.insert(_G.WowlessLoadErrorsRan, 'OnLoad syntax')
+        return 'syntax' +
+      </OnLoad>
+      <OnShow>
+        table.insert(_G.WowlessLoadErrorsRan, 'OnShow')
+      </OnShow>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessLoadErrorsUnusedTemplate" virtual="true">
+    <Scripts>
+      <OnEvent>
+        return 'unused' +
+      </OnEvent>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessLoadErrorsTemplate" virtual="true">
+    <Scripts>
+      <OnEvent>
+        return 'used' +
+      </OnEvent>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessLoadErrorsA" inherits="WowlessLoadErrorsTemplate"/>
+  <Frame name="WowlessLoadErrorsB" inherits="WowlessLoadErrorsTemplate"/>
+</Ui>

@@ -1,0 +1,2 @@
+-- A syntax error in a TOC file; the build copies this to syn.lua.
+return 'syn' +

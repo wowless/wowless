@@ -9,6 +9,7 @@ return function(
   cstubs,
   datalua,
   envmodule,
+  errorhandler,
   intrinsics,
   log,
   loglevel,
@@ -27,6 +28,7 @@ return function(
   local genv = envmodule.genv
   local secureenv = envmodule.secureenv
   local scripterror = datalua.config.runtime.scripterror
+  local QueueLuaError = scripterror and scripterrorqueue.QueueLuaError or warningqueue.QueueWarning
   local QueueRuntimeError = scripterror and scripterrorqueue.QueueRuntimeError or warningqueue.QueueWarning
 
   -- On the LUA_WARNING model, every operation that evaluates XML (an
@@ -57,15 +59,26 @@ return function(
     return finishOperation(outer, mine, pcall(fn, ...))
   end
 
-  -- Reports msg as part of the running operation.
-  local function QueueOperationError(msg)
+  -- Reports msg as part of the running operation; on the SCRIPT_ERROR
+  -- model, queue reports it now with its error type.
+  local function reportOperationError(queue, msg)
     assert(current, 'wowless bug: message raised outside an operation')
     if scripterror then
-      QueueRuntimeError(msg)
+      queue(msg)
     else
       table.insert(current, msg)
     end
   end
+
+  local function QueueOperationError(msg)
+    reportOperationError(QueueRuntimeError, msg)
+  end
+
+  local function QueueOperationLuaError(msg)
+    reportOperationError(QueueLuaError, msg)
+  end
+
+  local brokenScript = scripts.brokenScript
   local parseXml = xml
   local bindings = bindingsmodule.bindings
   local securemixins = {}
@@ -210,9 +223,10 @@ return function(
   end
 
   -- taint is nil for code from signed addons, else the taint to load it with.
+  -- Returns nil and the error message if str does not compile.
   local function loadstr(str, chunkname, taint)
     local _, fn, err = security.CallSandboxAs(taint, loadstring_untainted, str, chunkname)
-    return assert(fn, err)
+    return fn, err
   end
 
   local function getColor(e)
@@ -229,8 +243,12 @@ return function(
   end
 
   -- Compiles a chunk, to run in the secure environment if useSecureEnv.
+  -- Returns nil and the error message if str does not compile.
   local function compile(chunkname, str, useSecureEnv, taint)
-    local fn = loadstr(str, chunkname, taint)
+    local fn, err = loadstr(str, chunkname, taint)
+    if not fn then
+      return nil, err
+    end
     if useSecureEnv then
       setfenv(fn, secureenv)
     end
@@ -248,6 +266,12 @@ return function(
     end
     scriptCache[env] = scriptCache[env] or {}
     if scriptCache[env][script] ~= nil then
+      if scriptCache[env][script] == brokenScript then
+        -- The client warns each later object that uses script text that did
+        -- not compile.
+        local fmt = '%s %s: Attempt to reuse function 0 with different environment'
+        QueueOperationError(fmt:format(uiobjecttypes.GetObjectType(obj), GetDebugName(obj)))
+      end
       return
     end
     local fn
@@ -257,7 +281,15 @@ return function(
       local fnstr = 'return function(' .. args .. ') ' .. script.text:match('^%s*(.*)$') .. ' end'
       -- The client names script handler chunks this way, without the file.
       local chunkname = ('*UnknownFile:%d_%s'):format(script.line, script.name)
-      local outfn = loadstr(fnstr, chunkname, taint)
+      local outfn, err = loadstr(fnstr, chunkname, taint)
+      if not outfn then
+        -- The client reports script text that does not compile once, when
+        -- an object first uses it, to the error handler and as a Lua error.
+        errorhandler.ReportError(taint, err)
+        QueueOperationLuaError(err)
+        scriptCache[env][script] = brokenScript
+        return
+      end
       local success, ret = security.CallSandbox(outfn)
       assert(success)
       fn = setfenv(ret, env)
@@ -816,14 +848,20 @@ return function(
           -- The client names every inline script in a file this way, without
           -- @, with line numbers counting from the text sans leading space.
           local chunkname = ctx.filename .. ':<Scripts>'
-          security.CallSandbox(compile(chunkname, e.text:match('^%s*(.*)$'), ctx.useSecureEnv, ctx.taint))
+          local scriptfn, err = compile(chunkname, e.text:match('^%s*(.*)$'), ctx.useSecureEnv, ctx.taint)
+          if scriptfn then
+            security.CallSandbox(scriptfn)
+          else
+            -- The client passes the compile error to the error handler only.
+            errorhandler.ReportError(ctx.taint, err)
+          end
         end
       elseif e.type == 'binding' then -- TODO do this another way
         -- TODO interpret all binding attributes
         if not e.attr.debug then -- TODO support debug bindings
           -- The client's chunkname for bindings is not known.
           local bfn = string.rep('\n', e.line - 1) .. 'return function(keystate) ' .. e.text .. ' end'
-          bindings[e.attr.name] = loadstr(bfn, '@' .. ctx.filename, ctx.taint)()
+          bindings[e.attr.name] = assert(loadstr(bfn, '@' .. ctx.filename, ctx.taint))()
         end
       elseif e.type == 'fontfamily' then -- TODO do this another way
         local font = e.kids[1].kids[1]
@@ -885,8 +923,16 @@ return function(
       elseif ext == '.xml' then
         loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, vpath, content)
       else
+        local fn, err = compile('@' .. vpath, content, useSecureEnv, taint)
+        if not fn then
+          -- The client passes the compile error to the error handler, and
+          -- also reports it as a Lua error.
+          errorhandler.ReportError(taint, err)
+          QueueOperationLuaError(err)
+          return
+        end
         local before = genv.ScrollingMessageFrameMixin
-        security.CallSandbox(compile('@' .. vpath, content, useSecureEnv, taint), addonName, addonEnv)
+        security.CallSandbox(fn, addonName, addonEnv)
         -- Super hacky hack to hook ScrollingMessageFrameMixin.AddMessage, which
         -- is defined in a Lua file.
         local after = genv.ScrollingMessageFrameMixin
@@ -913,7 +959,7 @@ return function(
         log(1, 'skipping missing file %s', filename)
         return
       end
-      local fn = compile(filename, content, useSecureEnv, taint)
+      local fn = assert(compile(filename, content, useSecureEnv, taint))
       debug.setnewclosuretaint(not taint and 'SavedVariables' or nil)
       security.CallSandbox(fn, addonName, addonEnv)
       debug.setnewclosuretaint(nil)
