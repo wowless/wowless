@@ -1,0 +1,3 @@
+local _, G = ...
+G.RunCount = (G.RunCount or 0) + 1
+return ('d'):rep(G.RunCount), 'dropped'

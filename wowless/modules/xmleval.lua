@@ -10,6 +10,7 @@ return function(
   datalua,
   envmodule,
   errorhandler,
+  imports,
   intrinsics,
   log,
   loglevel,
@@ -919,20 +920,25 @@ return function(
       if ext ~= '.lua' and ext ~= '.xml' then
         error('unknown file type ' .. vpath)
       elseif not content then
-        log(1, 'skipping missing file %s', vpath)
+        log(1, 'skipping missing file %s', vpath) -- issue #923
       elseif ext == '.xml' then
         loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, vpath, content)
       else
         local fn, err = compile('@' .. vpath, content, useSecureEnv, taint)
         if not fn then
           -- The client passes the compile error to the error handler, and
-          -- also reports it as a Lua error.
+          -- also reports it as a Lua error. A file that fails to compile
+          -- never starts loading, so it is not module code.
           errorhandler.ReportError(taint, err)
           QueueOperationLuaError(err)
           return
         end
+        local modpath = imports.StartFile(addonName, addonRoot, vpath)
         local before = genv.ScrollingMessageFrameMixin
-        security.CallSandbox(fn, addonName, addonEnv)
+        local ok, value = security.CallSandbox(fn, addonName, addonEnv)
+        if ok and modpath then
+          imports.FinishFile(addonName, modpath, useSecureEnv, value)
+        end
         -- Super hacky hack to hook ScrollingMessageFrameMixin.AddMessage, which
         -- is defined in a Lua file.
         local after = genv.ScrollingMessageFrameMixin

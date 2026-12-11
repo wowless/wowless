@@ -1,0 +1,3 @@
+local _, G = ...
+G.ImportRunCount = (G.ImportRunCount or 0) + 1
+return ('x'):rep(G.ImportRunCount), 'dropped'
