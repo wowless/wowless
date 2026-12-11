@@ -908,6 +908,16 @@ do
     end)
     f:RegisterEvent('VARIABLES_LOADED')
   end
+  -- Records err in WowlessTestFailures at the nested path of keys.
+  local function recordFailure(path, err)
+    local t = _G.WowlessTestFailures
+    for i = 1, #path - 1 do
+      local k = path[i]
+      t[k] = t[k] or {}
+      t = t[k]
+    end
+    t[path[#path]] = err
+  end
   CreateFrame('Frame'):SetScript('OnUpdate', function(frame, elapsed)
     if not variablesLoaded then
       return
@@ -919,13 +929,7 @@ do
     for scope, err in syncIter, syncState do
       numSyncTests = numSyncTests + 1
       if err then
-        local t = _G.WowlessTestFailures
-        for i = 1, #scope - 1 do
-          local k = scope[i]
-          t[k] = t[k] or {}
-          t = t[k]
-        end
-        t[scope[#scope]] = err
+        recordFailure(scope, err)
       end
       if numSyncTests % 100 == 0 and debugprofilestop() - ts >= budgetMillis then
         return
@@ -955,10 +959,11 @@ do
         asyncPending = true
         asyncFn(function(check)
           asyncPending = false
-          local success, msg = pcall(check)
-          if not success then
-            _G.WowlessTestFailures.async = _G.WowlessTestFailures.async or {}
-            _G.WowlessTestFailures.async[asyncName] = msg
+          -- Like a sync test, a check may return a table of sub-tests.
+          for scope, err in G.tests(check) do
+            if err then
+              recordFailure({ 'async', asyncName, unpack(scope) }, err)
+            end
           end
         end)
       end
