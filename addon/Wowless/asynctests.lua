@@ -231,11 +231,11 @@ G.asynctests = {
         if _G.WowlessData.Config.runtime.scripterror then
           -- The handler writes nothing itself; the entry comes from the
           -- SCRIPT_ERROR it reports, delivered securely.
-          G.assertRecursivelyEqual({ sync = {}, later = { { true } }, reported = 1 }, actual)
+          return G.assertRecursivelyEqual({ sync = {}, later = { { true } }, reported = 1 }, actual)
         else
           -- The handler writes the entry as it runs, with this addon's taint.
           local tainted = { { false, 'Wowless' } }
-          G.assertRecursivelyEqual({ sync = tainted, later = tainted, reported = 0 }, actual)
+          return G.assertRecursivelyEqual({ sync = tainted, later = tainted, reported = 0 }, actual)
         end
       end)
     end)
@@ -339,30 +339,38 @@ G.asynctests = {
         assertEquals(2, loaded.n)
         assertEquals(true, loaded[1])
         assertEquals(nil, loaded[2])
-        G.assertRecursivelyEqual({ bad, broken, late }, msgs)
-        -- Even a client-generated argument is stored tainted by the code
-        -- that set up the observer.
-        G.assertRecursivelyEqual(
-          { 'WowlessErrorQueue', false, 'Wowless' },
-          { _G.rawget(observer, 'ADDON_LOADED'), _G.issecurevariable(observer, 'ADDON_LOADED') }
-        )
-        -- An XML object's source location is its element's line; a
-        -- template's kid gets the template's line, even under CreateFrame.
-        local locations = {}
-        for _, name in ipairs({ 'A', 'B', 'C', 'D', 'DKid', 'E', 'F', 'L', 'After' }) do
-          locations[name] = _G['WowlessErrorQueue' .. name]:GetSourceLocation()
-        end
-        G.assertRecursivelyEqual({
-          A = 'UnknownFile:17',
-          B = 'UnknownFile:18',
-          C = 'UnknownFile:0',
-          D = 'UnknownFile:0',
-          DKid = 'UnknownFile:14',
-          E = 'UnknownFile:0',
-          F = 'UnknownFile:19',
-          L = 'UnknownFile:0',
-          After = 'UnknownFile:0',
-        }, locations)
+        return {
+          handler = function()
+            return G.assertRecursivelyEqual({ bad, broken, late }, msgs)
+          end,
+          -- Even a client-generated argument is stored tainted by the code
+          -- that set up the observer.
+          observer = function()
+            return G.assertRecursivelyEqual(
+              { 'WowlessErrorQueue', false, 'Wowless' },
+              { _G.rawget(observer, 'ADDON_LOADED'), _G.issecurevariable(observer, 'ADDON_LOADED') }
+            )
+          end,
+          -- An XML object's source location is its element's line; a
+          -- template's kid gets the template's line, even under CreateFrame.
+          locations = function()
+            local locations = {}
+            for _, name in ipairs({ 'A', 'B', 'C', 'D', 'DKid', 'E', 'F', 'L', 'After' }) do
+              locations[name] = _G['WowlessErrorQueue' .. name]:GetSourceLocation()
+            end
+            return G.assertRecursivelyEqual({
+              A = 'UnknownFile:17',
+              B = 'UnknownFile:18',
+              C = 'UnknownFile:0',
+              D = 'UnknownFile:0',
+              DKid = 'UnknownFile:14',
+              E = 'UnknownFile:0',
+              F = 'UnknownFile:19',
+              L = 'UnknownFile:0',
+              After = 'UnknownFile:0',
+            }, locations)
+          end,
+        }
       end)
     end)
   end,

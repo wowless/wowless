@@ -26,7 +26,7 @@ G.testsuite.debugapis = function()
       end)
       f:Show()
       -- Each Lua function counts, and so does each C function.
-      G.assertRecursivelyEqual({ base + 1, base + 1, base + 2 }, { nested, viapcall, viascript })
+      return G.assertRecursivelyEqual({ base + 1, base + 1, base + 2 }, { nested, viapcall, viascript })
     end,
     GetSourceLocation = function()
       local loc, stack = _G.GetSourceLocation(), _G.debugstack(1, 1, 0)
