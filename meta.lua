@@ -26,6 +26,11 @@ function debug.setstacktaint(taint) end
 ---@param mode string
 function debug.settaintmode(mode) end
 
+---@param value any
+---@param taint string?
+---@return any value
+function debug.setvaluetaint(value, taint) end
+
 ---[Documentation](https://warcraft.wiki.gg/wiki/API_issecure)
 ---@return boolean secure
 function issecure() end

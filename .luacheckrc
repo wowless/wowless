@@ -10,6 +10,7 @@ read_globals = {
   'debug.setprofilingenabled',
   'debug.setstacktaint',
   'debug.settaintmode',
+  'debug.setvaluetaint',
   'forceinsecure',
   'geterrorhandler',
   'hooksecurefunc',
