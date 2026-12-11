@@ -428,13 +428,13 @@ construction, from that flag.
   `SCRIPT_ERROR` entries are compared whole, in order. Expected entries
   have `''` stack and locals unless a test copies them from an actual
   entry it can't predict (FrameXML's own reports). Tests use the same API
-  for both models (`G.ExpectRuntimeError`, `G.ExpectXmlRuntimeError`,
+  for both models (`G.ExpectRuntimeError`, `G.ExpectStartupError`,
   `G.ExpectLuaError`, `G.ActualErrors`/`G.ExpectedErrors`). A hand-written
   test may branch on `config.runtime.scripterror` where the two models
   deliver a different stream, and should spell out each model's stream
   literally rather than hide the difference behind a helper. Generated
   tests (`tools/generatexmltest.lua`) stay model-neutral via
-  `G.ExpectXmlRuntimeError`.
+  `G.ExpectStartupError`.
 
 `LUA_WARNING` model:
 
@@ -443,8 +443,13 @@ construction, from that flag.
   `eventqueue`). Nothing fires inline.
 - Every operation that evaluates XML collects the messages it raises and
   reports them when it finishes (client-verified): an on-demand
-  `LoadAddOn` when it returns; startup loading after the runner's login
-  events; `CreateFrame`, `CreateTexture` and the like when they return. A
+  `LoadAddOn` when it returns; startup loading, one operation for every
+  addon, after the last `ADDON_LOADED` and before the login events on a
+  fresh login (what the runner simulates); `CreateFrame`, `CreateTexture`
+  and the like when they return. On a `/reload` the client dispatches the
+  login events before startup loading reports, so the test addon expects
+  no messages from login event handlers: their position relative to
+  startup XML depends on the kind of load. A
   nested operation therefore reports before the one it runs in, e.g. a
   `CreateFrame` in an `OnLoad` before the `CreateFrame` or load that ran
   the `OnLoad`. `xmleval.RunOperation` runs one; sites report through

@@ -4,8 +4,12 @@ local _, G = ...
 -- SCRIPT_ERROR on products with config.runtime.scripterror (12.2.0+).
 -- * G.ExpectRuntimeError(msg): expect a message from an actual Lua call
 --   (CreateFrame, bindScript).
--- * G.ExpectXmlRuntimeError(msg): expect a message from XML processing
---   (anchor resolution, unrecognized elements).
+-- * G.ExpectStartupError(msg): expect a message raised by startup
+--   loading itself (XML anchor resolution, unrecognized elements,
+--   duplicate file loads), which the client reports when startup loading
+--   finishes. Only for use during
+--   startup loading; afterwards, expectations are already in reported
+--   order, so use G.ExpectRuntimeError.
 -- * G.ExpectLuaError(msg[, stack, locals]): expect a Lua error reported by
 --   the client, such as one thrown by the error handler itself.
 -- * G.ExpectHandlerError(msg): expect an error to reach the error handler,
@@ -43,7 +47,7 @@ if _G.WowlessData.Config.runtime.scripterror then
   function G.ExpectRuntimeError(msg)
     table.insert(G.ExpectedErrors, { _G.Enum.ScriptErrorType.Runtime, msg, '', '' })
   end
-  G.ExpectXmlRuntimeError = G.ExpectRuntimeError
+  G.ExpectStartupError = G.ExpectRuntimeError
 
   function G.ExpectLuaError(msg, stack, locals)
     table.insert(G.ExpectedErrors, { _G.Enum.ScriptErrorType.Lua, msg, stack or '', locals or '' })
@@ -62,21 +66,26 @@ else
   end
   G.ExpectLuaError = G.ExpectRuntimeError
 
-  -- Startup loading reports its XML's messages when it finishes, after the
-  -- login events, so after the messages of CreateFrame and the like made
-  -- during startup, which report when they return. Startup XML
-  -- expectations are held here until then; a single After(0) call moves
-  -- the whole batch across at once, since ordering among multiple After(0)
-  -- callbacks isn't guaranteed.
-  local expectedXml = {}
-  function G.ExpectXmlRuntimeError(msg)
-    table.insert(expectedXml, msg)
+  -- Startup loading reports its own messages when it finishes, after the
+  -- messages of CreateFrame and the like made while loading, which report
+  -- when they return. So startup expectations are held until
+  -- PLAYER_LOGIN, which comes after loading on either kind of load. No
+  -- expectation is raised from a login event handler: on a /reload those
+  -- messages come before startup loading's, on a fresh login after
+  -- (client-verified).
+  local expectedStartup = {}
+  function G.ExpectStartupError(msg)
+    assert(expectedStartup, 'ExpectStartupError is only for startup loading')
+    table.insert(expectedStartup, msg)
   end
-  _G.C_Timer.After(0, function()
-    for _, v in ipairs(expectedXml) do
+  local loginFrame = CreateFrame('Frame')
+  loginFrame:RegisterEvent('PLAYER_LOGIN')
+  loginFrame:SetScript('OnEvent', function()
+    loginFrame:UnregisterAllEvents()
+    for _, v in ipairs(expectedStartup) do
       table.insert(G.ExpectedErrors, v)
     end
-    table.wipe(expectedXml)
+    expectedStartup = nil
   end)
 end
 frame:RegisterEvent(event)

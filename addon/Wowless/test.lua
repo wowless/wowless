@@ -827,7 +827,7 @@ if _G.WowlessData.Config.runtime.duplicatefileload then
     { 'Slash.lua', 18 },
     { 'Sub/Mid.lua', 20 },
   }) do
-    G.ExpectXmlRuntimeError(
+    G.ExpectStartupError(
       ('Duplicate File Load Detected. [Interface/AddOns/WowlessRepeatLoad/%s] first loaded at [UnknownFile:%d]'):format(
         e[1],
         e[2]

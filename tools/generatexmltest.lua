@@ -96,7 +96,7 @@ local content = {
             local fmt = prefix .. 'ModelSceneActor: Unknown script element %%s'
             table.insert(unknownScripts, fmt:format(k))
           else
-            _G.Wowless.ExpectXmlRuntimeError('Unrecognized XML: ' .. k)
+            _G.Wowless.ExpectStartupError('Unrecognized XML: ' .. k)
           end
         end
         for _, msg in ipairs(unknownScripts) do

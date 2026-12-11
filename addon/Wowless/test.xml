@@ -9,7 +9,7 @@
   <Script>
     for _, cfg in pairs(_G.WowlessData.Templates) do
       if cfg.warning then
-        Wowless.ExpectXmlRuntimeError(cfg.warning)
+        Wowless.ExpectStartupError(cfg.warning)
       end
     end
   </Script>
@@ -25,7 +25,7 @@
   <Script>
     for tag, def in Wowless.sorted(_G.WowlessData.Xml) do
       if def.impl == 'unknowntype' then
-        Wowless.ExpectXmlRuntimeError('Unknown frame type: ' .. tag)
+        Wowless.ExpectStartupError('Unknown frame type: ' .. tag)
       end
     end
   </Script>
@@ -208,14 +208,14 @@
     </Scripts>
   </WowlessIntrinsicType>
   <Script>
-    Wowless.ExpectXmlRuntimeError('Unrecognized XML: WowlessIntrinsicType')
-    Wowless.ExpectXmlRuntimeError('Unrecognized XML: Scripts')
-    Wowless.ExpectXmlRuntimeError('Unrecognized XML: OnLoad')
-    Wowless.ExpectXmlRuntimeError('Unrecognized XML: WowlessIntrinsicType')
-    Wowless.ExpectXmlRuntimeError('Unrecognized XML attribute: name')
-    Wowless.ExpectXmlRuntimeError('Unrecognized XML attribute: intrinsic')
-    Wowless.ExpectXmlRuntimeError('Unrecognized XML: Scripts')
-    Wowless.ExpectXmlRuntimeError('Unrecognized XML: OnLoad')
+    Wowless.ExpectStartupError('Unrecognized XML: WowlessIntrinsicType')
+    Wowless.ExpectStartupError('Unrecognized XML: Scripts')
+    Wowless.ExpectStartupError('Unrecognized XML: OnLoad')
+    Wowless.ExpectStartupError('Unrecognized XML: WowlessIntrinsicType')
+    Wowless.ExpectStartupError('Unrecognized XML attribute: name')
+    Wowless.ExpectStartupError('Unrecognized XML attribute: intrinsic')
+    Wowless.ExpectStartupError('Unrecognized XML: Scripts')
+    Wowless.ExpectStartupError('Unrecognized XML: OnLoad')
   </Script>
   <Include file='evenmoreintrinsic.xml' />
   <Script>
@@ -965,31 +965,8 @@
     </Scripts>
   </Frame>
   <Script>
-    Wowless.ExpectXmlRuntimeError("Unknown: Couldn't find relative frame: thisisdefinitelynotsomethingin_G")
+    Wowless.ExpectStartupError("Unknown: Couldn't find relative frame: thisisdefinitelynotsomethingin_G")
   </Script>
-
-  <!--
-    Startup loading reports its XML elements' messages after the login
-    events, so a CreateFrame in a PLAYER_LOGIN handler, which reports when
-    it returns, comes first.
-  -->
-  <Frame name='WowlessLoginAnchorTemplate' virtual='true'>
-    <Anchors>
-      <Anchor relativeTo='WowlessNoSuchLoginAnchor' />
-    </Anchors>
-  </Frame>
-  <Frame>
-    <Scripts>
-      <OnLoad>
-        self:RegisterEvent('PLAYER_LOGIN')
-      </OnLoad>
-      <OnEvent>
-        self:UnregisterAllEvents()
-        CreateFrame('Frame', 'WowlessLoginAnchor', nil, 'WowlessLoginAnchorTemplate')
-        Wowless.ExpectRuntimeError("WowlessLoginAnchor: Couldn't find relative frame: WowlessNoSuchLoginAnchor")
-      </OnEvent>
-    </Scripts>
-  </Frame>
 
   <Frame name='WowlessSelfAnchor'>
     <Anchors>
@@ -997,7 +974,7 @@
     </Anchors>
   </Frame>
   <Script>
-    Wowless.ExpectXmlRuntimeError('WowlessSelfAnchor: anchored to itself: WowlessSelfAnchor')
+    Wowless.ExpectStartupError('WowlessSelfAnchor: anchored to itself: WowlessSelfAnchor')
   </Script>
   <Script>
     Wowless.check1(0, WowlessSelfAnchor:GetNumPoints())
@@ -1067,7 +1044,7 @@
     </Frames>
   </Frame>
   <Script>
-    Wowless.ExpectXmlRuntimeError('Unknown: anchored to itself: anyoldgarbage$parent.foo')
+    Wowless.ExpectStartupError('Unknown: anchored to itself: anyoldgarbage$parent.foo')
   </Script>
 
   <Frame>
