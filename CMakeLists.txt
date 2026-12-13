@@ -23,9 +23,11 @@ include(CheckCCompilerFlag)
 check_c_compiler_flag(-ffast-math HAVE_FFAST_MATH)
 if(HAVE_FFAST_MATH)
   add_compile_options(-ffast-math)
-  # elune's floating point classification must be compiled without fast-math.
-  set_source_files_properties(elune/liblua/llimits.c PROPERTIES COMPILE_OPTIONS
-                                                                -fno-fast-math)
+  # elune's floating point classification and math library must be compiled
+  # without fast-math: with it, the Ubuntu and Windows Ninja CI builds computed
+  # math.round(125, -1) as 120 instead of 130.
+  set_source_files_properties(elune/liblua/llimits.c elune/liblua/lmathlib.c
+                              PROPERTIES COMPILE_OPTIONS -fno-fast-math)
 endif()
 
 include(CheckCXXCompilerFlag)
