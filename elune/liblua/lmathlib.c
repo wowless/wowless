@@ -5,10 +5,10 @@
 #define LUA_LIB
 
 #include <math.h>
-#include <stdint.h>
 #include <stdlib.h>
 
 #include "lauxlib.h"
+#include "llimits.h"
 #include "lua.h"
 #include "lualib.h"
 
@@ -18,6 +18,117 @@
 
 static int math_abs(lua_State *L) {
   lua_pushnumber(L, fabs(luaL_checknumber(L, 1)));
+  return 1;
+}
+
+static int math_isfinite(lua_State *L) {
+  lua_pushboolean(L, luai_numisfinite(luaL_checknumber(L, 1)));
+  return 1;
+}
+
+static int math_isinf(lua_State *L) {
+  lua_pushboolean(L, luai_numisinf(luaL_checknumber(L, 1)));
+  return 1;
+}
+
+static int math_isnan(lua_State *L) {
+  lua_pushboolean(L, luai_numisnan(luaL_checknumber(L, 1)));
+  return 1;
+}
+
+static int math_clamp(lua_State *L) {
+  lua_Number value = luaL_checknumber(L, 1);
+  lua_Number minimum = luaL_checknumber(L, 2);
+  lua_Number maximum = luaL_checknumber(L, 3);
+
+  if (value < minimum) {
+    value = minimum;
+  }
+
+  if (value > maximum) {
+    value = maximum;
+  }
+
+  lua_pushnumber(L, value);
+  return 1;
+}
+
+static int math_lerp(lua_State *L) {
+  lua_Number startValue = luaL_checknumber(L, 1);
+  lua_Number endValue = luaL_checknumber(L, 2);
+  lua_Number amount = luaL_checknumber(L, 3);
+
+  lua_pushnumber(L, startValue + (endValue - startValue) * amount);
+  return 1;
+}
+
+static int math_normalize(lua_State *L) {
+  lua_Number value = luaL_checknumber(L, 1);
+  lua_Number minimum = luaL_checknumber(L, 2);
+  lua_Number maximum = luaL_checknumber(L, 3);
+
+  lua_pushnumber(L, (value - minimum) / (maximum - minimum));
+  return 1;
+}
+
+static int math_remap(lua_State *L) {
+  lua_Number value = luaL_checknumber(L, 1);
+  lua_Number sourceMinimum = luaL_checknumber(L, 2);
+  lua_Number sourceMaximum = luaL_checknumber(L, 3);
+  lua_Number destinationMinimum = luaL_checknumber(L, 4);
+  lua_Number destinationMaximum = luaL_checknumber(L, 5);
+  lua_Number amount = (value - sourceMinimum) / (sourceMaximum - sourceMinimum);
+
+  lua_pushnumber(L, destinationMinimum +
+                        (destinationMaximum - destinationMinimum) * amount);
+  return 1;
+}
+
+static int math_round(lua_State *L) {
+  lua_Number value = luaL_checknumber(L, 1);
+  lua_Number decimalPlaces = luaL_optnumber(L, 2, 0);
+  lua_Number scale = pow(10, decimalPlaces);
+
+  lua_pushnumber(L, round(value * scale) / scale);
+  return 1;
+}
+
+static int math_saturate(lua_State *L) {
+  lua_Number value = luaL_checknumber(L, 1);
+
+  if (value < 0) {
+    value = 0;
+  } else if (value > 1) {
+    value = 1;
+  }
+
+  lua_pushnumber(L, value);
+  return 1;
+}
+
+static int math_sign(lua_State *L) {
+  lua_Number value = luaL_checknumber(L, 1);
+
+  lua_pushnumber(L, (value > 0) - (value < 0));
+  return 1;
+}
+
+static int math_wrap(lua_State *L) {
+  lua_Number value = luaL_checknumber(L, 1);
+  lua_Number minimum = luaL_checknumber(L, 2);
+  lua_Number maximum = luaL_checknumber(L, 3);
+  lua_Number range = maximum - minimum;
+
+  if (range == 0) {
+    lua_pushnumber(L, minimum);
+  } else {
+    lua_Number wrapped = fmod(value - minimum, range);
+    if (wrapped < 0) {
+      wrapped += range;
+    }
+    lua_pushnumber(L, minimum + wrapped);
+  }
+
   return 1;
 }
 
@@ -225,32 +336,43 @@ static const luaL_Reg mathlib_global[] = {
 };
 
 static const luaL_Reg mathlib_shared[] = {
-    {"abs",   math_abs  },
-    {"acos",  math_acos },
-    {"asin",  math_asin },
-    {"atan2", math_atan2},
-    {"atan",  math_atan },
-    {"ceil",  math_ceil },
-    {"cosh",  math_cosh },
-    {"cos",   math_cos  },
-    {"deg",   math_deg  },
-    {"exp",   math_exp  },
-    {"floor", math_floor},
-    {"fmod",  math_fmod },
-    {"frexp", math_frexp},
-    {"ldexp", math_ldexp},
-    {"log10", math_log10},
-    {"log",   math_log  },
-    {"max",   math_max  },
-    {"min",   math_min  },
-    {"modf",  math_modf },
-    {"pow",   math_pow  },
-    {"rad",   math_rad  },
-    {"sinh",  math_sinh },
-    {"sin",   math_sin  },
-    {"sqrt",  math_sqrt },
-    {"tanh",  math_tanh },
-    {"tan",   math_tan  },
+    {"abs",       math_abs      },
+    {"acos",      math_acos     },
+    {"asin",      math_asin     },
+    {"atan2",     math_atan2    },
+    {"atan",      math_atan     },
+    {"ceil",      math_ceil     },
+    {"clamp",     math_clamp    },
+    {"cosh",      math_cosh     },
+    {"cos",       math_cos      },
+    {"deg",       math_deg      },
+    {"exp",       math_exp      },
+    {"floor",     math_floor    },
+    {"fmod",      math_fmod     },
+    {"frexp",     math_frexp    },
+    {"isfinite",  math_isfinite },
+    {"isinf",     math_isinf    },
+    {"isnan",     math_isnan    },
+    {"ldexp",     math_ldexp    },
+    {"lerp",      math_lerp     },
+    {"log10",     math_log10    },
+    {"log",       math_log      },
+    {"max",       math_max      },
+    {"min",       math_min      },
+    {"modf",      math_modf     },
+    {"normalize", math_normalize},
+    {"pow",       math_pow      },
+    {"rad",       math_rad      },
+    {"remap",     math_remap    },
+    {"round",     math_round    },
+    {"saturate",  math_saturate },
+    {"sign",      math_sign     },
+    {"sinh",      math_sinh     },
+    {"sin",       math_sin      },
+    {"sqrt",      math_sqrt     },
+    {"tanh",      math_tanh     },
+    {"tan",       math_tan      },
+    {"wrap",      math_wrap     },
     /* clang-format off */
     { NULL, NULL },
     /* clang-format on */
@@ -271,7 +393,9 @@ LUALIB_API int luaopen_math(lua_State *L) {
   luaL_setfuncs(L, mathlib_shared, 0);
   lua_pushnumber(L, PI);
   lua_setfield(L, -2, "pi");
-  lua_pushnumber(L, HUGE_VAL);
+  /* Avoid Windows SDK infinity macros being folded incorrectly under /fp:fast.
+   */
+  lua_pushnumber(L, luai_numinfinity());
   lua_setfield(L, -2, "huge");
 
   /* open global functions */

@@ -86,12 +86,38 @@ local function outnames(list, stride)
   return table.concat(t, ', ')
 end
 
+-- Input types the addon's genusage tests can supply right and wrong values
+-- for, each with the text the client puts before "Usage: ..." when a non-nil
+-- argument fails its check, if any. Kept in sync with tools/prep.lua's
+-- genusagedetails.
+local genusagetypes = {
+  any = {},
+  finitenumber = { detail = 'must be a finite number' },
+  int32 = { detail = 'outside of expected range -2147483648 to 2147483647' },
+  number = {},
+  strictnumber = {},
+  string = {},
+  table = {},
+}
+
 local function genusage(fullname, api)
   if not api.genusage then
     return nil
   end
-  assert(api.inputs[1] and api.inputs[1].type == 'table', fullname)
-  return ('local %s = %s(%s)'):format(outnames(api.outputs, api.outstride), fullname, names(api.inputs, api.instride))
+  assert(not api.instride, fullname)
+  local inputs = {}
+  for _, input in ipairs(api.inputs) do
+    local gt = assert(genusagetypes[input.type], fullname)
+    table.insert(inputs, {
+      detail = gt.detail,
+      nilable = input.nilable or input.default ~= nil,
+      type = input.type,
+    })
+  end
+  return {
+    inputs = inputs,
+    usage = ('local %s = %s(%s)'):format(outnames(api.outputs, api.outstride), fullname, names(api.inputs)),
+  }
 end
 
 local function renderXml(x)

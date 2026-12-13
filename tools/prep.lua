@@ -123,11 +123,6 @@ local implimpls = {
       nowrap = impl.nowrap,
     }
   end,
-  native = function(_, name)
-    return {
-      cfunc = 'wowless_native_' .. safename(name),
-    }
-  end,
   stdlib = function(path)
     return {
       impl = 'return ' .. path,
@@ -568,9 +563,11 @@ cinputtypes = {
   boolean = simple_cinputtype('boolean'),
   enum = simple_cinputtype('enum'),
   FileAsset = simple_cinputtype('fileasset'),
+  finitenumber = simple_cinputtype('finitenumber'),
   TextureAsset = simple_cinputtype('textureasset'),
   ['function'] = simple_cinputtype('function'),
   gender = simple_cinputtype('gender'),
+  int32 = simple_cinputtype('int32'),
   ['nil'] = simple_cinputtype('nil'),
   luaobject = function(name)
     return function(verb, nilable, idx)
@@ -579,6 +576,7 @@ cinputtypes = {
     end
   end,
   number = simple_cinputtype('number'),
+  strictnumber = simple_cinputtype('strictnumber'),
   string = simple_cinputtype('string'),
   stringenum = function(name)
     local n = 0
@@ -1139,18 +1137,60 @@ local function names(list, stride)
   return result
 end
 
--- A native (direct C function, no lua_call) impl skips output typechecking
--- entirely: unlike wowless_impl_stub, which reaches its result via lua_call
--- and thus leaves it at the stack position the VM's own calling convention
--- expects, a plain C call to a native function leaves any pre-existing
--- stack contents (like the original arguments) below its pushed results, so
--- the position-based output checks below would read the wrong slots. The
--- Lua VM's own return convention (top N values, everything else discarded)
--- handles this correctly on its own -- just pass the native function's
--- return through untouched.
-local function emit_implstub_body(name, v, fn, extra_first_input, native)
+-- Text the client puts before "Usage: ..." when a non-nil argument of these
+-- types fails its check. Kept in sync with tools/gentest.lua's own copy.
+local genusagedetails = {
+  finitenumber = 'must be a finite number',
+  int32 = 'outside of expected range -2147483648 to 2147483647',
+}
+
+-- Emits the argument checks of a genusage API: an argument that fails its
+-- type check raises "bad argument #N to '?' (Usage: ...)", with the usage
+-- string generated from the API's signature.
+local function emit_genusagechecks(name, v, inputs)
+  local instride = v.instride or 0
+  local nsins = #inputs - instride
+  local usage = ('Usage: local %s = %s(%s)'):format(outnames(v.outputs, v.outstride), name, names(v.inputs, v.instride))
+  local function check(inp, idx)
+    local nilable = inp.nilable or inp.default ~= nil
+    if inp.type == 'any' and nilable then
+      return nil -- Every value passes.
+    end
+    local is = dispatch(cinputtypes, inp.type)('is', nilable, idx)
+    local detail = genusagedetails[inp.type]
+    if detail then
+      return ('if (!%s) luaL_argerror(L, %s, lua_isnoneornil(L, %s) ? usage : %s);'):format(
+        is,
+        idx,
+        idx,
+        cstring(detail .. ' - ' .. usage)
+      )
+    end
+    return ('if (!%s) luaL_argerror(L, %s, usage);'):format(is, idx)
+  end
+  emit('  const char *usage = %s;', cstring(usage))
+  for i = 1, nsins do
+    local c = check(inputs[i], i)
+    if c then
+      emit('  %s', c)
+    end
+  end
+  if instride > 0 then
+    emit('  int i, n = lua_gettop(L);')
+    emit('  for (i = %d; i <= n; i += %d) {', nsins + 1, instride)
+    for j = nsins + 1, #inputs do
+      local c = check(inputs[j], 'i + ' .. (j - nsins - 1))
+      if c then
+        emit('    %s', c)
+      end
+    end
+    emit('  }')
+  end
+end
+
+local function emit_implstub_body(name, v, fn, extra_first_input)
   local check_inputs = v.inputs ~= nil or extra_first_input ~= nil
-  local check_outputs = v.outputs ~= nil and not native
+  local check_outputs = v.outputs ~= nil
   local inputs = v.inputs or {}
   if extra_first_input ~= nil then
     inputs = { extra_first_input }
@@ -1178,40 +1218,32 @@ local function emit_implstub_body(name, v, fn, extra_first_input, native)
         cstring('Usage: ' .. v.usage)
       )
     end
-    local function genusagecheck(inp, idx)
-      local nilable = inp.nilable or inp.default ~= nil
-      return ('if (!%s) luaL_argerror(L, %s, usage);'):format(dispatch(cinputtypes, inp.type)('is', nilable, idx), idx)
-    end
     if v.genusage then
-      emit(
-        '  const char *usage = %s;',
-        cstring(
-          ('Usage: local %s = %s(%s)'):format(outnames(v.outputs, v.outstride), name, names(v.inputs, v.instride))
-        )
-      )
-    end
-    local inputcheck = v.genusage and genusagecheck or v.usage and usagecheck or check
-    for i = 1, nsins do
-      emit('  %s', inputcheck(inputs[i], i))
-    end
-    if instride > 0 then
-      emit('  int i, n = lua_gettop(L);')
-      emit('  for (i = %d; i <= n; i += %d) {', nsins + 1, instride)
-      for j = nsins + 1, #inputs do
-        emit('    %s', inputcheck(inputs[j], 'i + ' .. (j - nsins - 1)))
-      end
-      emit('  }')
-    end
-    if v.usage and not v.genusage then
+      emit_genusagechecks(name, v, inputs)
+    else
+      local inputcheck = v.usage and usagecheck or check
       for i = 1, nsins do
-        emit('  %s', check(inputs[i], i))
+        emit('  %s', inputcheck(inputs[i], i))
       end
       if instride > 0 then
+        emit('  int i, n = lua_gettop(L);')
         emit('  for (i = %d; i <= n; i += %d) {', nsins + 1, instride)
         for j = nsins + 1, #inputs do
-          emit('    %s', check(inputs[j], 'i + ' .. (j - nsins - 1)))
+          emit('    %s', inputcheck(inputs[j], 'i + ' .. (j - nsins - 1)))
         end
         emit('  }')
+      end
+      if v.usage then
+        for i = 1, nsins do
+          emit('  %s', check(inputs[i], i))
+        end
+        if instride > 0 then
+          emit('  for (i = %d; i <= n; i += %d) {', nsins + 1, instride)
+          for j = nsins + 1, #inputs do
+            emit('    %s', check(inputs[j], 'i + ' .. (j - nsins - 1)))
+          end
+          emit('  }')
+        end
       end
     end
     if instride == 0 and not v.manualinputs then
@@ -1348,12 +1380,9 @@ local ns_entries = {}
 local global_entries = {}
 for k, v in pairs(parseYaml('data/products/' .. product .. '/apis.yaml')) do
   local impl = v.impl and ensureimpl(v.impl)
-  if impl and impl.cfunc then
-    -- Defined in wowless/native.c (a plain C file); this forward-declares
-    -- it with C linkage for the C++ stub file about to call it directly.
-    emit('extern "C" int %s(lua_State *L);', impl.cfunc)
-  end
-  if not impl or not impl.nowrap then
+  -- A nowrap impl is installed as is, unless it has genusage checks to run.
+  local genusageonly = impl and impl.nowrap and v.genusage
+  if not impl or not impl.nowrap or genusageonly then
     emit('static int api_%s(lua_State *L) {', safename(k))
     if v.protected then
       emit('  if (wowless_forbidden(L)) return 0;')
@@ -1374,14 +1403,18 @@ for k, v in pairs(parseYaml('data/products/' .. product .. '/apis.yaml')) do
         inputcheck = stub_inputcheck
       end
       emit_stub_body(k, v, inputcheck)
+    elseif genusageonly then
+      emit_genusagechecks(k, v, v.inputs or {})
+      emit('  return wowless_stdlib_stub(L);')
     else
-      local fn = impl.cfunc or (impl.nobubblewrap and 'wowless_impl_stub_nobubblewrap' or 'wowless_impl_stub')
-      emit_implstub_body(k, v, fn, nil, impl.cfunc ~= nil)
+      local fn = impl.nobubblewrap and 'wowless_impl_stub_nobubblewrap' or 'wowless_impl_stub'
+      emit_implstub_body(k, v, fn)
     end
     emit('}')
     emit('')
   end
   local e = {
+    genusageonly = genusageonly,
     impldata = impl,
     chunkname = impl and impl.src or k,
     secureonly = v.secureonly,
@@ -1401,7 +1434,7 @@ for k, v in pairs(parseYaml('data/products/' .. product .. '/apis.yaml')) do
 end
 
 local function emit_stub_entry_statics(sn, entry)
-  if entry.impldata and not entry.impldata.cfunc then
+  if entry.impldata then
     local impldata = entry.impldata
     local mods = impldata.modules or {}
     local sqls_list = impldata.sqls or {}
@@ -1437,9 +1470,9 @@ local function emit_stub_entry(indent, name, entry)
     '%s{%s, %s, %d, %s},',
     indent,
     cstring(name),
-    d and d.nowrap and 'nullptr' or ('api_' .. entry.sn),
+    d and d.nowrap and not entry.genusageonly and 'nullptr' or ('api_' .. entry.sn),
     entry.secureonly and 1 or 0,
-    d and not d.cfunc and ('&impldata_' .. entry.sn) or 'nullptr'
+    d and ('&impldata_' .. entry.sn) or 'nullptr'
   )
 end
 

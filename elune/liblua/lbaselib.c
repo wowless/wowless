@@ -5,6 +5,8 @@
 #define LUA_LIB
 
 #include <ctype.h>
+#include <limits.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -115,22 +117,36 @@ static void getfunc(lua_State *L, int opt) {
   }
 }
 
+static void getcallerfunc(lua_State *L, lua_Debug *ar) {
+  if (lua_getstack(L, 1, ar) == 0) {
+    luaL_error(L, "invalid level");
+  }
+  lua_getinfo(L, "f", ar);
+  if (lua_isnil(L, -1)) {
+    luaL_error(L, "no function environment for tail call at level 1");
+  }
+}
+
+static void getfuncenv(lua_State *L, int funcidx) {
+  funcidx = lua_absindex(L, funcidx);
+  if (lua_iscfunction(L, funcidx)) {
+    lua_pushvalue(L, LUA_GLOBALSINDEX);
+  } else {
+    lua_getfenv(L, funcidx);
+  }
+
+  if (luaL_getmetafield(L, -1, "__environment") == 0) {
+    lua_taintstack(L, lua_getobjecttaint(L, funcidx));
+  }
+}
+
 static int luaB_getfenv(lua_State *L) {
   if (!lua_getcompatopt(L, LUA_COMPATGCDEBUG) && !lua_ishookallowed(L)) {
     return 0; /* getfenv calls not allowed in '__gc' execution. */
   }
 
   getfunc(L, 1);
-  if (lua_iscfunction(L, -1)) {         /* is a C function? */
-    lua_pushvalue(L, LUA_GLOBALSINDEX); /* return the thread's global env. */
-  } else {
-    lua_getfenv(L, -1);
-  }
-
-  if (luaL_getmetafield(L, -1, "__environment") == 0) {
-    lua_taintstack(L, lua_getobjecttaint(L, -2));
-  }
-
+  getfuncenv(L, -1);
   return 1;
 }
 
@@ -453,6 +469,7 @@ static int luaB_xpcall(lua_State *L) {
 }
 
 static int luaB_tostring(lua_State *L) {
+  luaL_checkany(L, 1);
   luaL_tolstring(L, 1, NULL);
   return 1;
 }
@@ -490,6 +507,55 @@ static int luaB_issecure(lua_State *L) {
   lua_settop(L, 0);
   lua_pushboolean(L, luaL_issecure(L));
   return 1;
+}
+
+static int luaB_issecurevalue(lua_State *L) {
+  const char *taint;
+
+  luaL_checkany(L, 1);
+  taint = lua_getvaluetaint(L, 1);
+  lua_pushboolean(L, luaL_issecure(L) && taint == NULL);
+  lua_pushstring(L, taint);
+  return 2;
+}
+
+static int luaB_getglobalenvironment(lua_State *L) {
+  lua_pushvalue(L, LUA_GLOBALSINDEX);
+  return 1;
+}
+
+static int luaB_getcurrentenvironment(lua_State *L) {
+  lua_Debug ar;
+
+  getcallerfunc(L, &ar);
+  getfuncenv(L, -1);
+  return 1;
+}
+
+static int luaB_isinglobalenvironment(lua_State *L) {
+  lua_Debug ar;
+
+  getcallerfunc(L, &ar);
+  getfuncenv(L, -1);
+  lua_pushvalue(L, LUA_GLOBALSINDEX);
+  lua_pushboolean(L, lua_equal(L, -1, -2));
+  return 1;
+}
+
+static int luaB_swaptoglobalenvironment(lua_State *L) {
+  lua_Debug ar;
+
+  if (!luaL_issecure(L)) {
+    return luaL_error(
+        L, "cannot modify function environment from a tainted context");
+  }
+
+  getcallerfunc(L, &ar);
+  lua_pushvalue(L, LUA_GLOBALSINDEX);
+  if (lua_setfenv(L, -2) == 0) {
+    return luaL_error(L, "'setfenv' cannot change environment of given object");
+  }
+  return 0;
 }
 
 static int luaB_issecurevariable(lua_State *L) {
@@ -545,12 +611,61 @@ static int luaB_securecallfunction(lua_State *L) {
   return lua_gettop(L);
 }
 
+static int luaB_securecallmethod(lua_State *L) {
+  lua_TaintState savedts;
+  lua_savetaint(L, &savedts);
+  luaL_checktype(L, 1, LUA_TTABLE);
+  luaL_checkstring(L, 2);
+
+  lua_pushvalue(L, 2);
+  lua_rawget(L, 1);
+  lua_remove(L, 2);
+  lua_insert(L, 1);
+
+  const int status =
+      lua_pcall(L, lua_gettop(L) - 1, LUA_MULTRET, LUA_ERRORHANDLERINDEX);
+  if (status != 0) {
+    lua_pop(L, 1);
+  }
+  lua_restoretaint(L, &savedts);
+  lua_settoptaint(L, lua_gettop(L), lua_getstacktaint(L));
+  return lua_gettop(L);
+}
+
 static int luaB_secureexecuterange(lua_State *L) {
   int nargs = lua_gettop(L) - 2;
   luaL_checktype(L, 1, LUA_TTABLE);
   luaL_checktype(L, 2, LUA_TFUNCTION);
   luaL_secureforeach(L, 1, nargs, 0);
   return 0;
+}
+
+static int luaB_securecopy(lua_State *L) {
+  luaL_SecureCopyOptions options = {100, 1, 0};
+  lua_settop(L, 2);
+  if (!lua_isnil(L, 2)) {
+    luaL_checktype(L, 2, LUA_TTABLE);
+    lua_getfield(L, 2, "maxTraversalDepth");
+    if (!lua_isnil(L, -1)) {
+      const lua_Number depth = luaL_checknumber(L, -1);
+      luaL_argcheck(L, isfinite(depth) && depth >= 0 && depth <= INT_MAX, 2,
+                    "invalid maximum traversal depth");
+      options.maxTraversalDepth = (int)depth;
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, 2, "wrapUntrustedFunctions");
+    if (!lua_isnil(L, -1)) {
+      options.wrapUntrustedFunctions = lua_toboolean(L, -1);
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, 2, "permitScriptObjects");
+    if (!lua_isnil(L, -1)) {
+      options.permitScriptObjects = lua_toboolean(L, -1);
+    }
+    lua_pop(L, 1);
+  }
+  luaL_securecopy(L, 1, &options);
+  return 1;
 }
 
 static int luaB_geterrorhandler(lua_State *L) {
@@ -579,12 +694,8 @@ static const char *f_errorobjname(lua_State *L, int level) {
 
   lua_rawgeti(L, -1, 0);
 
-  if (!lua_isuserdata(L, -1) || !luaL_callmeta(L, -1, "__name")) {
+  if (!lua_isuserdata(L, -1) || !luaL_getobjectname(L, -1)) {
     goto exit;
-  }
-
-  if (!lua_isstring(L, -1)) {
-    lua_pushliteral(L, "<unnamed>");
   }
 
   lua_replace(L, base + 1);
@@ -736,43 +847,105 @@ static int luaB_scrub(lua_State *L) {
   return argc;
 }
 
+static int luaB_dumpobject(lua_State *L) {
+  lua_settop(L, 1);
+  if (!luaL_callmeta(L, 1, "__dump")) {
+    lua_pushnil(L);
+  }
+  return 1;
+}
+
+static int luaB_mapvalues(lua_State *L) {
+  const int count = lua_gettop(L);
+  luaL_checktype(L, 1, LUA_TFUNCTION);
+  luaL_checkstack(L, 2, "too many values to map");
+
+  for (int i = 2; i <= count; ++i) {
+    lua_pushvalue(L, 1);
+    lua_pushvalue(L, i);
+    lua_call(L, 1, 1);
+    lua_replace(L, i);
+  }
+
+  return count - 1;
+}
+
+static int luaB_mixin(lua_State *L) {
+  const int count = lua_gettop(L);
+  for (int i = 1; i <= count; ++i) {
+    luaL_checktype(L, i, LUA_TTABLE);
+  }
+  luaL_checktype(L, 1, LUA_TTABLE);
+  luaL_checkstack(L, 4, "too many mixin fields");
+
+  for (int i = 2; i <= count; ++i) {
+    lua_pushnil(L);
+    while (lua_next(L, i)) {
+      lua_pushvalue(L, -2);
+      lua_pushvalue(L, -2);
+      lua_settable(L, 1);
+      lua_pop(L, 1);
+    }
+  }
+
+  lua_settop(L, 1);
+  return 1;
+}
+
+static int luaB_createfrommixins(lua_State *L) {
+  lua_newtable(L);
+  lua_insert(L, 1);
+  return luaB_mixin(L);
+}
+
 /**
  * Base library registration
  */
 
 static const luaL_Reg baselib_shared[] = {
-    {"assert",               luaB_assert             },
-    {"collectgarbage",       luaB_collectgarbage     },
-    {"error",                luaB_error              },
-    {"forceinsecure",        luaB_forceinsecure      },
-    {"gcinfo",               luaB_gcinfo             },
-    {"geterrorhandler",      luaB_geterrorhandler    },
-    {"getfenv",              luaB_getfenv            },
-    {"getmetatable",         luaB_getmetatable       },
-    {"hooksecurefunc",       luaB_hooksecurefunc     },
-    {"issecure",             luaB_issecure           },
-    {"issecurevariable",     luaB_issecurevariable   },
-    {"loadstring_untainted", luaB_loadstringuntainted},
-    {"next",                 luaB_next               },
-    {"pcall",                luaB_pcall              },
-    {"pcallwithenv",         luaB_pcallwithenv       },
-    {"print",                luaB_print              },
-    {"rawequal",             luaB_rawequal           },
-    {"rawget",               luaB_rawget             },
-    {"rawset",               luaB_rawset             },
-    {"scrub",                luaB_scrub              },
-    {"securecall",           luaB_securecall         },
-    {"securecallfunction",   luaB_securecallfunction },
-    {"secureexecuterange",   luaB_secureexecuterange },
-    {"select",               luaB_select             },
-    {"seterrorhandler",      luaB_seterrorhandler    },
-    {"setfenv",              luaB_setfenv            },
-    {"setmetatable",         luaB_setmetatable       },
-    {"tonumber",             luaB_tonumber           },
-    {"tostring",             luaB_tostring           },
-    {"type",                 luaB_type               },
-    {"unpack",               luaB_unpack             },
-    {"xpcall",               luaB_xpcall             },
+    {"CreateFromMixins",        luaB_createfrommixins       },
+    {"Mixin",                   luaB_mixin                  },
+    {"assert",                  luaB_assert                 },
+    {"collectgarbage",          luaB_collectgarbage         },
+    {"dumpobject",              luaB_dumpobject             },
+    {"error",                   luaB_error                  },
+    {"forceinsecure",           luaB_forceinsecure          },
+    {"gcinfo",                  luaB_gcinfo                 },
+    {"geterrorhandler",         luaB_geterrorhandler        },
+    {"getfenv",                 luaB_getfenv                },
+    {"GetCurrentEnvironment",   luaB_getcurrentenvironment  },
+    {"GetGlobalEnvironment",    luaB_getglobalenvironment   },
+    {"getmetatable",            luaB_getmetatable           },
+    {"hooksecurefunc",          luaB_hooksecurefunc         },
+    {"IsInGlobalEnvironment",   luaB_isinglobalenvironment  },
+    {"issecure",                luaB_issecure               },
+    {"issecurevalue",           luaB_issecurevalue          },
+    {"issecurevariable",        luaB_issecurevariable       },
+    {"loadstring_untainted",    luaB_loadstringuntainted    },
+    {"mapvalues",               luaB_mapvalues              },
+    {"next",                    luaB_next                   },
+    {"pcall",                   luaB_pcall                  },
+    {"pcallwithenv",            luaB_pcallwithenv           },
+    {"print",                   luaB_print                  },
+    {"rawequal",                luaB_rawequal               },
+    {"rawget",                  luaB_rawget                 },
+    {"rawset",                  luaB_rawset                 },
+    {"scrub",                   luaB_scrub                  },
+    {"securecall",              luaB_securecall             },
+    {"securecallfunction",      luaB_securecallfunction     },
+    {"securecallmethod",        luaB_securecallmethod       },
+    {"securecopy",              luaB_securecopy             },
+    {"secureexecuterange",      luaB_secureexecuterange     },
+    {"select",                  luaB_select                 },
+    {"seterrorhandler",         luaB_seterrorhandler        },
+    {"setfenv",                 luaB_setfenv                },
+    {"setmetatable",            luaB_setmetatable           },
+    {"SwapToGlobalEnvironment", luaB_swaptoglobalenvironment},
+    {"tonumber",                luaB_tonumber               },
+    {"tostring",                luaB_tostring               },
+    {"type",                    luaB_type                   },
+    {"unpack",                  luaB_unpack                 },
+    {"xpcall",                  luaB_xpcall                 },
     /* clang-format off */
     { NULL, NULL },
     /* clang-format on */

@@ -22,6 +22,19 @@ int wowless_impl_stub_nobubblewrap(lua_State *L) {
   return lua_gettop(L);
 }
 
+/*
+ * Runs a nowrap impl (upvalue 2) after its genusage checks: a direct C call,
+ * in this frame. Only valid for a C function that uses no upvalues, since
+ * lua_upvalueindex would see this closure's upvalues instead of its own.
+ */
+int wowless_stdlib_stub(lua_State *L) {
+  lua_CFunction f = lua_tocfunction(L, lua_upvalueindex(2));
+  if (f == nullptr || lua_getupvalue(L, lua_upvalueindex(2), 1) != nullptr) {
+    return luaL_error(L, "wowless_stdlib_stub: impl is not a C function without upvalues");
+  }
+  return f(L);
+}
+
 static void load_impl_data(lua_State *L, const struct wowless_impl_data *d) {
   if (luaL_loadbuffer(L, d->impl, d->impl_len, d->chunkname) != 0) {
     lua_error(L);

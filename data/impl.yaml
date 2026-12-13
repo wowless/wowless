@@ -299,6 +299,8 @@ debugstack:
   stdlib: debugstack
 difftime:
   stdlib: difftime
+dumpobject:
+  stdlib: dumpobject
 EnumerateFrames:
   impl:
     modules:
@@ -487,6 +489,8 @@ IsPublicBuild:
   impl:
 issecure:
   stdlib: issecure
+issecurevalue:
+  stdlib: issecurevalue
 issecurevariable:
   stdlib: issecurevariable
 IsTestBuild:
@@ -504,6 +508,8 @@ loadstring:
   stdlib: loadstring
 loadstring_untainted:
   stdlib: loadstring_untainted
+mapvalues:
+  stdlib: mapvalues
 math.abs:
   stdlib: math.abs
 math.acos:
@@ -516,6 +522,8 @@ math.atan2:
   stdlib: math.atan2
 math.ceil:
   stdlib: math.ceil
+math.clamp:
+  stdlib: math.clamp
 math.cos:
   stdlib: math.cos
 math.cosh:
@@ -530,8 +538,16 @@ math.fmod:
   stdlib: math.fmod
 math.frexp:
   stdlib: math.frexp
+math.isfinite:
+  stdlib: math.isfinite
+math.isinf:
+  stdlib: math.isinf
+math.isnan:
+  stdlib: math.isnan
 math.ldexp:
   stdlib: math.ldexp
+math.lerp:
+  stdlib: math.lerp
 math.log:
   stdlib: math.log
 math.log10:
@@ -542,12 +558,22 @@ math.min:
   stdlib: math.min
 math.modf:
   stdlib: math.modf
+math.normalize:
+  stdlib: math.normalize
 math.pow:
   stdlib: math.pow
 math.rad:
   stdlib: math.rad
 math.random:
   stdlib: math.random
+math.remap:
+  stdlib: math.remap
+math.round:
+  stdlib: math.round
+math.saturate:
+  stdlib: math.saturate
+math.sign:
+  stdlib: math.sign
 math.sin:
   stdlib: math.sin
 math.sinh:
@@ -558,6 +584,8 @@ math.tan:
   stdlib: math.tan
 math.tanh:
   stdlib: math.tanh
+math.wrap:
+  stdlib: math.wrap
 Mixin:
   luadelegate:
     module: wowless.mixin
@@ -602,15 +630,13 @@ secretwrap:
 securecall:
   stdlib: securecall
 securecallfunction:
-  luadelegate:
-    module: wowless.secure
-    nowrap: true
+  stdlib: securecallfunction
 securecallmethod:
-  luadelegate:
-    module: wowless.secure
-    nowrap: true
+  stdlib: securecallmethod
 SecureCmdOptionParse:
   impl:
+securecopy:
+  stdlib: securecopy
 secureexecuterange:
   stdlib: secureexecuterange
 secureget:
@@ -641,6 +667,10 @@ string.byte:
   stdlib: string.byte
 string.char:
   stdlib: string.char
+string.contains:
+  stdlib: string.contains
+string.endswith:
+  stdlib: string.endswith
 string.find:
   stdlib: string.find
 string.format:
@@ -657,18 +687,24 @@ string.len:
   stdlib: string.len
 string.lower:
   stdlib: string.lower
+string.ltrim:
+  stdlib: string.ltrim
 string.match:
   stdlib: string.match
 string.rep:
   stdlib: string.rep
 string.reverse:
   stdlib: string.reverse
+string.rtrim:
+  stdlib: string.rtrim
 string.split:
   delegate: strsplit
+string.startswith:
+  stdlib: string.startswith
 string.sub:
   stdlib: string.sub
 string.trim:
-  stdlib: strtrim
+  stdlib: string.trim
 string.upper:
   stdlib: string.upper
 strjoin:
@@ -685,35 +721,49 @@ SwapToGlobalEnvironment:
 table.concat:
   stdlib: table.concat
 table.contains:
-  native: true
+  stdlib: table.contains
 table.count:
   impl:
 table.count.single:
-  impl:
+  stdlib: table.count
+table.create:
+  stdlib: table.create
 table.foreach:
   stdlib: table.foreach
 table.foreachi:
   stdlib: table.foreachi
+table.freeze:
+  stdlib: table.freeze
 table.getcountinfo:
-  impl:
+  stdlib: table.getcountinfo
 table.getn:
   stdlib: table.getn
+table.indexof:
+  stdlib: table.indexof
 table.insert:
   stdlib: table.insert
+table.isempty:
+  stdlib: table.isempty
+table.isfrozen:
+  stdlib: table.isfrozen
 table.keys:
-  native: true
+  stdlib: table.keys
 table.maxn:
   stdlib: table.maxn
 table.remove:
   stdlib: table.remove
 table.removemulti:
   stdlib: table.removemulti
+table.removeunordered:
+  stdlib: table.removeunordered
 table.removevalue:
-  native: true
+  stdlib: table.removevalue
 table.setn:
   stdlib: table.setn
 table.sort:
   stdlib: table.sort
+table.values:
+  stdlib: table.values
 table.wipe:
   stdlib: table.wipe
 time:

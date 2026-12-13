@@ -8,12 +8,20 @@
 -- debug APIs that don't exist.
 --
 
--- luacheck: globals forceinsecure hooksecurefunc issecure issecurevariable
+-- luacheck: globals forceinsecure hooksecurefunc issecure issecurevalue issecurevariable
 -- luacheck: globals loadstring_untainted securecall securecallfunction
 -- luacheck: globals geterrorhandler seterrorhandler
+-- luacheck: globals GetGlobalEnvironment GetCurrentEnvironment
+-- luacheck: globals IsInGlobalEnvironment SwapToGlobalEnvironment
 -- luacheck: globals strsplit strsplittable secureexecuterange
 -- luacheck: globals pcallwithenv debuglocals debugstack
 -- luacheck: globals variable globalfoo bar CreateFrame
+-- luacheck: globals bit.mod
+-- luacheck: globals date
+-- luacheck: globals dumpobject mapvalues Mixin CreateFromMixins securecallmethod
+-- luacheck: globals table.freeze table.isfrozen table.count table.wipe
+-- luacheck: globals securecopy
+-- luacheck: globals TestFrameUserdata
 
 local case = _G.case
   or function(name, func)
@@ -32,6 +40,79 @@ local case = _G.case
       olderrhandler(err)
     end
   end
+
+case('issecurevalue: Reports security and taint source', function()
+  local values = {}
+
+  securecall(function()
+    values.secure = {}
+    forceinsecure()
+    values.tainted = {}
+  end)
+
+  securecall(function()
+    local isSecure, taint = issecurevalue(values.secure)
+    assert(isSecure, 'expected a secure value to be reported as secure')
+    assert(taint == nil, 'expected a secure value to have no taint source')
+
+    isSecure, taint = issecurevalue(values.tainted)
+    assert(not isSecure, 'expected a tainted value to be reported as insecure')
+    assert(type(taint) == 'string', 'expected a tainted value to include its taint source')
+  end)
+end)
+
+case('issecurevalue: Reports false when called insecurely', function()
+  local result = securecall(function()
+    forceinsecure()
+    return issecurevalue('secure')
+  end)
+
+  assert(result == false, 'expected an insecure call to report false')
+end)
+
+case('GetGlobalEnvironment: Returns the thread global environment', function()
+  assert(GetGlobalEnvironment() == getfenv(0), 'expected the thread global environment')
+end)
+
+case('GetCurrentEnvironment: Returns the caller environment', function()
+  local expectedEnvironment = {}
+  local getCurrentEnvironment = GetCurrentEnvironment
+  local getEnvironment = setfenv(function()
+    return getCurrentEnvironment()
+  end, expectedEnvironment)
+
+  assert(getEnvironment() == expectedEnvironment, 'expected the caller environment')
+end)
+
+case('IsInGlobalEnvironment: Detects the caller environment', function()
+  assert(IsInGlobalEnvironment(), 'expected the global environment to be detected')
+
+  local isInGlobalEnvironment = IsInGlobalEnvironment
+  local getEnvironmentStatus = setfenv(function()
+    return isInGlobalEnvironment()
+  end, {})
+
+  assert(not getEnvironmentStatus(), 'expected a non-global environment to be detected')
+end)
+
+case('SwapToGlobalEnvironment: Swaps the caller environment', function()
+  local swapToGlobalEnvironment = SwapToGlobalEnvironment
+  local getEnvironment = setfenv(function()
+    swapToGlobalEnvironment()
+    return getfenv(1)
+  end, {})
+
+  assert(getEnvironment() == GetGlobalEnvironment(), 'expected the caller environment to be global')
+end)
+
+case('SwapToGlobalEnvironment: Rejects a tainted caller', function()
+  local success = securecall(function()
+    forceinsecure()
+    return pcall(SwapToGlobalEnvironment)
+  end)
+
+  assert(not success, 'expected a tainted caller to be rejected')
+end)
 
 -- This test verifies that the MOVE operation correctly results in a tainted
 -- assignment if the context is insecure.
@@ -1032,6 +1113,593 @@ case('setfenv: Taint caller environment with C call', function()
   assert(issecure(), 'expected to return from \'main\' securely')
 end)
 
+case('table.contains: reports usage for a non-table argument', function()
+  local ok, err = pcall(table.contains, 42)
+  assert(not ok)
+  assert(err == 'bad argument #1 to \'?\' (Usage: local containsValue = table.contains(table [, value]))', err)
+end)
+
+case('table.count: reports usage for a non-table argument', function()
+  local ok, err = pcall(table.count, 42)
+  assert(not ok)
+  assert(err == 'bad argument #1 to \'?\' (Usage: local count = table.count(table))', err)
+end)
+
+case('table.getcountinfo: reports usage for a non-table argument', function()
+  local ok, err = pcall(table.getcountinfo, 42)
+  assert(not ok)
+  assert(
+    err
+      == 'bad argument #1 to \'?\' (Usage: local numEntries, numPositiveIntegerKeys, '
+        .. 'maxPositiveIntegerKey = table.getcountinfo(table))',
+    err
+  )
+end)
+
+case('table.keys: reports usage for a non-table argument', function()
+  local ok, err = pcall(table.keys, 42)
+  assert(not ok)
+  assert(err == 'bad argument #1 to \'?\' (Usage: local keys = table.keys(table))', err)
+end)
+
+case('table.removevalue: reports usage for a non-table argument', function()
+  local ok, err = pcall(table.removevalue, 42)
+  assert(not ok)
+  assert(err == 'bad argument #1 to \'?\' (Usage: local removedCount = table.removevalue(table [, value]))', err)
+end)
+
+case('table.contains: searches all table values', function()
+  assert(table.contains({ first = 'alpha', [4] = 'beta' }, 'beta'))
+  assert(not table.contains({ first = 'alpha', [4] = 'beta' }, 'missing'))
+end)
+
+case('table.count: counts array and non-array entries', function()
+  assert(table.count({ 'alpha', 'beta', named = 'gamma' }) == 3)
+  assert(table.count({}) == 0)
+end)
+
+case('table.create: returns an empty table', function()
+  local created = table.create(3, 2)
+  assert(type(created) == 'table')
+  assert(next(created) == nil)
+end)
+
+case('table.freeze: returns the supplied table and preserves reads', function()
+  local values = { 'alpha', named = 'beta' }
+  assert(table.isfrozen(values) == false)
+  assert(table.freeze(values) == values)
+  assert(table.isfrozen(values) == true)
+  assert(table.freeze(values) == values)
+  assert(table.isfrozen(values) == true)
+  assert(values[1] == 'alpha' and values.named == 'beta')
+  assert(rawget(values, 'named') == 'beta')
+  assert(#values == 1)
+  assert(table.count(values) == 2)
+end)
+
+case('table.freeze: rejects ordinary writes without changing contents', function()
+  local values = table.freeze({ 'alpha', named = 'beta' })
+  local writes = {
+    function()
+      values[1] = 'changed'
+    end,
+    function()
+      values.named = 'changed'
+    end,
+    function()
+      values[2] = 'new'
+    end,
+    function()
+      values.missing = 'new'
+    end,
+    function()
+      values.named = nil
+    end,
+    function()
+      values.named = 'beta'
+    end,
+    function()
+      values.missing = nil
+    end,
+  }
+
+  for index, write in ipairs(writes) do
+    assert(not pcall(write), 'expected frozen write ' .. index .. ' to fail')
+    assert(values[1] == 'alpha' and values.named == 'beta')
+    assert(values[2] == nil and values.missing == nil)
+    assert(table.count(values) == 2)
+  end
+end)
+
+case('table.freeze: rejects raw writes even with __newindex', function()
+  local calls = 0
+  local values = setmetatable({ 'alpha', named = 'beta' }, {
+    __newindex = function()
+      calls = calls + 1
+    end,
+  })
+  table.freeze(values)
+
+  for _, key in ipairs({ 1, 2, 'named', 'missing' }) do
+    assert(not pcall(rawset, values, key, 'changed'))
+    assert(not pcall(rawset, values, key, nil))
+  end
+
+  assert(calls == 0)
+  assert(values[1] == 'alpha' and values.named == 'beta')
+  assert(values[2] == nil and values.missing == nil)
+  assert(table.count(values) == 2)
+end)
+
+case('table.freeze: forwards existing and missing keys to __newindex function', function()
+  local calls = {}
+  local values = setmetatable({ 'alpha', named = 'beta' }, {
+    __newindex = function(object, key, value)
+      calls[#calls + 1] = { object = object, key = key, value = value }
+    end,
+  })
+  table.freeze(values)
+  values[1] = 'changed'
+  values.named = 'changed'
+  values.missing = 'new'
+  values.named = nil
+
+  assert(#calls == 4)
+  assert(calls[1].object == values and calls[1].key == 1 and calls[1].value == 'changed')
+  assert(calls[2].object == values and calls[2].key == 'named' and calls[2].value == 'changed')
+  assert(calls[3].object == values and calls[3].key == 'missing' and calls[3].value == 'new')
+  assert(calls[4].object == values and calls[4].key == 'named' and calls[4].value == nil)
+  assert(values[1] == 'alpha' and values.named == 'beta')
+  assert(rawget(values, 'missing') == nil)
+end)
+
+case('table.freeze: forwards existing and missing keys to __newindex table', function()
+  local store = { named = 'old' }
+  local values = setmetatable({ 'alpha', named = 'beta' }, { __newindex = store })
+  table.freeze(values)
+  values[1] = 'changed'
+  values.named = 'changed'
+  values.missing = 'new'
+
+  assert(store[1] == 'changed' and store.named == 'changed' and store.missing == 'new')
+  values.named = nil
+  assert(store.named == nil)
+  assert(values[1] == 'alpha' and values.named == 'beta')
+  assert(rawget(values, 'missing') == nil)
+end)
+
+case('table.freeze: prevents metatable replacement and removal', function()
+  local metatable = {}
+  local values = table.freeze(setmetatable({}, metatable))
+  assert(getmetatable(values) == metatable)
+  assert(not pcall(setmetatable, values, {}))
+  assert(not pcall(setmetatable, values, nil))
+  local ok, result = pcall(setmetatable, values, metatable)
+  assert(not ok)
+  assert(string.find(result, 'attempted to replace metatable of a frozen table', 1, true))
+  assert(getmetatable(values) == metatable)
+
+  local plain = table.freeze({})
+  assert(not pcall(setmetatable, plain, {}))
+  assert(getmetatable(plain) == nil)
+end)
+
+case('table.freeze: weak values can still be collected', function()
+  local values = setmetatable({}, { __mode = 'v' })
+  do
+    local arrayValue, namedValue = {}, {}
+    values[1], values.named = arrayValue, namedValue
+    table.freeze(values)
+    assert(values[1] == arrayValue and values.named == namedValue)
+  end
+
+  collectgarbage('collect')
+  collectgarbage('collect')
+  assert(table.isfrozen(values) == true)
+  assert(values[1] == nil and values.named == nil)
+end)
+
+case('table.freeze: forwards writes through __newindex added after freezing', function()
+  local store = {}
+  local metatable = {}
+  local values = table.freeze(setmetatable({ named = 'original' }, metatable))
+  metatable.__newindex = store
+  values.named = 'changed'
+  assert(store.named == 'changed')
+  assert(values.named == 'original')
+end)
+
+case('table.freeze: wipe permits empty tables and rejects populated tables without forwarding', function()
+  for _, populated in ipairs({ false, true }) do
+    for _, forwarding in ipairs({ false, true }) do
+      local calls = 0
+      local values = populated and { 'alpha', named = 'beta' } or {}
+      if forwarding then
+        setmetatable(values, {
+          __newindex = function()
+            calls = calls + 1
+          end,
+        })
+      end
+      table.freeze(values)
+      local ok, result = pcall(table.wipe, values)
+      assert(ok == not populated)
+      if populated then
+        assert(string.find(result, 'attempted to perform indexed assignment on a frozen table', 1, true))
+        assert(values[1] == 'alpha' and values.named == 'beta')
+        assert(table.count(values) == 2)
+      else
+        assert(result == values)
+        assert(next(values) == nil)
+      end
+      assert(calls == 0)
+      assert(table.isfrozen(values) == true)
+    end
+  end
+end)
+
+case('table.freeze: insert rejects empty and populated frozen tables', function()
+  for _, populated in ipairs({ false, true }) do
+    local values = table.freeze(populated and { 'beta', 'alpha' } or {})
+    local ok, result = pcall(table.insert, values, 'new')
+    assert(not ok)
+    assert(string.find(result, 'attempted to perform indexed assignment on a frozen table', 1, true))
+    if populated then
+      assert(values[1] == 'beta' and values[2] == 'alpha' and #values == 2)
+    else
+      assert(next(values) == nil)
+    end
+    assert(table.isfrozen(values) == true)
+  end
+end)
+
+case('table.indexof: returns the first matching array index', function()
+  assert(table.indexof({ 'alpha', 'beta', 'alpha' }, 'alpha') == 1)
+  assert(table.indexof({ 'alpha', 'beta', 'gamma' }, 'missing') == nil)
+end)
+
+case('table.indexof: returns one nil when the value is not found', function()
+  assert(select('#', table.indexof({ 'alpha', 'beta' }, 'missing')) == 1)
+  assert(select('#', table.indexof({}, 'missing')) == 1)
+  assert(select('#', table.indexof({ 'alpha', nil, 'gamma' }, 'gamma')) == 1)
+end)
+
+case('table.keys: returns all keys', function()
+  local keys = table.keys({ alpha = 1, [4] = 2 })
+  local foundAlpha, foundFour
+  for _, key in ipairs(keys) do
+    foundAlpha = foundAlpha or key == 'alpha'
+    foundFour = foundFour or key == 4
+  end
+  assert(#keys == 2)
+  assert(foundAlpha and foundFour)
+end)
+
+case('table.getcountinfo: reports entry and positive integer key counts', function()
+  local entries, positiveIntegerKeys, maxPositiveIntegerKey =
+    table.getcountinfo({ [1] = 'one', [3] = 'three', [2.5] = 'fraction', named = 'value' })
+  assert(entries == 4)
+  assert(positiveIntegerKeys == 2)
+  assert(maxPositiveIntegerKey == 3)
+
+  entries, positiveIntegerKeys, maxPositiveIntegerKey = table.getcountinfo({})
+  assert(entries == 0 and positiveIntegerKeys == 0 and maxPositiveIntegerKey == 0)
+end)
+
+case('table.values: returns all values', function()
+  local values = table.values({ alpha = 'one', [4] = 'four' })
+  local foundOne, foundFour
+  for _, value in ipairs(values) do
+    foundOne = foundOne or value == 'one'
+    foundFour = foundFour or value == 'four'
+  end
+  assert(#values == 2)
+  assert(foundOne and foundFour)
+end)
+
+case('table.isempty: reports whether a table has entries', function()
+  assert(table.isempty({}))
+  assert(not table.isempty({ value = false }))
+end)
+
+case('table.removeunordered: removes an indexed value', function()
+  local values = { 'alpha', 'beta', 'gamma' }
+  assert(table.removeunordered(values, 2) == 'beta')
+  assert(#values == 2)
+  assert(values[1] == 'alpha' and values[2] == 'gamma')
+end)
+
+case('table.removevalue: removes all matching array values', function()
+  local values = { 'remove', 'keep', 'remove', 'remove', 'last' }
+  assert(table.removevalue(values, 'remove') == 3)
+  assert(#values == 2)
+  assert(values[1] == 'keep' and values[2] == 'last')
+end)
+
+case('dumpobject: invokes the __dump metamethod', function()
+  local object = setmetatable({}, {
+    __dump = function(value)
+      assert(type(value) == 'table')
+      return 'dumped'
+    end,
+  })
+
+  assert(dumpobject(object) == 'dumped')
+end)
+
+case('mapvalues: maps each supplied value', function()
+  local first, second = mapvalues(function(value)
+    return value * 2
+  end, 3, 5)
+  assert(first == 6 and second == 10)
+end)
+
+case('Mixin: copies mixin fields onto and returns the object', function()
+  local object = { original = true }
+  local result = Mixin(object, { first = 'one' }, { second = 'two' })
+
+  assert(result == object)
+  assert(result.original and result.first == 'one' and result.second == 'two')
+end)
+
+case('CreateFromMixins: creates an object from mixins', function()
+  local object = CreateFromMixins({ first = 'one' }, { second = 'two' })
+
+  assert(type(object) == 'table')
+  assert(object.first == 'one' and object.second == 'two')
+end)
+
+case('securecallmethod: invokes a raw method and returns its results', function()
+  local object = {
+    value = 5,
+    add = function(self, amount)
+      return self.value + amount, 'done'
+    end,
+  }
+
+  local value, status = securecallmethod(object, 'add', 3)
+  assert(value == 8 and status == 'done')
+end)
+
+case('securecallmethod: callee does not taint caller', function()
+  local object = {
+    run = function()
+      forceinsecure()
+      assert(not issecure())
+    end,
+  }
+
+  securecallmethod(object, 'run')
+  assert(issecure())
+end)
+
+case('securecallmethod: method lookup does not taint caller', function()
+  local object = {}
+  local function run()
+    assert(not issecure())
+  end
+
+  securecall(function()
+    forceinsecure()
+    local method = run
+    object.run = method
+  end)
+
+  assert(not issecurevariable(object, 'run'))
+  assert(issecure())
+  securecallmethod(object, 'run')
+  assert(issecure())
+end)
+
+case('securecallmethod: ignores methods inherited through __index', function()
+  local object = setmetatable({}, {
+    __index = {
+      run = function()
+        return true
+      end,
+    },
+  })
+
+  local origerrorhandler = geterrorhandler()
+  local lasterror
+
+  seterrorhandler(function(err)
+    lasterror = err
+  end)
+  local resultCount = select('#', securecallmethod(object, 'run'))
+  seterrorhandler(origerrorhandler)
+
+  assert(resultCount == 0)
+  assert(type(lasterror) == 'string', 'expected an error reported through the global error handler')
+  assert(string.find(lasterror, 'attempt to call a nil value', 1, true), lasterror)
+end)
+
+case('math.clamp: clamps to an inclusive range', function()
+  assert(math.clamp(5, 0, 10) == 5)
+  assert(math.clamp(-5, 0, 10) == 0)
+  assert(math.clamp(15, 0, 10) == 10)
+end)
+
+case('math.clamp: returns maximum when minimum exceeds it', function()
+  assert(math.clamp(0, 100, 50) == 50)
+end)
+
+case('math.huge: equals positive infinity from division by zero', function()
+  assert(math.huge == 1 / 0, 'expected \'math.huge\' to be positive infinity')
+end)
+
+case('math.isfinite: rejects infinity and NaN', function()
+  local nan = -math.sin(math.huge)
+  assert(math.isfinite(1))
+  assert(not math.isfinite(math.huge))
+  assert(not math.isfinite(nan))
+end)
+
+case('math.isinf: recognizes positive and negative infinity', function()
+  assert(math.isinf(math.huge))
+  assert(math.isinf(-math.huge))
+  assert(not math.isinf(1))
+end)
+
+case('math.isnan: recognizes NaN', function()
+  assert(math.isnan(-math.sin(math.huge)))
+  assert(not math.isnan(1))
+end)
+
+case('math.lerp: interpolates and extrapolates', function()
+  assert(math.lerp(10, 20, 0.25) == 12.5)
+  assert(math.lerp(10, 20, 2) == 30)
+end)
+
+case('math.normalize: maps a range to relative positions', function()
+  assert(math.normalize(15, 10, 20) == 0.5)
+  assert(math.normalize(5, 10, 20) == -0.5)
+end)
+
+case('math.remap: maps between ranges and extrapolates', function()
+  assert(math.remap(5, 0, 10, 20, 40) == 30)
+  assert(math.remap(15, 0, 10, 20, 40) == 50)
+end)
+
+case('math.round: rounds halfway values away from zero', function()
+  assert(math.round(1.5) == 2)
+  assert(math.round(-1.5) == -2)
+  assert(math.round(125, -1) == 130)
+end)
+
+case('math.saturate: clamps to the unit range', function()
+  assert(math.saturate(-1) == 0)
+  assert(math.saturate(0.5) == 0.5)
+  assert(math.saturate(2) == 1)
+end)
+
+case('math.sign: returns the sign of a value', function()
+  assert(math.sign(-5) == -1)
+  assert(math.sign(0) == 0)
+  assert(math.sign(5) == 1)
+end)
+
+case('math.wrap: wraps into a half-open range', function()
+  assert(math.wrap(370, 0, 360) == 10)
+  assert(math.wrap(-10, 0, 360) == 350)
+  assert(math.wrap(360, 0, 360) == 0)
+  assert(math.wrap(7, 7, 7) == 7)
+end)
+
+case('string.ltrim: removes specified characters from the start', function()
+  assert(string.ltrim(' \t--value-- ', ' \t-') == 'value-- ')
+  assert(string.ltrim('value', 'x') == 'value')
+end)
+
+case('string.rtrim: removes specified characters from the end', function()
+  assert(string.rtrim(' --value-- \t', ' \t-') == ' --value')
+  assert(string.rtrim('value', 'x') == 'value')
+end)
+
+case('string.trim: removes specified characters from both ends', function()
+  assert(string.trim(' \t--value-- \t', ' \t-') == 'value')
+  assert(string.trim('value', 'x') == 'value')
+end)
+
+case('string.contains: searches for a literal substring', function()
+  assert(string.contains('a.b.c', '.'))
+  assert(not string.contains('a.b.c', '%'))
+end)
+
+case('string.endswith: checks the suffix', function()
+  assert(string.endswith('hello/world', 'world'))
+  assert(not string.endswith('hello/world', 'World'))
+end)
+
+case('string.startswith: checks the prefix', function()
+  assert(string.startswith('hello/world', 'hello'))
+  assert(not string.startswith('hello/world', 'Hello'))
+end)
+
+case('string.trim: handles null bytes', function()
+  assert(string.trim('\000 alpha \000', '\000 ') == 'alpha')
+  assert(string.ltrim('\000 alpha \000', '\000 ') == 'alpha \000')
+  assert(string.rtrim('\000 alpha \000', '\000 ') == '\000 alpha')
+  assert(string.trim(' \000alpha\000 ', ' ') == '\000alpha\000')
+end)
+
+case('string.join: validates the separator', function()
+  local ok, err = pcall(string.join)
+  assert(not ok)
+  assert(err == 'bad argument #1 to \'?\' (string expected, got no value)', err)
+
+  ok, err = pcall(string.join, nil, 'alpha', 'beta')
+  assert(not ok)
+  assert(err == 'bad argument #1 to \'?\' (string expected, got nil)', err)
+
+  assert(string.join(42, 'alpha', 'beta', 'gamma') == 'alpha42beta42gamma')
+end)
+
+case('string.join: separator only returns an empty string', function()
+  assert(string.join(',') == '')
+  assert(select('#', string.join(',')) == 1)
+end)
+
+case('string.join: returns one value unchanged', function()
+  assert(string.join(',', 42) == 42)
+  assert(select('#', string.join(',', 42)) == 1)
+  assert(string.join(',', nil) == nil)
+  assert(select('#', string.join(',', nil)) == 1)
+end)
+
+case('string.join: joins strings and numbers', function()
+  assert(string.join(',', 'alpha', 42, -7, 1.5, 'beta') == 'alpha,42,-7,1.5,beta')
+  assert(select('#', string.join(',', 'alpha', 42, -7, 1.5, 'beta')) == 1)
+  assert(string.join('', 42, -7, 1.5) == '42-71.5')
+end)
+
+case('string.join: stack overflow depends on the separator', function()
+  local pieces = {}
+  for i = 1, 7997 do
+    pieces[i] = ''
+  end
+  assert(string.join('', '', '', '', '', '', '', '', '', '', unpack(pieces)) == '')
+  local ok, err = pcall(function()
+    return string.join(',', '', '', '', '', '', '', '', '', '', unpack(pieces))
+  end)
+  assert(not ok)
+  -- Exact error message differs in-game. Not aiming for 100% compat here.
+  assert(string.find(err, '[Ss]tack overflow'), err)
+end)
+
+case('string.join: trailing nil raises a concatenation error', function()
+  local ok, err = pcall(string.join, ',', 'a', nil)
+  assert(not ok)
+  assert(err == 'attempt to concatenate a nil value', err)
+end)
+
+case('string.join: preserves null bytes in separators and pieces', function()
+  assert(string.join(',\000/', 'alpha', 'beta', 'gamma') == 'alpha,\000/beta,\000/gamma')
+  assert(string.join(',', 'alpha\000beta', 'gamma\000delta') == 'alpha\000beta,gamma\000delta')
+end)
+
+case('string.join: invokes __concat for first and interior pieces', function()
+  local value = setmetatable({}, {
+    __concat = function(left, right)
+      assert(type(left) == 'table' and type(right) == 'string')
+      return 'concatenated'
+    end,
+  })
+  assert(string.join(',', value, 'alpha') == 'concatenated')
+  assert(string.join(',', 'alpha', value, 'beta') == 'alpha,concatenated')
+end)
+
+case('string.join: invokes __concat for the last piece', function()
+  local value = setmetatable({}, {
+    __concat = function(left, right)
+      assert(type(left) == 'string' and type(right) == 'table')
+      return 'concatenated'
+    end,
+  })
+
+  assert(string.join(',', 'alpha', value) == 'alphaconcatenated')
+end)
+
 -- This test verifies that the "%d" and "%i" format specifier matches reference
 -- behavior where not supplying a value to be formatted doesn't trigger errors.
 case('string.format: Missing parameters', function()
@@ -1343,6 +2011,197 @@ case('secureexecuterange: cannot return values', function()
   assert(select('#', secureexecuterange({ 1, 2, 3 }, exec) == 0))
 end)
 
+case('securecopy: returns one unchanged primitive value', function()
+  for _, value in ipairs({ false, true, 0, -12.5, '', 'hello' }) do
+    assert(select('#', securecopy(value)) == 1, 'expected one return for ' .. tostring(value))
+    assert(securecopy(value) == value, 'expected unchanged primitive ' .. tostring(value))
+  end
+end)
+
+case('securecopy: returns one nil for an explicit or omitted value', function()
+  assert(select('#', securecopy(nil)) == 1, 'expected one nil return')
+  assert(securecopy(nil) == nil, 'expected nil copy')
+  assert(select('#', securecopy()) == 1, 'expected one nil return')
+  assert(securecopy() == nil, 'expected nil copy')
+end)
+
+case('securecopy: deep-copies array, sparse and named entries independently', function()
+  local source = { 'first', [4] = false, nested = { value = 42 } }
+  local copy = securecopy(source)
+  assert(type(copy) == 'table' and copy ~= source, 'expected a new root table')
+  assert(copy[1] == 'first' and copy[2] == nil and copy[4] == false, 'expected preserved sparse entries')
+  assert(copy.nested ~= source.nested and copy.nested.value == 42, 'expected a new nested table')
+  assert(table.count(copy) == 3 and table.count(copy.nested) == 1, 'expected no additional entries')
+  assert(select('#', securecopy(source)) == 1, 'expected exactly one table return')
+  copy.nested.value = 99
+  copy[1] = 'changed'
+  assert(source.nested.value == 42 and source[1] == 'first', 'copy writes must not change the source')
+  source.nested.extra = true
+  assert(copy.nested.extra == nil, 'source writes must not change the copy')
+end)
+
+case('securecopy: preserves shared tables within each copy, not across calls', function()
+  local shared = { value = 42 }
+  local source = { first = shared, second = shared }
+  local copy = securecopy(source)
+  local other = securecopy(source)
+  assert(copy ~= source and copy.first ~= shared, 'expected new tables')
+  assert(copy.first == copy.second, 'expected shared table identity')
+  assert(other ~= copy and other.first ~= copy.first, 'expected a separate graph per call')
+  copy.first.value = 99
+  assert(copy.second.value == 99 and shared.value == 42 and other.first.value == 42)
+end)
+
+case('securecopy: preserves self and mutual cycles', function()
+  local source = { child = {} }
+  source.self = source
+  source.child.parent = source
+  local copy = securecopy(source)
+  assert(copy ~= source and copy.child ~= source.child, 'expected new tables')
+  assert(copy.self == copy, 'expected copied self reference')
+  assert(copy.child.parent == copy, 'expected copied mutual cycle')
+end)
+
+case('securecopy: copies table keys using the same graph memo as values', function()
+  local key = { value = 42 }
+  local source = { key = key, [key] = key }
+  source[source] = source
+  local copy = securecopy(source)
+  assert(copy.key ~= key and copy.key.value == 42, 'expected copied table key')
+  assert(rawget(copy, key) == nil, 'expected no original table key')
+  assert(rawget(copy, copy.key) == copy.key, 'expected key/value alias to survive')
+  assert(rawget(copy, copy) == copy, 'expected root key/value alias to survive')
+  assert(table.count(copy) == 3, 'expected all three entries')
+end)
+
+case('securecopy: copies raw entries without source metamethods or metatables', function()
+  local calls = 0
+  local function UnexpectedMetamethod()
+    calls = calls + 1
+    error('securecopy invoked a source metamethod')
+  end
+  local source = setmetatable({ value = 42 }, {
+    __index = UnexpectedMetamethod,
+    __newindex = UnexpectedMetamethod,
+    __eq = UnexpectedMetamethod,
+    __metatable = 'protected',
+  })
+  local copy = securecopy(source)
+  assert(calls == 0, 'expected no metamethod calls')
+  assert(getmetatable(copy) == nil, 'expected no copied metatable')
+  assert(rawget(copy, 'value') == 42 and table.count(copy) == 1, 'expected only raw entries')
+  copy.extra = true
+  assert(calls == 0 and rawget(source, 'extra') == nil, 'expected independent ordinary writes')
+  assert(getmetatable(source) == 'protected', 'expected source metatable to be unchanged')
+end)
+
+case('securecopy: frozen tables produce mutable copies', function()
+  local source = table.freeze({ nested = table.freeze({ value = 42 }) })
+  local copy = securecopy(source)
+  assert(not table.isfrozen(copy) and not table.isfrozen(copy.nested), 'expected unfrozen copies')
+  copy.nested.value = 99
+  copy.extra = true
+  assert(source.nested.value == 42 and source.extra == nil, 'expected unchanged frozen source')
+end)
+
+case('securecopy: wrappers forward argument and result identity with embedded nils', function()
+  forceinsecure()
+  local calls = 0
+  local value = {}
+  local function Original(...)
+    calls = calls + 1
+    assert(select('#', ...) == 3, 'expected all three arguments')
+    local first, second, third = ...
+    assert(rawequal(first, value) and second == nil and third == false, 'expected unchanged arguments')
+    return first, nil, third
+  end
+  local copy = securecopy(Original)
+  assert(type(copy) == 'function', 'expected a callable copy')
+  assert(calls == 0, 'copying must not invoke the function')
+  local function CheckReturns(...)
+    assert(select('#', ...) == 3, 'expected all three returns')
+    local first, second, third = ...
+    assert(rawequal(first, value) and second == nil and third == false, 'expected unchanged returns')
+  end
+  CheckReturns(copy(value, nil, false))
+  CheckReturns(copy(value, nil, false))
+  assert(calls == 2, 'expected one call to the original per wrapper invocation')
+end)
+
+case('securecopy: wrappers preserve zero and trailing-nil return arity', function()
+  forceinsecure()
+  local function NoReturns(...)
+    assert(select('#', ...) == 0, 'expected zero arguments')
+  end
+  local function TrailingNil(...)
+    assert(select('#', ...) == 2, 'expected trailing nil argument to be preserved')
+    local first, second = ...
+    assert(first == 42 and second == nil)
+    return first, nil
+  end
+  assert(select('#', securecopy(NoReturns)()) == 0, 'expected zero returns')
+  assert(select('#', securecopy(TrailingNil)(42, nil)) == 2, 'expected trailing nil return')
+end)
+
+case('securecopy: wrapper errors propagate with original error identity', function()
+  forceinsecure()
+  local marker = {}
+  local function Throw()
+    error(marker)
+  end
+  local ok, result = pcall(securecopy(Throw))
+  assert(not ok, 'expected wrapper error to propagate')
+  assert(rawequal(result, marker), 'expected original error object')
+end)
+
+case('securecopy: functions are wrapped separately for each key and value occurrence', function()
+  forceinsecure()
+  local function Original()
+    return 42
+  end
+  local copy = securecopy({ Original, Original, [Original] = Original })
+  local key
+  for entry in pairs(copy) do
+    if type(entry) == 'function' then
+      key = entry
+    end
+  end
+  assert(type(key) == 'function' and not rawequal(key, Original), 'expected wrapped function key')
+  local wrappers = { copy[1], copy[2], key, copy[key] }
+  for index = 1, 4 do
+    local wrapper = wrappers[index]
+    assert(type(wrapper) == 'function' and not rawequal(wrapper, Original), 'expected wrapped function')
+    assert(wrapper() == 42, 'expected callable wrapper')
+    for other = 1, index - 1 do
+      assert(not rawequal(wrapper, wrappers[other]), 'expected separate wrappers per occurrence')
+    end
+  end
+  assert(table.count(copy) == 3 and rawget(copy, Original) == nil)
+end)
+
+case('securecopy: disabling wrapping preserves function identity in keys and values', function()
+  forceinsecure()
+  local function Original()
+    return 42
+  end
+  local options = { wrapUntrustedFunctions = false }
+  assert(rawequal(securecopy(Original, options), Original), 'expected original function when disabled')
+  local copy = securecopy({ first = Original, second = Original, [Original] = Original }, options)
+  assert(rawequal(copy.first, Original) and rawequal(copy.second, Original))
+  assert(rawequal(rawget(copy, Original), Original), 'expected original function key and value')
+end)
+
+case('securecopy: preserves ordinary userdata and thread identity', function()
+  local userdata = newproxy(false)
+  local thread = coroutine.create(function() end)
+  for _, value in ipairs({ userdata, thread }) do
+    assert(rawequal(securecopy(value), value), 'expected original ' .. type(value))
+    local copy = securecopy({ [value] = value })
+    assert(rawequal(rawget(copy, value), value), 'expected original key and value')
+  end
+  assert(coroutine.status(thread) == 'suspended', 'copying must not resume the thread')
+end)
+
 -- This test verifies that hooksecurefunc calls both functions in the expected
 -- order; original first, then posthook.
 case('hooksecurefunc: calls both functions in-order', function()
@@ -1514,6 +2373,12 @@ case('loadstring: taints caller', function()
   assert(not issecure())
 end)
 
+case('loadstring: skips leading UTF-8 BOM', function()
+  local func, err = loadstring('\239\187\191return 1')
+  assert(func, err)
+  assert(func() == 1)
+end)
+
 -- This test verifies that loadstring_untainted does not taint the caller.
 case('loadstring_untainted: does not taint caller', function()
   assert(issecure())
@@ -1558,10 +2423,7 @@ case('seterrorhandler: replaces \'*\' source with object names', function()
   if CreateFrame then
     frame = CreateFrame('Frame', 'TestFrame')
   else
-    frame = { [0] = newproxy(true) }
-    getmetatable(frame[0]).__name = function()
-      return 'TestFrame'
-    end
+    frame = { [0] = assert(TestFrameUserdata) }
   end
 
   seterrorhandler(function(err)
@@ -1581,7 +2443,6 @@ case('seterrorhandler: ignores \'*\' source if first local is not a named object
   local lasterror
 
   local fakeframe = { [0] = newproxy(true) }
-  getmetatable(fakeframe[0]).__name = nil
 
   seterrorhandler(function(err)
     lasterror = err
@@ -1761,6 +2622,99 @@ case('pcallwithenv: calls erroring function and returns error', function()
   assert(string.find(res[2], 'test error'), 'expected \'pcallwithenv\' to return an error string')
 end)
 
+case('date: empty format raises a format-length error', function()
+  local ok, err = pcall(date, '')
+  assert(not ok, 'expected \'date("")\' to raise an error')
+  assert(string.find(err, '\'date\' format too long', 1, true), tostring(err))
+end)
+
+case('date: UTC prefix alone raises a format-length error', function()
+  local ok, err = pcall(date, '!')
+  assert(not ok, 'expected \'date("!")\' to raise an error')
+  assert(string.find(err, '\'date\' format too long', 1, true), tostring(err))
+end)
+
+case('date: literal text and escaped percent do not depend on the clock', function()
+  local result = date('literal %% text')
+  assert(result == 'literal % text', 'unexpected literal-format result: ' .. tostring(result))
+end)
+
+case('date: formats an explicit UTC timestamp on leap day', function()
+  local result = date('!%Y-%m-%d %H:%M:%S', 951827696)
+  assert(result == '2000-02-29 12:34:56', 'unexpected UTC-format result: ' .. tostring(result))
+end)
+
+case('date: returns calendar fields for an explicit UTC timestamp', function()
+  local result = date('!*t', 951827696)
+  assert(type(result) == 'table', 'expected \'date("!*t", ...)\' to return a table')
+  assert(result.year == 2000, 'unexpected year: ' .. tostring(result.year))
+  assert(result.month == 2, 'unexpected month: ' .. tostring(result.month))
+  assert(result.day == 29, 'unexpected day: ' .. tostring(result.day))
+  assert(result.hour == 12, 'unexpected hour: ' .. tostring(result.hour))
+  assert(result.min == 34, 'unexpected minute: ' .. tostring(result.min))
+  assert(result.sec == 56, 'unexpected second: ' .. tostring(result.sec))
+  assert(result.wday == 3, 'expected Tuesday to have weekday index 3: ' .. tostring(result.wday))
+  assert(result.yday == 60, 'expected leap day to have year-day index 60: ' .. tostring(result.yday))
+  assert(result.isdst == false, 'expected UTC to have no daylight saving: ' .. tostring(result.isdst))
+end)
+
+case('string.lower: converts ASCII letters to lowercase', function()
+  assert(string.lower('AbC') == 'abc', 'expected lowercase ASCII letters')
+end)
+
+case('string.lower: discards malformed UTF-8 bytes', function()
+  assert(string.lower('A\255B') == 'ab', 'expected malformed byte to be discarded')
+end)
+
+case('string.lower: discards truncated UTF-8 sequences', function()
+  assert(string.lower('A\195') == 'a', 'expected truncated sequence to be discarded')
+end)
+
+case('string.lower: stops at an embedded NUL', function()
+  assert(string.lower('A\0B') == 'a', 'expected conversion to stop at the first NUL')
+end)
+
+case('string.upper: converts ASCII letters to uppercase', function()
+  assert(string.upper('AbC') == 'ABC', 'expected uppercase ASCII letters')
+end)
+
+case('string.upper: discards malformed UTF-8 bytes', function()
+  assert(string.upper('a\255b') == 'AB', 'expected malformed byte to be discarded')
+end)
+
+case('string.upper: discards truncated UTF-8 sequences', function()
+  assert(string.upper('a\195') == 'A', 'expected truncated sequence to be discarded')
+end)
+
+case('string.upper: stops at an embedded NUL', function()
+  assert(string.upper('a\0b') == 'A', 'expected conversion to stop at the first NUL')
+end)
+
+case('string.upper: leaves dotless i unchanged', function()
+  assert(string.upper('\196\177') == '\196\177', 'expected dotless i to remain unchanged')
+end)
+
+case('bit.mod: zero divisor returns infinity', function()
+  assert(bit.mod(5, 0) == math.huge, 'expected \'bit.mod(5, 0)\' to return infinity')
+end)
+
+case('bit.mod: fractional divisors that truncate to zero return their reciprocal', function()
+  assert(bit.mod(5, 0.5) == 2, 'expected \'bit.mod(5, 0.5)\' to return 2')
+  assert(bit.mod(5, -0.5) == -2, 'expected \'bit.mod(5, -0.5)\' to return -2')
+  assert(bit.mod(5, 0.9) == 1 / 0.9, 'expected \'bit.mod(5, 0.9)\' to return its divisor\'s reciprocal')
+end)
+
+case('bit.mod: nonzero integer divisor returns remainder', function()
+  assert(bit.mod(17, 5) == 2, 'expected \'bit.mod(17, 5)\' to return 2')
+end)
+
+-- Elune-only: this can crash in-game with a divide-by-zero exception.
+if _G.case then
+  case('bit.mod: signed division overflow safely returns zero', function()
+    assert(bit.mod(-2147483648, -1) == 0, 'expected \'bit.mod(-2147483648, -1)\' to return 0')
+  end)
+end
+
 -- This test verifies recent changes made in 10.1 that allow 'debuglocals'
 -- to be called anywhere outside of a global error handler (yay!).
 case('debuglocals: can be called anywhere', function()
@@ -1770,17 +2724,13 @@ end)
 -- This test verifies that changes made in patch 10.2.0 now prevent the use of
 -- NaN values as table keys, as is consistent with a stock build of Lua where
 -- math optimizations are disabled.
---
--- This test is currently disabled as -ffast-math doesn't allow fpclassify
--- to work properly.
---
--- case("tables: nan cannot be used as a table key", function()
---     local function nantest()
---         local tbl = {}
---         tbl[0/0] = true
---     end
+case('tables: nan cannot be used as a table key', function()
+  local function nantest()
+    local tbl = {} -- luacheck: ignore 241 (only the assignment matters)
+    tbl[-math.sin(math.huge)] = true
+  end
 
---     local ok, err = pcall(nantest)
---     assert(not ok, "expected 'nantest' call to fail")
---     assert(string.find(err, "table index is NaN"), "expected 'nantest' call to fail because table index is a NaN")
--- end)
+  local ok, err = pcall(nantest)
+  assert(not ok, 'expected \'nantest\' call to fail')
+  assert(string.find(err, 'table index is NaN'), 'expected \'nantest\' call to fail because table index is a NaN')
+end)

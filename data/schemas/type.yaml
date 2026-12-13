@@ -9,15 +9,18 @@ type:
       ref:
         schema: enums
     FileAsset: tag
+    finitenumber: tag
     function: tag
     gender: tag
     hlist: tag
+    int32: tag
     luaobject:
       ref:
         schema: luaobjects
     nil: tag
     number: tag
     oneornil: tag
+    strictnumber: tag
     string: tag
     stringenum:
       ref:
