@@ -390,6 +390,9 @@ return function(
   end
 
   local xmllang = {
+    -- TODO wire up AddAccessRestrictions once something depends on it; for
+    -- now this just keeps the tag from being flagged as unimplemented.
+    accessrestrictions = function() end,
     anchor = function(_, anchor, parent)
       local point = anchor.attr.point or 'TOPLEFT'
       local relativeTo

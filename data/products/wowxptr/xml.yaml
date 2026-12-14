@@ -18,6 +18,16 @@ AbsValue:
   attributes:
     val:
       type: number
+AccessRestriction:
+  attributes:
+    restriction:
+      required: true
+      type:
+        enum: ScriptObjectAccessRestriction
+AccessRestrictions:
+  contents:
+    tags:
+      AccessRestriction:
 Actor:
   attributes:
     mixin:
@@ -633,6 +643,7 @@ Frame:
       type: boolean
   contents:
     tags:
+      AccessRestrictions:
       Animations:
       Attributes:
       ForbiddenAspects:
