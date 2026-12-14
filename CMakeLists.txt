@@ -1408,7 +1408,7 @@ add_custom_command(
 set(d ${CMAKE_CURRENT_BINARY_DIR}/eluneaddon/EluneTest)
 file(MAKE_DIRECTORY ${d})
 set(eluneaddon_outs)
-foreach(f case.lua EluneTest.toc)
+foreach(f case.lua check.lua EluneTest.toc)
   set(out ${d}/${f})
   list(APPEND eluneaddon_outs ${out})
   add_custom_command(

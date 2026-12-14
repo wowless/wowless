@@ -1,3 +1,5 @@
+local _, G = ...
+
 _G.EluneScriptcaseFailures = {}
 
 -- Case name prefixes that name a category of behavior rather than an API.
@@ -21,7 +23,8 @@ local function isabsentapi(name)
   return value == nil
 end
 
--- Cases that also depend on behavior some clients do not share.
+-- Cases that also depend on behavior some clients do not share. check.lua
+-- asserts each one names a loaded case.
 local inapplicable = {
   -- Some clients lack string.ltrim and string.rtrim.
   ['string.trim: handles null bytes'] = function()
@@ -33,7 +36,13 @@ local inapplicable = {
   end,
 }
 
+G.inapplicable = inapplicable
+
+-- Every case name seen, skipped or not.
+G.seen = {}
+
 _G.case = function(name, func)
+  G.seen[name] = true
   if isabsentapi(name) or inapplicable[name] and inapplicable[name]() then
     return
   end
