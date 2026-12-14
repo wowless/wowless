@@ -6,6 +6,8 @@ C_ChatInfo.PerformEmote:
   type: lookup
 C_ClassTalents.GetTraitTreeForSpec:
   type: lookup
+C_ClassTalents.GetTraitTreeForSpec_Forever:
+  type: lookup
 C_Covenants.GetCovenantData:
   table: true
   type: lookup
@@ -57,6 +59,8 @@ C_Texture.GetAtlasInfo_11_1_5:
     UiTextureAtlasMember: UiTextureAtlasElementID
   type: lookup
 C_Traits.GetConfigInfo:
+  type: lookup
+C_Traits.GetConfigInfo_Forever:
   type: lookup
 C_Traits.GetNodeInfo:
   type: lookup

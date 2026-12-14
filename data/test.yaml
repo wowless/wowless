@@ -1,3 +1,5 @@
+C_ClassTalents.GetTraitTreeForSpec_Forever:
+  C_ClassTalents.GetTraitTreeForSpec_Forever:
 C_CovenantSanctumUI.GetRenownLevels:
   C_Covenants.GetCovenantIDs:
   C_CovenantSanctumUI.GetRenownLevels:
@@ -26,6 +28,10 @@ C_SpecializationInfo.GetSpecializationInfo:
   C_SpecializationInfo.GetSpecializationInfo:
 C_Timer.NewTimer:
   C_Timer.NewTimer:
+C_Traits.GetConfigInfo_Forever:
+  C_ClassTalents.GetActiveConfigID:
+  C_ClassTalents.GetTraitTreeForSpec_Forever:
+  C_Traits.GetConfigInfo_Forever:
 ClassicExpansionAtLeast:
   ClassicExpansionAtLeast:
 ClassicTalents:

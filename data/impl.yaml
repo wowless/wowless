@@ -47,6 +47,8 @@ C_ClassTalents.GetTraitTreeForSpec:
   impl:
     sqls:
     - C_ClassTalents.GetTraitTreeForSpec
+C_ClassTalents.GetTraitTreeForSpec_Forever:
+  directsqlornil: C_ClassTalents.GetTraitTreeForSpec_Forever
 C_ClassTalents.InitializeViewLoadout:
   impl:
     modules:
@@ -210,6 +212,14 @@ C_Traits.GetConfigInfo:
       units:
     sqls:
     - C_Traits.GetConfigInfo
+C_Traits.GetConfigInfo_Forever:
+  impl:
+    modules:
+      datalua:
+      talents:
+      units:
+    sqls:
+    - C_Traits.GetConfigInfo_Forever
 C_Traits.GetNodeInfo:
   impl:
     modules:

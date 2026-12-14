@@ -5620,7 +5620,7 @@ C_ClassTalents.GetStarterBuildActive:
   - name: isActive
     type: boolean
 C_ClassTalents.GetTraitTreeForSpec:
-  impl: C_ClassTalents.GetTraitTreeForSpec
+  impl: C_ClassTalents.GetTraitTreeForSpec_Forever
   inputs:
   - name: specID
     type: number
@@ -30575,7 +30575,7 @@ C_Traits.GetConfigIDByTreeID:
     type: number
   stubnothing: true
 C_Traits.GetConfigInfo:
-  impl: C_Traits.GetConfigInfo
+  impl: C_Traits.GetConfigInfo_Forever
   inputs:
   - name: configID
     type: number
