@@ -1284,6 +1284,29 @@ RadialProgress:
   extends: Animation
   impl:
     uiobject: RadialProgress
+RadialProgressBar:
+  attributes:
+    barfillpercent:
+      impl:
+        method: SetRadialProgressBarPercent
+      type: number
+    endoffset:
+      impl:
+        method: SetRadialProgressBarEndOffset
+      type: number
+    feather:
+      impl:
+        method: SetRadialProgressBarFeather
+      type: number
+    reverse:
+      impl:
+        method: SetRadialProgressBarReverse
+      type: boolean
+    startoffset:
+      impl:
+        method: SetRadialProgressBarStartOffset
+      type: number
+  impl: transparent
 Rect:
   attributes:
     llx:
@@ -1558,6 +1581,7 @@ Texture:
     tags:
       Animations:
       Gradient:
+      RadialProgressBar:
       TexCoords:
   extends: LayoutFrame
   impl:

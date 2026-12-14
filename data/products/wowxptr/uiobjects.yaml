@@ -8906,6 +8906,21 @@ TextureBase:
     maskName:
       nilable: true
       type: string
+    radialProgressBarEndOffset:
+      init: 0
+      type: number
+    radialProgressBarFeather:
+      init: 0
+      type: number
+    radialProgressBarPercent:
+      init: 1
+      type: number
+    radialProgressBarReverse:
+      init: false
+      type: boolean
+    radialProgressBarStartOffset:
+      init: 0
+      type: number
     texelSnappingBias:
       init: 0.3
       type: number
@@ -8979,26 +8994,41 @@ TextureBase:
       - name: tiling
         type: boolean
     GetRadialProgressBarEndOffset:
+      impl:
+        getter:
+        - name: radialProgressBarEndOffset
       inputs:
       outputs:
       - name: offset
         type: number
     GetRadialProgressBarFeather:
+      impl:
+        getter:
+        - name: radialProgressBarFeather
       inputs:
       outputs:
       - name: feather
         type: number
     GetRadialProgressBarPercent:
+      impl:
+        getter:
+        - name: radialProgressBarPercent
       inputs:
       outputs:
       - name: percent
         type: number
     GetRadialProgressBarReverse:
+      impl:
+        getter:
+        - name: radialProgressBarReverse
       inputs:
       outputs:
       - name: reverse
         type: boolean
     GetRadialProgressBarStartOffset:
+      impl:
+        getter:
+        - name: radialProgressBarStartOffset
       inputs:
       outputs:
       - name: offset
@@ -9228,26 +9258,41 @@ TextureBase:
         type: string
       outputs:
     SetRadialProgressBarEndOffset:
+      impl:
+        setter:
+        - name: radialProgressBarEndOffset
       inputs:
       - name: offset
         type: number
       outputs:
     SetRadialProgressBarFeather:
+      impl:
+        setter:
+        - name: radialProgressBarFeather
       inputs:
       - name: feather
         type: number
       outputs:
     SetRadialProgressBarPercent:
+      impl:
+        setter:
+        - name: radialProgressBarPercent
       inputs:
       - name: percent
         type: number
       outputs:
     SetRadialProgressBarReverse:
+      impl:
+        setter:
+        - name: radialProgressBarReverse
       inputs:
       - name: reverse
         type: boolean
       outputs:
     SetRadialProgressBarStartOffset:
+      impl:
+        setter:
+        - name: radialProgressBarStartOffset
       inputs:
       - name: offset
         type: number

@@ -844,7 +844,7 @@ return function(
         for k, v in pairs(e.attr) do
           local attr = xmlimpls[e.type].attrs[k]
           if attr then
-            mixin(ctxmix, processAttr(ctx, attr, nil, v))
+            mixin(ctxmix, processAttr(ctx, attr, parent, v))
           end
         end
         loadElements(ctxmix, e.kids, parent)
