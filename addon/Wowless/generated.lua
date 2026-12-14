@@ -94,6 +94,9 @@ G.testsuite.generated = function()
           int32 = function()
             return 1
           end,
+          nominalfinitenumber = function()
+            return 1
+          end,
           number = function()
             return 1
           end,
@@ -114,6 +117,9 @@ G.testsuite.generated = function()
           int32 = function()
             return {}
           end,
+          nominalfinitenumber = function()
+            return {}
+          end,
           number = function()
             return {}
           end,
@@ -127,12 +133,17 @@ G.testsuite.generated = function()
             return 42
           end,
         }
+        -- Not 0 / 0: the wowxptr client raises "Division by zero" there.
+        local nan = math.huge - math.huge
         -- Numbers outside what these types accept.
         local outofrange = {
+          finitenumber = {
+            inf = math.huge,
+            nan = nan,
+          },
           int32 = {
             inf = math.huge,
-            -- Not 0 / 0: the wowxptr client raises "Division by zero" there.
-            nan = math.huge - math.huge,
+            nan = nan,
             toobig = 2 ^ 31,
           },
         }

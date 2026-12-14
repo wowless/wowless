@@ -41373,7 +41373,7 @@ math.sign:
   impl: math.sign
   inputs:
   - name: value
-    type: finitenumber
+    type: nominalfinitenumber
   outputs:
   - name: sign
     type: number
@@ -41392,11 +41392,11 @@ math.wrap:
   impl: math.wrap
   inputs:
   - name: value
-    type: finitenumber
+    type: nominalfinitenumber
   - name: minimum
-    type: finitenumber
+    type: nominalfinitenumber
   - name: maximum
-    type: finitenumber
+    type: nominalfinitenumber
   outputs:
   - name: wrapped
     type: number

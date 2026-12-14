@@ -18,6 +18,7 @@ type:
       ref:
         schema: luaobjects
     nil: tag
+    nominalfinitenumber: tag
     number: tag
     oneornil: tag
     strictnumber: tag

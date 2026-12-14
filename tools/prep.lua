@@ -576,6 +576,7 @@ cinputtypes = {
     end
   end,
   number = simple_cinputtype('number'),
+  nominalfinitenumber = simple_cinputtype('nominalfinitenumber'),
   strictnumber = simple_cinputtype('strictnumber'),
   string = simple_cinputtype('string'),
   stringenum = function(name)
@@ -1142,6 +1143,7 @@ end
 local genusagedetails = {
   finitenumber = 'must be a finite number',
   int32 = 'outside of expected range -2147483648 to 2147483647',
+  nominalfinitenumber = 'must be a finite number',
 }
 
 -- Emits the argument checks of a genusage API: an argument that fails its

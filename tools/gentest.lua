@@ -94,6 +94,7 @@ local genusagetypes = {
   any = {},
   finitenumber = { detail = 'must be a finite number' },
   int32 = { detail = 'outside of expected range -2147483648 to 2147483647' },
+  nominalfinitenumber = { detail = 'must be a finite number' },
   number = {},
   strictnumber = {},
   string = {},

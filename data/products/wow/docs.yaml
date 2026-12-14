@@ -196,21 +196,21 @@ lies:
       - type:
           _change:
             from: number
-            to: finitenumber
+            to: nominalfinitenumber
     math.wrap:
       inputs:
       - type:
           _change:
             from: number
-            to: finitenumber
+            to: nominalfinitenumber
       - type:
           _change:
             from: number
-            to: finitenumber
+            to: nominalfinitenumber
       - type:
           _change:
             from: number
-            to: finitenumber
+            to: nominalfinitenumber
     RegisterEventCallback:
       outputs:
         _add:

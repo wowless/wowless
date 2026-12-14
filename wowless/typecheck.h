@@ -48,12 +48,18 @@ static inline bool wowless_isnilablestrictnumber(lua_State *L, int idx) {
 }
 
 /*
- * A number or a string convertible to one, like number; the type only
- * selects the client's "must be a finite number" usage text. The client
- * accepts infinities and NaN here.
+ * elune's float classification, from elune/liblua/llimits.c, which is built
+ * without -ffast-math. Under -ffast-math, which wowless is built with, the
+ * compiler may assume every number is finite and fold a local check to true.
+ */
+extern "C" int luai_numisfinite(lua_Number value);
+
+/*
+ * A number, or a string convertible to one, that is finite. A failure gets
+ * the client's "must be a finite number" usage text.
  */
 static inline bool wowless_isfinitenumber(lua_State *L, int idx) {
-  return lua_isnumber(L, idx);
+  return lua_isnumber(L, idx) && luai_numisfinite(lua_tonumber(L, idx));
 }
 
 static inline bool wowless_isnilablefinitenumber(lua_State *L, int idx) {
@@ -61,11 +67,17 @@ static inline bool wowless_isnilablefinitenumber(lua_State *L, int idx) {
 }
 
 /*
- * elune's float classification, from elune/liblua/llimits.c, which is built
- * without -ffast-math. Under -ffast-math, which wowless is built with, the
- * compiler may assume every number is finite and fold a local check to true.
+ * A number or a string convertible to one, like number, including infinities
+ * and NaN: some clients check these arguments with the "must be a finite
+ * number" usage text but accept non-finite numbers.
  */
-extern "C" int luai_numisfinite(lua_Number value);
+static inline bool wowless_isnominalfinitenumber(lua_State *L, int idx) {
+  return lua_isnumber(L, idx);
+}
+
+static inline bool wowless_isnilablenominalfinitenumber(lua_State *L, int idx) {
+  return lua_isnoneornil(L, idx) || wowless_isnominalfinitenumber(L, idx);
+}
 
 /*
  * A number, or a string convertible to one, that is finite and in the int32
