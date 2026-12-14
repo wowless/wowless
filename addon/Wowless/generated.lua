@@ -131,7 +131,8 @@ G.testsuite.generated = function()
         local outofrange = {
           int32 = {
             inf = math.huge,
-            nan = 0 / 0,
+            -- Not 0 / 0: the wowxptr client raises "Division by zero" there.
+            nan = math.huge - math.huge,
             toobig = 2 ^ 31,
           },
         }
