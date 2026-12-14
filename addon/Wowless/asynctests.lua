@@ -119,6 +119,24 @@ G.asynctests = {
     t = G.retn(1, _G.C_Timer.NewTimer(0, cb))
     t.foo = 'bar'
   end,
+  ['C_Timer.NewTicker without iterations repeats until cancelled'] = function(done)
+    local count = 0
+    local ticker
+    ticker = _G.C_Timer.NewTicker(0, function()
+      count = count + 1
+      if count == 2 then
+        ticker:Cancel()
+        -- A ticker that kept running would tick again in the next two frames.
+        _G.C_Timer.After(0, function()
+          _G.C_Timer.After(0, function()
+            done(function()
+              assertEquals(2, count)
+            end)
+          end)
+        end)
+      end
+    end)
+  end,
   ['C_Timer state not shared'] = function(done)
     local count = 5
     local cb = _G.C_FunctionContainers.CreateCallback(function()

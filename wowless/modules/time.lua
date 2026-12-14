@@ -44,7 +44,7 @@ return function(funtainer, log, luaobjects)
       newTicker(seconds, callback, 1)
     end,
     ['C_Timer.NewTicker'] = function(seconds, callback, iterations)
-      return newTicker(seconds, callback, iterations or 1)
+      return newTicker(seconds, callback, iterations or math.huge)
     end,
     ['C_Timer.NewTimer'] = function(seconds, callback)
       return newTicker(seconds, callback, 1)
