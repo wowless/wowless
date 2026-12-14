@@ -89,6 +89,7 @@ modules:
     rawset: true
   units:
     lastnames: true
+    spec: 1491
 runner:
   implicitgodframes: true
   skip_bindings:

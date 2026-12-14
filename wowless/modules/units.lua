@@ -10,11 +10,11 @@ return function(datalua)
     name = 'Unitname',
     race = 2, -- Orc
     sex = 2, -- Male
-    spec = 71, -- Arms
+    spec = cfg.spec,
   }
   return {
     GetLootSpecialization = function()
-      return player.spec
+      return 0
     end,
     GetUnit = function(unit)
       return unit:lower() == 'player' and player or nil

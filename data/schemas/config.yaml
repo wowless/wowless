@@ -60,6 +60,8 @@ type:
               record:
                 lastnames:
                   type: flag
+                spec:
+                  type: number
     runner:
       type:
         record:

@@ -88,6 +88,8 @@ addon:
 modules:
   parentkey:
     rawset: true
+  units:
+    spec: 71
 runner:
   implicitgodframes: true
   skip_bindings:
