@@ -11501,6 +11501,7 @@ C_LFGInfo.IsGroupFinderEnabled:
   inputs:
   outputs:
   - name: enabled
+    stub: true
     type: boolean
 C_LFGInfo.IsInLFGFollowerDungeon:
   inputs:
@@ -11782,6 +11783,7 @@ C_LFGList.GetPremadeGroupFinderStyle:
   inputs:
   outputs:
   - name: style
+    stub: 2
     type:
       enum: PremadeGroupFinderStyle
 C_LFGList.GetRoleCheckInfo:
