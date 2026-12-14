@@ -27806,6 +27806,9 @@ C_StoreSecure.GetProductList:
   inputs:
   outputs:
 C_StoreSecure.GetProducts:
+  outputs:
+  - name: products
+    type: table
 C_StoreSecure.GetPurchaseList:
 C_StoreSecure.GetRealmList:
 C_StoreSecure.GetUnrevokedBoostInfo:

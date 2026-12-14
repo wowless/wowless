@@ -60,6 +60,7 @@ modules:
   units:
     spec: 71
 runner:
+  clicks: true
   skip_bindings:
     TOGGLECOLLECTIONSWARDROBE: requires better implementation of transmog slots
   skip_events:
