@@ -87,6 +87,112 @@ G.testsuite.sync = function()
       return checkStateMachine(states, transitions, 'normal')
     end,
 
+    ['button clicks'] = function()
+      -- Returns a button whose PreClick, OnClick and PostClick log their
+      -- arguments, and that log.
+      local function logged(objtype)
+        local b = CreateFrame(objtype or 'Button')
+        local log = {}
+        for _, script in ipairs({ 'PreClick', 'OnClick', 'PostClick' }) do
+          b:SetScript(script, function(_, button, down)
+            table.insert(log, script .. ' ' .. tostring(button) .. ' ' .. tostring(down))
+          end)
+        end
+        return b, log
+      end
+      local function all(button, down)
+        local args = ' ' .. button .. ' ' .. tostring(down)
+        return 'PreClick' .. args .. ', OnClick' .. args .. ', PostClick' .. args
+      end
+      return {
+        args = function()
+          local b, log = logged()
+          check0(b:Click('RightButton', true))
+          assertEquals(all('RightButton', true), table.concat(log, ', '))
+          check1('NORMAL', b:GetButtonState())
+        end,
+        checkbutton = function()
+          local b = CreateFrame('CheckButton')
+          local checked = {}
+          for _, script in ipairs({ 'PreClick', 'OnClick', 'PostClick' }) do
+            b:SetScript(script, function(self)
+              table.insert(checked, script .. ' ' .. tostring(self:GetChecked()))
+            end)
+          end
+          b:Click()
+          b:Click()
+          assertEquals(
+            'PreClick true, OnClick true, PostClick true, PreClick false, OnClick false, PostClick false',
+            table.concat(checked, ', ')
+          )
+          check1(false, b:GetChecked())
+        end,
+        disabled = function()
+          local b, log = logged()
+          b:Disable()
+          check0(b:Click())
+          assertEquals('', table.concat(log, ', '))
+          check1('DISABLED', b:GetButtonState())
+        end,
+        disabledcheckbutton = function()
+          local b, log = logged('CheckButton')
+          b:Disable()
+          b:Click()
+          check1(true, b:GetChecked())
+          assertEquals('', table.concat(log, ', '))
+        end,
+        error = function()
+          local b, log = logged()
+          b:SetScript('PreClick', function()
+            table.insert(log, 'PreClick')
+            error('preclick error', 0)
+          end)
+          local errors = {}
+          local oldHandler = geterrorhandler()
+          seterrorhandler(function(e)
+            table.insert(errors, e)
+          end)
+          b:Click()
+          b:Click()
+          seterrorhandler(oldHandler)
+          local click = 'PreClick, OnClick LeftButton false, PostClick LeftButton false'
+          assertEquals(click .. ', ' .. click, table.concat(log, ', '))
+          assertEquals('preclick error, preclick error', table.concat(errors, ', '))
+        end,
+        hidden = function()
+          local b, log = logged()
+          b:Hide()
+          check0(b:Click())
+          assertEquals(all('LeftButton', false), table.concat(log, ', '))
+        end,
+        nested = function()
+          local b = CreateFrame('Button')
+          local log = {}
+          b:SetScript('OnClick', function(self, button)
+            table.insert(log, button)
+            if button == 'LeftButton' then
+              self:Click('RightButton')
+            end
+          end)
+          b:Click()
+          assertEquals('LeftButton', table.concat(log, ', '))
+        end,
+        pushed = function()
+          local b, log = logged()
+          b:SetButtonState('PUSHED')
+          check0(b:Click())
+          assertEquals(all('LeftButton', false), table.concat(log, ', '))
+          check1('PUSHED', b:GetButtonState())
+        end,
+        unregistered = function()
+          local b, log = logged()
+          b:RegisterForClicks('RightButtonDown')
+          check0(b:Click())
+          assertEquals(all('LeftButton', false), table.concat(log, ', '))
+        end,
+      }
+    end,
+
     ['button text'] = function()
       local f = CreateFrame('Button')
       local g = CreateFrame('Button')

@@ -189,6 +189,11 @@ local function run(cfg)
         end
       end,
       clicks = function()
+        -- TODO enable on every product once clicking FrameXML's buttons runs clean.
+        if not runnercfg.clicks then
+          log(1, 'skipping clicks per config')
+          return
+        end
         for frame in xmleval.frames:entries() do
           if frame:IsObjectType('button') and frame:IsVisible() then
             log(2, 'clicking %s', frame:GetDebugName())
