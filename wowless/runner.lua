@@ -280,7 +280,7 @@ local function run(cfg)
         for i = 1, 12 do
           NextFrame(math.pow(2, i))
         end
-        for _ = 1, 10 do
+        for _ = 1, 20 do
           NextFrame(0.1)
         end
       end,
