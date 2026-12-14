@@ -95,6 +95,10 @@ runner:
   skip_bindings:
     TOGGLECOLLECTIONSWARDROBE: requires better implementation of transmog slots
   skip_events:
+    CHALLENGE_MODE_COMPLETED: handler needs Blizzard_ChallengesUI, which has AllowLoadGameType
+      standard, mists
+    CHALLENGE_MODE_KEYSTONE_RECEPTABLE_OPEN: handler needs Blizzard_ChallengesUI,
+      which has AllowLoadGameType standard, mists
     PERKS_PROGRAM_OPEN: needs C_ModelInfo.GetModelSceneInfoByID implemented
     RAF_REWARD_CLAIM_FAILED: numAffordableRewards never set
     REMIX_ARTIFACT_UPDATE: appears to require timerunning, fails in RemixArtifactTutorialUI
