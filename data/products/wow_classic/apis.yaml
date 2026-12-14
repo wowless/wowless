@@ -23033,15 +23033,15 @@ GetBillingTimeRested:
   - name: billingTimeRested
     type: number
 GetBinding:
+  impl: GetBinding
   inputs:
   - name: index
     type: number
   outputs:
   - name: command
-    stub: MOVEFORWARD
     type: string
   - name: category
-    stub: BINDING_HEADER_MOVEMENT
+    nilable: true
     type: string
   - name: key
     type: string
@@ -25056,8 +25056,10 @@ GetNumBattlegroundTypes:
   outputs:
   - type: number
 GetNumBindings:
+  impl: GetNumBindings
   outputs:
-  - type: number
+  - name: numBindings
+    type: number
 GetNumBuybackItems:
   inputs:
   outputs:

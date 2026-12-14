@@ -5,7 +5,7 @@ local mixin = util.mixin
 local readFile = util.readfile
 
 return function(
-  bindingsmodule,
+  bindings,
   cstubs,
   datalua,
   envmodule,
@@ -81,7 +81,6 @@ return function(
 
   local brokenScript = scripts.brokenScript
   local parseXml = xml
-  local bindings = bindingsmodule.bindings
   local securemixins = {}
   local xmlimpls = datalua.xmlimpls
 
@@ -863,9 +862,34 @@ return function(
       elseif e.type == 'binding' then -- TODO do this another way
         -- TODO interpret all binding attributes
         if not e.attr.debug then -- TODO support debug bindings
-          -- The client's chunkname for bindings is not known.
-          local bfn = string.rep('\n', e.line - 1) .. 'return function(keystate) ' .. e.text .. ' end'
-          bindings[e.attr.name] = assert(loadstr(bfn, '@' .. ctx.filename, ctx.taint))()
+          local name = e.attr.name
+          if bindings.HasBinding(name) then
+            QueueOperationError(
+              ('Binding %s was attempted to be loaded more than once. Source: %s'):format(name, ctx.filename)
+            )
+          else
+            -- The client names a body's chunk after the binding, with line numbers
+            -- counting from the text sans leading space. A compile error goes to
+            -- the error handler and is also reported as a load message.
+            local bodyfn
+            if e.text then
+              local chunk, err =
+                loadstr('return function(keystate) ' .. e.text:match('^%s*(.*)$') .. ' end', name, ctx.taint)
+              if chunk then
+                bodyfn = chunk()
+              else
+                errorhandler.ReportError(ctx.taint, err)
+                QueueOperationLuaError(err)
+              end
+            end
+            bindings.AddBinding({
+              category = e.attr.category,
+              fn = bodyfn,
+              header = e.attr.header,
+              name = name,
+              runonup = e.attr.runonup,
+            })
+          end
         end
       elseif e.type == 'fontfamily' then -- TODO do this another way
         local font = e.kids[1].kids[1]

@@ -163,20 +163,28 @@ local function run(cfg)
         local skip = runnercfg.skip_bindings or {}
         local bindings = modules.bindings.bindings
         if cfg.dir then
+          local names = {}
+          for _, b in ipairs(bindings) do
+            names[b.name] = true
+          end
           for name in pairs(skip) do
             CallSafely(function()
-              assert(bindings[name], 'missing skip_bindings ' .. name)
+              assert(names[name], 'missing skip_bindings ' .. name)
             end)
           end
         end
-        for name, fn in sorted(bindings) do
-          if skip[name] then
-            log(2, 'skipping binding %s per config', name)
-            skip[name] = nil
-          else
-            log(2, 'firing binding %s', name)
-            CallSandbox(fn, 'down')
-            CallSandbox(fn, 'up')
+        -- Fire each binding with a body as a key press. A CLICK binding's
+        -- native click is not modeled yet.
+        for _, b in ipairs(bindings) do
+          if skip[b.name] then
+            log(2, 'skipping binding %s per config', b.name)
+            skip[b.name] = nil
+          elseif b.fn then
+            log(2, 'firing binding %s', b.name)
+            CallSandbox(b.fn, 'down')
+            if b.runonup then
+              CallSandbox(b.fn, 'up')
+            end
           end
         end
       end,

@@ -1,0 +1,12 @@
+<Bindings>
+  <Binding name="WOWLESSBINDINGS_NOBODY" header="WOWLESSBINDINGS" category="ADDONS"/>
+  <Binding name="WOWLESSBINDINGS_BODY" category="ADDONS">WowlessBindingsLog('body', keystate)</Binding>
+  <Binding name="WOWLESSBINDINGS_RUNONUP" runOnUp="true" category="ADDONS">WowlessBindingsLog('runonup', keystate)</Binding>
+  <Binding name="CLICK WowlessBindingsA:LeftButton" category="ADDONS"/>
+  <Binding name="CLICK WowlessBindingsB:LeftButton" category="ADDONS">this is not lua</Binding>
+  <Binding name="WOWLESSBINDINGS_BAD" category="ADDONS">
+    local x = 1
+    this is not lua
+  </Binding>
+  <Binding name="WOWLESSBINDINGS_BODY" header="WOWLESSBINDINGS_AGAIN" category="WOWLESSBINDINGS_AGAIN">this is not lua either</Binding>
+</Bindings>

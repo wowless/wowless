@@ -80,6 +80,9 @@ GetAddOnInterfaceVersion:
   GetAddOnInterfaceVersion:
 GetAddOnMetadata:
   GetAddOnMetadata:
+GetBinding:
+  GetBinding:
+  GetNumBindings:
 GetBuildInfo_10_1:
   GetBuildInfo_10_1:
 GetBuildInfo_1_15_0:

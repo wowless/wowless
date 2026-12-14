@@ -818,6 +818,29 @@ G.testsuite.chunknames = function()
   return G.assertRecursivelyEqual(expected, _G.WowlessChunkNames)
 end
 
+-- WowlessBindings declares bindings whose bodies do not compile, a CLICK one
+-- (whose body the client compiles but never runs) and a plain one; each error
+-- goes to the error handler and is reported as a load message. It then
+-- redeclares a binding, which the client reports without compiling the later
+-- body.
+do
+  local click = '[string "CLICK WowlessBindingsB:LeftButton"]:1: \'=\' expected near \'is\''
+  local bad = '[string "WOWLESSBINDINGS_BAD"]:2: \'=\' expected near \'is\''
+  local again = 'Binding WOWLESSBINDINGS_BODY was attempted to be loaded more than once. '
+    .. 'Source: Interface/AddOns/WowlessBindings/Bindings.xml'
+  G.ExpectHandlerError(click)
+  G.ExpectHandlerError(bad)
+  if _G.WowlessData.Config.runtime.scripterror then
+    G.ExpectLuaError(click)
+    G.ExpectLuaError(bad)
+    G.ExpectRuntimeError(again)
+  else
+    G.ExpectStartupError(click)
+    G.ExpectStartupError(bad)
+    G.ExpectStartupError(again)
+  end
+end
+
 if _G.WowlessData.Config.runtime.duplicatefileload then
   for _, e in ipairs({
     { 'Dup.lua', 6 },

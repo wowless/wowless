@@ -1214,6 +1214,29 @@ simpleaddon(WowlessImportDep WowlessImportTransitive sub/inner.lua
 simpleaddon(WowlessImportNonDep "" module.lua)
 simpleaddon(WowlessImportOptional "" Init.lua module.lua)
 simpleaddon(WowlessImportTransitive "" module.lua)
+# WowlessBindings declares bindings with and without bodies, including CLICK
+# ones, to test how the client lists them. Bindings.xml is loaded by name, not
+# from the toc.
+set(a WowlessBindings)
+set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
+file(MAKE_DIRECTORY ${d})
+foreach(f Bindings.xml ${a}.lua)
+  set(out ${d}/${f})
+  list(APPEND testaddon_outs ${out})
+  add_custom_command(
+    OUTPUT ${out}
+    COMMAND
+      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
+      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
+    DEPENDS addon/${a}/${f})
+endforeach()
+set(out ${d}/${a}.toc)
+list(APPEND testaddon_outs ${out})
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND gentoc ${out} ${a}.lua
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  DEPENDS gentoc data/products.yaml ${tocdeps})
 # WowlessLoadErrors errors deliberately as it loads. It is LoadOnDemand, so a
 # test can load it under its own error handler. Its syntax errors are copied
 # from .txt files, which are deliberately not valid Lua.
