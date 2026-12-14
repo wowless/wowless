@@ -17,7 +17,7 @@ describe('sql', function()
     end
     local actual = {}
     for _, v in pairs(require('build.data.impl')) do
-      for _, sql in ipairs(v.impl and v.impl.sqls or { v.directsql }) do
+      for _, sql in ipairs(v.impl and v.impl.sqls or { v.directsql or v.directsqlornil }) do
         actual[sql] = true
       end
     end

@@ -1,6 +1,8 @@
 C_CovenantSanctumUI.GetRenownLevels:
   C_Covenants.GetCovenantIDs:
   C_CovenantSanctumUI.GetRenownLevels:
+C_CreatureInfo.GetClassInfo:
+  C_CreatureInfo.GetClassInfo:
 C_DateAndTime.AdjustTimeByDays:
   C_DateAndTime.AdjustTimeByDays:
 C_DateAndTime.AdjustTimeByMinutes:
@@ -18,6 +20,8 @@ C_FunctionContainers.CreateCallback:
   C_FunctionContainers.CreateCallback:
 C_Map.GetMapInfo:
   C_Map.GetMapInfo:
+C_Map.GetMapInfo_Vanilla:
+  C_Map.GetMapInfo_Vanilla:
 C_SpecializationInfo.GetSpecializationInfo:
   C_SpecializationInfo.GetSpecializationInfo:
 C_Timer.NewTimer:

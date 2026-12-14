@@ -92,6 +92,13 @@ local implimpls = {
       sqls = { impl },
     }
   end,
+  directsqlornil = function(impl)
+    ensuresql(impl)
+    return {
+      impl = 'local sql = ...\nreturn function(...)\n  return sql(...) or nil\nend',
+      sqls = { impl },
+    }
+  end,
   impl = function(impl, name)
     local modules = {}
     for m in sorted(impl.modules or {}) do

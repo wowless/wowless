@@ -18,8 +18,7 @@ local types = {
     end,
     [true] = function(stmt)
       local f, s = stmt:nrows()
-      -- "or nil" allows table-returning directsql to satisfy a nilable output
-      return f(s) or nil
+      return f(s)
     end,
   },
 }

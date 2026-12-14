@@ -516,7 +516,9 @@ When modules export WoW C_ style functions (like
 - `impl`: Inline implementation with optional `modules` and `sqls` dependencies
 - `moduledelegate`: Delegates to a module function (use `function` field for
   non-default name)
-- `directsql`: Simple SQL query wrapper
+- `directsql`: Simple SQL query wrapper; a lookup that finds no row returns
+  nothing
+- `directsqlornil`: `directsql`, but a lookup that finds no row returns `nil`
 - `luadelegate`: Delegates to a separate Lua module file
 
 ## GitHub Issues and PRs

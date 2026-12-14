@@ -79,7 +79,7 @@ C_CovenantSanctumUI.GetRenownRewardsForLevel:
     sqls:
     - C_CovenantSanctumUI.GetRenownRewardsForLevel
 C_CreatureInfo.GetClassInfo:
-  directsql: C_CreatureInfo.GetClassInfo
+  directsqlornil: C_CreatureInfo.GetClassInfo
 C_CVar.GetCVar:
   moduledelegate:
     name: cvars
@@ -160,9 +160,7 @@ C_Macro.SetMacroExecuteLineCallback:
     function: SetCallback
     name: macrotext
 C_Map.GetMapInfo:
-  impl:
-    sqls:
-    - C_Map.GetMapInfo
+  directsql: C_Map.GetMapInfo
 C_Map.GetMapInfo_Vanilla:
   directsql: C_Map.GetMapInfo_Vanilla
 C_ScriptedAnimations.GetAllScriptedAnimationEffects:
