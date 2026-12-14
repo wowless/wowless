@@ -23760,6 +23760,7 @@ C_PvP.GetTeamInfo:
   outputs:
   - name: info
     nilable: true
+    stubnotnil: true
     type:
       structure: C_PvP.PVPTeamInfo
 C_PvP.GetTrainingGrounds:
