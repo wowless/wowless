@@ -26126,6 +26126,7 @@ GetSavedInstanceInfo:
   - type: number
   - type: number
   - type: boolean
+  - type: number
 GetSavedWorldBossInfo:
   inputs:
   - name: index
