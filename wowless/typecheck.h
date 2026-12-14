@@ -38,6 +38,63 @@ static inline bool wowless_isnilablenumber(lua_State *L, int idx) {
   return lua_isnoneornil(L, idx) || lua_isnumber(L, idx);
 }
 
+/* An actual number: unlike number, a numeric string fails. */
+static inline bool wowless_isstrictnumber(lua_State *L, int idx) {
+  return lua_type(L, idx) == LUA_TNUMBER;
+}
+
+static inline bool wowless_isnilablestrictnumber(lua_State *L, int idx) {
+  return lua_isnoneornil(L, idx) || wowless_isstrictnumber(L, idx);
+}
+
+/*
+ * elune's float classification, from elune/liblua/llimits.c, which is built
+ * without -ffast-math. Under -ffast-math, which wowless is built with, the
+ * compiler may assume every number is finite and fold a local check to true.
+ */
+extern "C" int luai_numisfinite(lua_Number value);
+
+/*
+ * A number, or a string convertible to one, that is finite. A failure gets
+ * the client's "must be a finite number" usage text.
+ */
+static inline bool wowless_isfinitenumber(lua_State *L, int idx) {
+  return lua_isnumber(L, idx) && luai_numisfinite(lua_tonumber(L, idx));
+}
+
+static inline bool wowless_isnilablefinitenumber(lua_State *L, int idx) {
+  return lua_isnoneornil(L, idx) || wowless_isfinitenumber(L, idx);
+}
+
+/*
+ * A number or a string convertible to one, like number, including infinities
+ * and NaN: some clients check these arguments with the "must be a finite
+ * number" usage text but accept non-finite numbers.
+ */
+static inline bool wowless_isnominalfinitenumber(lua_State *L, int idx) {
+  return lua_isnumber(L, idx);
+}
+
+static inline bool wowless_isnilablenominalfinitenumber(lua_State *L, int idx) {
+  return lua_isnoneornil(L, idx) || wowless_isnominalfinitenumber(L, idx);
+}
+
+/*
+ * A number, or a string convertible to one, that is finite and in the int32
+ * range; fractions are not rejected.
+ */
+static inline bool wowless_isint32(lua_State *L, int idx) {
+  if (!lua_isnumber(L, idx)) {
+    return false;
+  }
+  lua_Number n = lua_tonumber(L, idx);
+  return luai_numisfinite(n) && n >= -2147483648.0 && n <= 2147483647.0;
+}
+
+static inline bool wowless_isnilableint32(lua_State *L, int idx) {
+  return lua_isnoneornil(L, idx) || wowless_isint32(L, idx);
+}
+
 static inline void wowless_stubchecknumber(lua_State *L, int idx) {
   luaL_checknumber(L, idx);
 }

@@ -83,18 +83,124 @@ G.testsuite.generated = function()
         G.assertEquals('UNKNOWN()', args[2])
       end,
       genusage = cfg and cfg.genusage and function()
-        local msg = ('bad argument #1 to \'?\' (Usage: %s)'):format(cfg.genusage)
-        return {
-          missing = function()
-            return G.match(2, false, msg, pcall(func))
+        local g = cfg.genusage
+        local right = {
+          any = function()
+            return true
           end,
-          nilarg = function()
-            return G.match(2, false, msg, pcall(func, nil))
+          finitenumber = function()
+            return 1
+          end,
+          int32 = function()
+            return 1
+          end,
+          nominalfinitenumber = function()
+            return 1
           end,
           number = function()
-            return G.match(2, false, msg, pcall(func, 42))
+            return 1
+          end,
+          strictnumber = function()
+            return 1
+          end,
+          string = function()
+            return 'x'
+          end,
+          table = function()
+            return {}
           end,
         }
+        local wrong = {
+          finitenumber = function()
+            return {}
+          end,
+          int32 = function()
+            return {}
+          end,
+          nominalfinitenumber = function()
+            return {}
+          end,
+          number = function()
+            return {}
+          end,
+          strictnumber = function()
+            return {}
+          end,
+          string = function()
+            return {}
+          end,
+          table = function()
+            return 42
+          end,
+        }
+        -- Not 0 / 0: the wowxptr client raises "Division by zero" there.
+        local nan = math.huge - math.huge
+        -- Numbers outside what these types accept.
+        local outofrange = {
+          finitenumber = {
+            inf = math.huge,
+            nan = nan,
+          },
+          int32 = {
+            inf = math.huge,
+            nan = nan,
+            toobig = 2 ^ 31,
+          },
+        }
+        -- Types that reject a string convertible to a number.
+        local rejectsnumstring = {
+          strictnumber = true,
+        }
+        -- Right values for every input but i, which gets value; n says how
+        -- many arguments to pass.
+        local function call(i, value, n)
+          local args = {}
+          for j, input in ipairs(g.inputs) do
+            if j == i then
+              args[j] = value
+            else
+              args[j] = right[input.type]()
+            end
+          end
+          return pcall(func, unpack(args, 1, n))
+        end
+        local tests = {}
+        for i, input in ipairs(g.inputs) do
+          if input.type ~= 'any' then
+            local msg = ('bad argument #%d to \'?\' (Usage: %s)'):format(i, g.usage)
+            -- A non-nil argument that fails the check may get detail text.
+            local badmsg = input.detail
+                and ('bad argument #%d to \'?\' (%s - Usage: %s)'):format(i, input.detail, g.usage)
+              or msg
+            local t = {
+              wrongtype = function()
+                return G.match(2, false, badmsg, call(i, wrong[input.type](), #g.inputs))
+              end,
+            }
+            for case, value in pairs(outofrange[input.type] or {}) do
+              t[case] = function()
+                return G.match(2, false, badmsg, call(i, value, #g.inputs))
+              end
+            end
+            if rejectsnumstring[input.type] then
+              t.numstring = function()
+                return G.match(2, false, badmsg, call(i, '5', #g.inputs))
+              end
+            end
+            if not input.nilable then
+              t.missing = function()
+                return G.match(2, false, msg, call(i, nil, i - 1))
+              end
+              t.nilarg = function()
+                return G.match(2, false, msg, call(i, nil, #g.inputs))
+              end
+            end
+            tests['arg' .. i] = function()
+              return t
+            end
+          end
+        end
+        return tests
       end,
       getfenv = function()
         assertEquals(_G, getfenv(func))

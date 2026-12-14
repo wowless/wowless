@@ -4,10 +4,12 @@
 #ifndef llimits_h
 #define llimits_h
 
+#include <float.h>
 #include <limits.h>
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "lua.h"
 
@@ -53,7 +55,12 @@ typedef uint_least32_t Instruction;
 #define luai_numeq(a, b) ((a) == (b))
 #define luai_numlt(a, b) ((a) < (b))
 #define luai_numle(a, b) ((a) <= (b))
-#define luai_numisnan(a) (fpclassify(a) == FP_NAN)
+
+LUAI_FUNC int luai_numisfinite(lua_Number value);
+LUAI_FUNC int luai_numisinf(lua_Number value);
+LUAI_FUNC int luai_numisnan(lua_Number value);
+LUAI_FUNC int luai_numiszero(lua_Number value);
+LUAI_FUNC lua_Number luai_numinfinity(void);
 
 /* Lua state synchronization */
 

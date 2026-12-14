@@ -258,6 +258,64 @@ LUALIB_API void luaL_openlib(lua_State *L, const char *libname,
   }
 }
 
+static const char KEY_OBJECTNAMES = 'n';
+
+static int aux_getobjectnames(lua_State *L, int create) {
+  lua_pushlightuserdata(L, (void *)&KEY_OBJECTNAMES);
+  lua_rawget(L, LUA_REGISTRYINDEX);
+  if (lua_isnil(L, -1)) {
+    lua_pop(L, 1);
+    if (!create) {
+      return 0;
+    }
+    lua_newtable(L);
+    lua_newtable(L);
+    lua_pushliteral(L, "k");
+    lua_setfield(L, -2, "__mode");
+    lua_setmetatable(L, -2);
+    lua_pushlightuserdata(L, (void *)&KEY_OBJECTNAMES);
+    lua_pushvalue(L, -2);
+    lua_rawset(L, LUA_REGISTRYINDEX);
+  } else if (!lua_istable(L, -1)) {
+    luaL_error(L, "invalid object name registry");
+  }
+  return 1;
+}
+
+LUALIB_API int luaL_getobjectname(lua_State *L, int idx) {
+  idx = lua_absindex(L, idx);
+  luaL_argcheck(L, lua_isuserdata(L, idx), idx, "userdata expected");
+  if (!aux_getobjectnames(L, 0)) {
+    return 0;
+  }
+  lua_pushvalue(L, idx);
+  lua_rawget(L, -2);
+  lua_remove(L, -2);
+  if (lua_isnil(L, -1)) {
+    lua_pop(L, 1);
+    return 0;
+  }
+  if (lua_type(L, -1) != LUA_TSTRING) {
+    luaL_error(L, "invalid object name");
+  }
+  return 1;
+}
+
+LUALIB_API void luaL_setobjectname(lua_State *L, int idx) {
+  idx = lua_absindex(L, idx);
+  luaL_argcheck(L, lua_isuserdata(L, idx), idx, "userdata expected");
+  luaL_argcheck(L, lua_isnil(L, -1) || lua_type(L, -1) == LUA_TSTRING,
+                lua_gettop(L), "string or nil expected");
+  if (!aux_getobjectnames(L, !lua_isnil(L, -1))) {
+    lua_pop(L, 1);
+    return;
+  }
+  lua_pushvalue(L, idx);
+  lua_pushvalue(L, -3);
+  lua_rawset(L, -3);
+  lua_pop(L, 2);
+}
+
 LUALIB_API void luaL_register(lua_State *L, const char *libname,
                               const luaL_Reg *l) {
   luaL_openlib(L, libname, l, 0);
@@ -536,6 +594,10 @@ static const char *getS(lua_State *L, void *ud, size_t *size) {
 LUALIB_API int luaL_loadbuffer(lua_State *L, const char *buff, size_t size,
                                const char *name) {
   LoadS ls;
+  if (size >= 3 && memcmp(buff, "\xEF\xBB\xBF", 3) == 0) {
+    buff += 3;
+    size -= 3;
+  }
   ls.s = buff;
   ls.size = size;
   return lua_load(L, getS, &ls, name);
@@ -943,6 +1005,145 @@ static int f_insecuredelegate(lua_State *L) {
   lua_insert(L, 1);
   lua_call(L, (lua_gettop(L) - 1), LUA_MULTRET);
   return lua_gettop(L);
+}
+
+typedef struct SecureCopyState {
+  int source;
+  int memo;
+  luaL_SecureCopyOptions options;
+  lua_TaintState taint;
+} SecureCopyState;
+
+/*
+ * Raises a securecopy error as the retail client words it: prefixed with
+ * "securecopy(): " and, when the stack is tainted, followed by a
+ * "Lua Taint: " line naming the stack taint.
+ */
+static int aux_securecopyerror(lua_State *L, const char *fmt, ...) {
+  const char *taint = lua_getstacktaint(L);
+  va_list argp;
+  va_start(argp, fmt);
+  luaL_where(L, 1);
+  lua_pushliteral(L, "securecopy(): ");
+  lua_pushvfstring(L, fmt, argp);
+  va_end(argp);
+  if (taint != NULL) {
+    lua_pushfstring(L, "\nLua Taint: %s", taint);
+    lua_concat(L, 4);
+  } else {
+    lua_concat(L, 3);
+  }
+  return lua_error(L);
+}
+
+static void aux_securecopyvalue(lua_State *L, int idx, int depth,
+                                SecureCopyState *state) {
+  luaL_checkstack(L, 8, "secure copy traversal stack overflow");
+  idx = lua_absindex(L, idx);
+  lua_restoretaint(L, &state->taint);
+
+  if (lua_istable(L, idx)) {
+    lua_rawgeti(L, idx, 0);
+    /*
+     * ======================================================================
+     * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+     * ======================================================================
+     *
+     * Upstream recognizes a script object (a frame or other UI object) by a
+     * *light* userdata at [0], using lua_islightuserdata. wowless stores a
+     * *full* userdata there instead (wowless_uiobject_new in tools/prep.lua),
+     * because that userdata carries the object's id and type, so upstream's
+     * check made securecopy deep-copy wowless frames as plain tables.
+     *
+     * The real retail client rejects securecopy(frame), and returns the frame
+     * itself with permitScriptObjects (data/test/securecopy.lua, verified
+     * in-client). Accepting any userdata here matches that for wowless's
+     * frames.
+     *
+     * This is local to the vendored copy, not upstream. An upstream merge
+     * that takes their version of this line makes the script-object cases
+     * in data/test/securecopy.lua fail in wowless.
+     * ======================================================================
+     */
+    const int scriptobject = lua_isuserdata(L, -1);
+    lua_pop(L, 1);
+    lua_restoretaint(L, &state->taint);
+    if (scriptobject) {
+      if (!state->options.permitScriptObjects) {
+        aux_securecopyerror(L,
+                            "cannot securely copy a script object table "
+                            "(operation not permitted by this call)");
+      }
+      lua_pushvalue(L, idx);
+    } else {
+      if (depth >= state->options.maxTraversalDepth) {
+        aux_securecopyerror(L,
+                            "attempted to deep copy a table exceeding the "
+                            "maximum traversal depth of %d",
+                            state->options.maxTraversalDepth);
+      }
+      lua_pushvalue(L, idx);
+      lua_rawget(L, state->memo);
+      lua_restoretaint(L, &state->taint);
+      if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_newtable(L);
+        const int copy = lua_gettop(L);
+        lua_setobjecttaint(L, copy, state->taint.stacktaint);
+        lua_pushvalue(L, idx);
+        lua_pushvalue(L, copy);
+        lua_restoretaint(L, &state->taint);
+        lua_rawset(L, state->memo);
+
+        lua_pushnil(L);
+        while (lua_next(L, idx)) {
+          const int key = lua_gettop(L) - 1;
+          const int value = lua_gettop(L);
+          aux_securecopyvalue(L, key, depth + 1, state);
+          aux_securecopyvalue(L, value, depth + 1, state);
+          lua_restoretaint(L, &state->taint);
+          lua_rawset(L, copy);
+          lua_pop(L, 1);
+          lua_restoretaint(L, &state->taint);
+        }
+      }
+    }
+  } else if (lua_isfunction(L, idx) && state->options.wrapUntrustedFunctions &&
+             lua_getvaluetaint(L, idx)) {
+    lua_pushvalue(L, idx);
+    luaL_createdelegate(L);
+    lua_restoretaint(L, &state->taint);
+    lua_setobjecttaint(L, -1, lua_getstacktaint(L));
+  } else {
+    lua_pushvalue(L, idx);
+  }
+
+  lua_restoretaint(L, &state->taint);
+  lua_setvaluetaint(L, -1, state->taint.stacktaint);
+}
+
+static void aux_securecopy(lua_State *L, void *ud) {
+  SecureCopyState *state = (SecureCopyState *)ud;
+  luaL_checkstack(L, 1, "secure copy traversal stack overflow");
+  lua_newtable(L);
+  state->memo = lua_gettop(L);
+  aux_securecopyvalue(L, state->source, 0, state);
+  lua_remove(L, state->memo);
+  lua_restoretaint(L, &state->taint);
+}
+
+LUALIB_API void luaL_securecopy(lua_State *L, int idx,
+                                const luaL_SecureCopyOptions *options) {
+  static const luaL_SecureCopyOptions defaults = {100, 1, 0};
+  SecureCopyState state;
+  state.source = lua_absindex(L, idx);
+  state.options = options ? *options : defaults;
+  lua_savetaint(L, &state.taint);
+  if (state.options.maxTraversalDepth < 0) {
+    luaL_error(L, "maximum traversal depth must not be negative");
+  }
+  luaL_checkany(L, idx);
+  lua_protecttaint(L, aux_securecopy, &state);
 }
 
 LUALIB_API void luaL_createdelegate(lua_State *L) {

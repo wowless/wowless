@@ -36156,14 +36156,15 @@ dropsecretaccess:
   inputs:
   outputs:
 dumpobject:
+  impl: dumpobject
   inputs:
   - name: value
     nilable: true
-    type: unknown
+    type: any
   outputs:
   - name: result
     nilable: true
-    type: unknown
+    type: any
 DungeonAppearsInRandomLFD:
 EditMacro:
 EJ_ClearSearch:
@@ -40959,6 +40960,7 @@ issecretvalue:
 issecure:
   impl: issecure
 issecurevalue:
+  impl: issecurevalue
 issecurevariable:
   impl: issecurevariable
 IsSelectedSpellBookItem:
@@ -41207,15 +41209,16 @@ MakeModifiers:
   - name: modifiers
     type: number
 mapvalues:
+  impl: mapvalues
   inputs:
   - name: func
-    type: unknown
+    type: function
   - name: values
-    type: unknown
+    type: any
   instride: 1
   outputs:
   - name: mapped
-    type: unknown
+    type: any
   outstride: 1
 math.abs:
   impl: math.abs
@@ -41230,13 +41233,15 @@ math.atan2:
 math.ceil:
   impl: math.ceil
 math.clamp:
+  genusage: true
+  impl: math.clamp
   inputs:
   - name: value
-    type: number
+    type: strictnumber
   - name: minimum
-    type: number
+    type: strictnumber
   - name: maximum
-    type: number
+    type: strictnumber
   outputs:
   - name: clampedValue
     type: number
@@ -41255,36 +41260,44 @@ math.fmod:
 math.frexp:
   impl: math.frexp
 math.isfinite:
+  genusage: true
+  impl: math.isfinite
   inputs:
   - name: value
-    type: number
+    type: strictnumber
   outputs:
   - name: finite
     type: boolean
 math.isinf:
+  genusage: true
+  impl: math.isinf
   inputs:
   - name: value
-    type: number
+    type: strictnumber
   outputs:
   - name: infinite
     type: boolean
 math.isnan:
+  genusage: true
+  impl: math.isnan
   inputs:
   - name: value
-    type: number
+    type: strictnumber
   outputs:
   - name: 'nan'
     type: boolean
 math.ldexp:
   impl: math.ldexp
 math.lerp:
+  genusage: true
+  impl: math.lerp
   inputs:
   - name: startValue
-    type: number
+    type: strictnumber
   - name: endValue
-    type: number
+    type: strictnumber
   - name: amount
-    type: number
+    type: strictnumber
   outputs:
   - name: interpolatedValue
     type: number
@@ -41299,13 +41312,15 @@ math.min:
 math.modf:
   impl: math.modf
 math.normalize:
+  genusage: true
+  impl: math.normalize
   inputs:
   - name: value
-    type: number
+    type: strictnumber
   - name: minimum
-    type: number
+    type: strictnumber
   - name: maximum
-    type: number
+    type: strictnumber
   outputs:
   - name: normalizedValue
     type: number
@@ -41316,41 +41331,49 @@ math.rad:
 math.random:
   impl: math.random
 math.remap:
+  genusage: true
+  impl: math.remap
   inputs:
   - name: value
-    type: number
+    type: strictnumber
   - name: sourceMinimum
-    type: number
+    type: strictnumber
   - name: sourceMaximum
-    type: number
+    type: strictnumber
   - name: destinationMinimum
-    type: number
+    type: strictnumber
   - name: destinationMaximum
-    type: number
+    type: strictnumber
   outputs:
   - name: remappedValue
     type: number
 math.round:
+  genusage: true
+  impl: math.round
   inputs:
   - name: value
-    type: number
+    type: strictnumber
   - default: 0
     name: decimalPlaces
-    type: number
+    type: int32
   outputs:
   - name: roundedValue
     type: number
 math.saturate:
+  genusage: true
+  impl: math.saturate
   inputs:
   - name: value
-    type: number
+    type: strictnumber
   outputs:
   - name: saturatedValue
     type: number
 math.sign:
+  genusage: true
+  impl: math.sign
   inputs:
   - name: value
-    type: number
+    type: nominalfinitenumber
   outputs:
   - name: sign
     type: number
@@ -41365,13 +41388,15 @@ math.tan:
 math.tanh:
   impl: math.tanh
 math.wrap:
+  genusage: true
+  impl: math.wrap
   inputs:
   - name: value
-    type: number
+    type: nominalfinitenumber
   - name: minimum
-    type: number
+    type: nominalfinitenumber
   - name: maximum
-    type: number
+    type: nominalfinitenumber
   outputs:
   - name: wrapped
     type: number
@@ -41934,17 +41959,19 @@ SecureCmdOptionParse:
     nilable: true
     type: string
 securecopy:
+  impl: securecopy
   inputs:
   - name: value
     nilable: true
-    type: unknown
+    type: any
   - name: options
     nilable: true
     type:
       structure: SecureCopyOptions
   outputs:
   - name: copy
-    type: unknown
+    nilable: true
+    type: any
 secureexecuterange:
   impl: secureexecuterange
 secureget:
@@ -42498,6 +42525,8 @@ string.char:
   impl: string.char
 string.concat:
 string.contains:
+  genusage: true
+  impl: string.contains
   inputs:
   - name: str
     type: string
@@ -42507,6 +42536,8 @@ string.contains:
   - name: contains
     type: boolean
 string.endswith:
+  genusage: true
+  impl: string.endswith
   inputs:
   - name: str
     type: string
@@ -42532,6 +42563,8 @@ string.len:
 string.lower:
   impl: string.lower
 string.ltrim:
+  genusage: true
+  impl: string.ltrim
   inputs:
   - name: str
     type: string
@@ -42548,6 +42581,8 @@ string.rep:
 string.reverse:
   impl: string.reverse
 string.rtrim:
+  genusage: true
+  impl: string.rtrim
   inputs:
   - name: str
     type: string
@@ -42560,6 +42595,8 @@ string.rtrim:
 string.split:
   impl: string.split
 string.startswith:
+  genusage: true
+  impl: string.startswith
   inputs:
   - name: str
     type: string
@@ -42630,12 +42667,14 @@ table.count:
   - name: count
     type: number
 table.create:
+  genusage: true
+  impl: table.create
   inputs:
   - name: arraySizeHint
-    type: number
+    type: int32
   - default: 0
     name: nodeSizeHint
-    type: number
+    type: int32
   outputs:
   - name: table
     type: table
@@ -42644,6 +42683,8 @@ table.foreach:
 table.foreachi:
   impl: table.foreachi
 table.freeze:
+  genusage: true
+  impl: table.freeze
   inputs:
   - name: table
     type: table
@@ -42666,6 +42707,8 @@ table.getcountinfo:
 table.getn:
   impl: table.getn
 table.indexof:
+  genusage: true
+  impl: table.indexof
   inputs:
   - name: table
     type: table
@@ -42679,6 +42722,8 @@ table.indexof:
 table.insert:
   impl: table.insert
 table.isempty:
+  genusage: true
+  impl: table.isempty
   inputs:
   - name: table
     type: table
@@ -42686,6 +42731,8 @@ table.isempty:
   - name: empty
     type: boolean
 table.isfrozen:
+  genusage: true
+  impl: table.isfrozen
   inputs:
   - name: table
     type: table
@@ -42708,12 +42755,14 @@ table.remove:
 table.removemulti:
   impl: table.removemulti
 table.removeunordered:
+  genusage: true
+  impl: table.removeunordered
   inputs:
   - name: table
     type: table
   - name: index
     nilable: true
-    type: number
+    type: int32
   outputs:
   - name: value
     nilable: true
@@ -42735,6 +42784,8 @@ table.setn:
 table.sort:
   impl: table.sort
 table.values:
+  genusage: true
+  impl: table.values
   inputs:
   - name: table
     type: table

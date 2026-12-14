@@ -53,6 +53,17 @@ lies:
           _change:
             from: unknown
             to: function
+    dumpobject:
+      inputs:
+      - type:
+          _change:
+            from: unknown
+            to: any
+      outputs:
+      - type:
+          _change:
+            from: unknown
+            to: any
     GetFileIDFromPath:
       outputs:
       - _add:
@@ -61,6 +72,21 @@ lies:
       inputs:
       - _add:
           nilable: true
+    mapvalues:
+      inputs:
+      - type:
+          _change:
+            from: unknown
+            to: function
+      - type:
+          _change:
+            from: unknown
+            to: any
+      outputs:
+      - type:
+          _change:
+            from: unknown
+            to: any
     RegisterEventCallback:
       outputs:
         _add:
@@ -116,7 +142,34 @@ lies:
             from: unknown
             to: any
     table.create:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: int32
+      - type:
+          _change:
+            from: number
+            to: int32
       outputs:
+      - type:
+          _change:
+            from: unknown
+            to: table
+    table.freeze:
+      inputs:
+      - type:
+          _change:
+            from: unknown
+            to: table
+      outputs:
+        _change:
+          from:
+          to:
+          - name: frozen
+            type: table
+    table.isfrozen:
+      inputs:
       - type:
           _change:
             from: unknown

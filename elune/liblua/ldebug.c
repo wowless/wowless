@@ -706,7 +706,11 @@ static lua_Clock sys_clocktime(lua_State *L) {
   struct timespec ts;
   lua_Clock ticks;
 #if defined(CLOCK_MONOTONIC_RAW)
-  clock_gettime(CLOCK_MONOTONIC_RAW, &ts);
+  /* CLOCK_MONOTONIC_RAW is a Linux extension; other systems may reject it with
+   * EINVAL */
+  if (clock_gettime(CLOCK_MONOTONIC_RAW, &ts) != 0) {
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+  }
 #else
   clock_gettime(CLOCK_MONOTONIC, &ts);
 #endif

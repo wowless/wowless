@@ -21369,14 +21369,15 @@ dropsecretaccess:
   inputs:
   outputs:
 dumpobject:
+  impl: dumpobject
   inputs:
   - name: value
     nilable: true
-    type: unknown
+    type: any
   outputs:
   - name: result
     nilable: true
-    type: unknown
+    type: any
 DungeonAppearsInRandomLFD:
 EditMacro:
 EJ_ClearSearch:
@@ -26715,6 +26716,7 @@ issecretvalue:
 issecure:
   impl: issecure
 issecurevalue:
+  impl: issecurevalue
 issecurevariable:
   impl: issecurevariable
 IsSelectedSpellBookItem:
@@ -26956,15 +26958,16 @@ MakeModifiers:
   - name: modifiers
     type: number
 mapvalues:
+  impl: mapvalues
   inputs:
   - name: func
-    type: unknown
+    type: function
   - name: values
-    type: unknown
+    type: any
   instride: 1
   outputs:
   - name: mapped
-    type: unknown
+    type: any
   outstride: 1
 math.abs:
   impl: math.abs
@@ -28143,12 +28146,14 @@ table.count:
   - name: maxArrayIndex
     type: number
 table.create:
+  genusage: true
+  impl: table.create
   inputs:
   - name: arraySizeHint
-    type: number
+    type: int32
   - default: 0
     name: nodeSizeHint
-    type: number
+    type: int32
   outputs:
   - name: table
     type: table
@@ -28157,18 +28162,22 @@ table.foreach:
 table.foreachi:
   impl: table.foreachi
 table.freeze:
+  impl: table.freeze
   inputs:
   - name: table
-    type: unknown
+    type: table
   outputs:
+  - name: frozen
+    type: table
 table.getn:
   impl: table.getn
 table.insert:
   impl: table.insert
 table.isfrozen:
+  impl: table.isfrozen
   inputs:
   - name: table
-    type: unknown
+    type: table
   outputs:
   - name: frozen
     type: boolean

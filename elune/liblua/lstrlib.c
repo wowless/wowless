@@ -64,7 +64,40 @@ static int str_reverse(lua_State *L) {
   return 1;
 }
 
+#if defined(LUA_USE_UTF8_CASE)
+static int str_case(lua_State *L, utf8_int32_t (*convert)(utf8_int32_t)) {
+  const char *s = luaL_checkstring(L, 1);
+  size_t remaining = strlen(s);
+  luaL_Buffer b;
+  luaL_buffinit(L, &b);
+  while (remaining > 0) {
+    size_t size = utf8codepointcalcsize(s);
+    utf8_int32_t cp;
+    char encoded[4];
+
+    /* Discard malformed bytes without reading past the first NUL. */
+    if (size > remaining || utf8nvalid(s, size) != NULL) {
+      s++;
+      remaining--;
+      continue;
+    }
+
+    utf8codepoint(s, &cp);
+    s += size;
+    remaining -= size;
+    cp = convert(cp);
+    utf8catcodepoint(encoded, cp, sizeof(encoded));
+    luaL_addlstring(&b, encoded, utf8codepointsize(cp));
+  }
+  luaL_pushresult(&b);
+  return 1;
+}
+#endif
+
 static int str_lower(lua_State *L) {
+#if defined(LUA_USE_UTF8_CASE)
+  return str_case(L, utf8lwrcodepoint);
+#else
   size_t l;
   size_t i;
   luaL_Buffer b;
@@ -75,9 +108,13 @@ static int str_lower(lua_State *L) {
   }
   luaL_pushresult(&b);
   return 1;
+#endif
 }
 
 static int str_upper(lua_State *L) {
+#if defined(LUA_USE_UTF8_CASE)
+  return str_case(L, utf8uprcodepoint);
+#else
   size_t l;
   size_t i;
   luaL_Buffer b;
@@ -88,6 +125,7 @@ static int str_upper(lua_State *L) {
   }
   luaL_pushresult(&b);
   return 1;
+#endif
 }
 
 static int str_rep(lua_State *L) {
@@ -914,23 +952,92 @@ static int str_concat(lua_State *L) {
   return 1;
 }
 
+static int aux_trim(lua_State *L, int trim_start, int trim_end) {
+  size_t len;
+  size_t characters_len;
+  size_t start = 0;
+  size_t end;
+  const char *str = luaL_checklstring(L, 1, &len);
+  const char *characters = luaL_optlstring(L, 2, " \r\n\t", &characters_len);
+
+  end = len;
+
+  if (trim_start) {
+    while (start < end &&
+           memchr(characters, (unsigned char)str[start], characters_len)) {
+      ++start;
+    }
+  }
+
+  if (trim_end) {
+    while (end > start &&
+           memchr(characters, (unsigned char)str[end - 1], characters_len)) {
+      --end;
+    }
+  }
+
+  lua_pushlstring(L, str + start, end - start);
+  return 1;
+}
+
 static int str_trim(lua_State *L) {
-  size_t slen;
-  const char *str = luaL_checklstring(L, 1, &slen);
-  const char *delim = luaL_optstring(L, 2, " \r\n\t");
+  const int trim_start = 1;
+  const int trim_end = 1;
+  return aux_trim(L, trim_start, trim_end);
+}
 
-  const char *begin = str;
-  const char *end = str + slen;
+static int str_ltrim(lua_State *L) {
+  const int trim_start = 1;
+  const int trim_end = 0;
+  return aux_trim(L, trim_start, trim_end);
+}
 
-  while (begin < end && strchr(delim, *begin)) {
-    ++begin;
+static int str_rtrim(lua_State *L) {
+  const int trim_start = 0;
+  const int trim_end = 1;
+  return aux_trim(L, trim_start, trim_end);
+}
+
+static int str_contains(lua_State *L) {
+  size_t str_len;
+  size_t substring_len;
+  const char *str = luaL_checklstring(L, 1, &str_len);
+  const char *substring = luaL_checklstring(L, 2, &substring_len);
+  int contains = 0;
+
+  if (substring_len <= str_len) {
+    size_t i;
+    for (i = 0; i <= str_len - substring_len; ++i) {
+      if (memcmp(str + i, substring, substring_len) == 0) {
+        contains = 1;
+        break;
+      }
+    }
   }
 
-  while (end >= begin && strchr(delim, *end)) {
-    --end;
-  }
+  lua_pushboolean(L, contains);
+  return 1;
+}
 
-  lua_pushlstring(L, begin, end - begin + 1);
+static int str_endswith(lua_State *L) {
+  size_t str_len;
+  size_t suffix_len;
+  const char *str = luaL_checklstring(L, 1, &str_len);
+  const char *suffix = luaL_checklstring(L, 2, &suffix_len);
+
+  lua_pushboolean(L, suffix_len <= str_len && memcmp(str + str_len - suffix_len,
+                                                     suffix, suffix_len) == 0);
+  return 1;
+}
+
+static int str_startswith(lua_State *L) {
+  size_t str_len;
+  size_t prefix_len;
+  const char *str = luaL_checklstring(L, 1, &str_len);
+  const char *prefix = luaL_checklstring(L, 2, &prefix_len);
+
+  lua_pushboolean(
+      L, prefix_len <= str_len && memcmp(str, prefix, prefix_len) == 0);
   return 1;
 }
 
@@ -986,24 +1093,22 @@ static int str_splittable(lua_State *L) {
 
 static int str_join(lua_State *L) {
   size_t seplen;
-  const char *separator = luaL_checklstring(L, 1, &seplen);
+  luaL_checklstring(L, 1, &seplen);
   const int pieces = lua_gettop(L) - 1;
 
   if (pieces <= 1 || seplen == 0) {
     lua_concat(L, pieces);
   } else {
-    luaL_Buffer buf;
-    luaL_buffinit(L, &buf);
+    luaL_checkstack(L, pieces - 1, "strjoin()");
+    lua_settop(L, pieces * 2);
 
-    for (int i = 1; i <= pieces; ++i) {
-      luaL_addstring(&buf, luaL_checkstring(L, i + 1));
-
-      if (i < pieces) {
-        luaL_addlstring(&buf, separator, seplen);
-      }
+    /* Interleave separators and concatenate right-to-left. */
+    for (int i = pieces; i > 1; --i) {
+      lua_copy(L, i + 1, i * 2);
+      lua_copy(L, 1, i * 2 - 1);
     }
 
-    luaL_pushresult(&buf);
+    lua_concat(L, pieces * 2 - 1);
   }
 
   return 1;
@@ -1037,20 +1142,28 @@ static int strlenutf8(lua_State *L) {
  */
 
 static const luaL_Reg strlib_shared[] = {
-    {"byte",    str_byte   },
-    {"char",    str_char   },
-    {"find",    str_find   },
-    {"format",  str_format },
-    {"gfind",   str_gfind  },
-    {"gmatch",  str_gmatch },
-    {"gsub",    str_gsub   },
-    {"len",     str_len    },
-    {"lower",   str_lower  },
-    {"match",   str_match  },
-    {"rep",     str_rep    },
-    {"reverse", str_reverse},
-    {"sub",     str_sub    },
-    {"upper",   str_upper  },
+    {"byte",       str_byte      },
+    {"char",       str_char      },
+    {"contains",   str_contains  },
+    {"endswith",   str_endswith  },
+    {"find",       str_find      },
+    {"format",     str_format    },
+    {"gfind",      str_gfind     },
+    {"gmatch",     str_gmatch    },
+    {"gsub",       str_gsub      },
+    {"join",       str_join      },
+    {"len",        str_len       },
+    {"lower",      str_lower     },
+    {"ltrim",      str_ltrim     },
+    {"match",      str_match     },
+    {"rep",        str_rep       },
+    {"reverse",    str_reverse   },
+    {"rtrim",      str_rtrim     },
+    {"split",      str_split     },
+    {"startswith", str_startswith},
+    {"sub",        str_sub       },
+    {"trim",       str_trim      },
+    {"upper",      str_upper     },
     /* clang-format off */
     { NULL, NULL },
     /* clang-format on */
@@ -1070,7 +1183,6 @@ static const luaL_Reg strlib_global[] = {
     {"strlenutf8",    strlenutf8    },
     {"strsplit",      str_split     },
     {"strsplittable", str_splittable},
-    {"strtrim",       str_trim      },
     /* clang-format off */
     { NULL, NULL },
     /* clang-format on */

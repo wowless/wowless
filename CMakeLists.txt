@@ -23,6 +23,11 @@ include(CheckCCompilerFlag)
 check_c_compiler_flag(-ffast-math HAVE_FFAST_MATH)
 if(HAVE_FFAST_MATH)
   add_compile_options(-ffast-math)
+  # elune's floating point classification and math library must be compiled
+  # without fast-math: with it, the Ubuntu and Windows Ninja CI builds computed
+  # math.round(125, -1) as 120 instead of 130.
+  set_source_files_properties(elune/liblua/llimits.c elune/liblua/lmathlib.c
+                              PROPERTIES COMPILE_OPTIONS -fno-fast-math)
 endif()
 
 include(CheckCXXCompilerFlag)
@@ -60,6 +65,7 @@ add_library(
   ${elune_SOURCE_DIR}/liblua/linit.c
   ${elune_SOURCE_DIR}/liblua/liolib.c
   ${elune_SOURCE_DIR}/liblua/llex.c
+  ${elune_SOURCE_DIR}/liblua/llimits.c
   ${elune_SOURCE_DIR}/liblua/lmanip.c
   ${elune_SOURCE_DIR}/liblua/lmathlib.c
   ${elune_SOURCE_DIR}/liblua/lmem.c
@@ -107,6 +113,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
 else()
   message(FATAL_ERROR "unsupported platform")
 endif()
+set(LUA_USE_UTF8_CASE ON)
 configure_file(${elune_SOURCE_DIR}/liblua/include/luaconf.h.in
                ${elune_BINARY_DIR}/luaconf.h)
 endblock()
@@ -994,7 +1001,6 @@ target_sources(
           wowless/luaobject.c
           wowless/modules/encodingutil.c
           wowless/modules/security.c
-          wowless/native.c
           wowless/secure.c
           wowless/stubs.cpp
           wowless/uiobject.c)
@@ -1402,7 +1408,7 @@ add_custom_command(
 set(d ${CMAKE_CURRENT_BINARY_DIR}/eluneaddon/EluneTest)
 file(MAKE_DIRECTORY ${d})
 set(eluneaddon_outs)
-foreach(f case.lua EluneTest.toc)
+foreach(f case.lua check.lua EluneTest.toc)
   set(out ${d}/${f})
   list(APPEND eluneaddon_outs ${out})
   add_custom_command(

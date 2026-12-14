@@ -56,6 +56,17 @@ lies:
           _change:
             from: unknown
             to: function
+    dumpobject:
+      inputs:
+      - type:
+          _change:
+            from: unknown
+            to: any
+      outputs:
+      - type:
+          _change:
+            from: unknown
+            to: any
     GetFileIDFromPath:
       outputs:
       - _add:
@@ -67,6 +78,139 @@ lies:
       inputs:
       - _add:
           nilable: true
+    mapvalues:
+      inputs:
+      - type:
+          _change:
+            from: unknown
+            to: function
+      - type:
+          _change:
+            from: unknown
+            to: any
+      outputs:
+      - type:
+          _change:
+            from: unknown
+            to: any
+    math.clamp:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+    math.isfinite:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+    math.isinf:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+    math.isnan:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+    math.lerp:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+    math.normalize:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+    math.remap:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+    math.round:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+      - type:
+          _change:
+            from: number
+            to: int32
+    math.saturate:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: strictnumber
+    math.sign:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: nominalfinitenumber
+    math.wrap:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: nominalfinitenumber
+      - type:
+          _change:
+            from: number
+            to: nominalfinitenumber
+      - type:
+          _change:
+            from: number
+            to: nominalfinitenumber
     RegisterEventCallback:
       outputs:
         _add:
@@ -115,6 +259,36 @@ lies:
           _change:
             from: unknown
             to: any
+    securecopy:
+      inputs:
+      - type:
+          _change:
+            from: unknown
+            to: any
+      outputs:
+      - _add:
+          nilable: true
+        type:
+          _change:
+            from: unknown
+            to: any
+    table.create:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: int32
+      - type:
+          _change:
+            from: number
+            to: int32
+    table.removeunordered:
+      inputs:
+        2:
+          type:
+            _change:
+              from: number
+              to: int32
     UnitFactionGroup:
       _add:
         mayreturnnothing: true

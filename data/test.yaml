@@ -44,6 +44,8 @@ debugprofilestop:
 debugstack:
   debugstack:
   loadstring:
+dumpobject:
+  dumpobject:
 EnumerateFrames:
   CreateFrame:
   EnumerateFrames:
@@ -132,6 +134,30 @@ loadstring:
   getfenv:
   loadstring:
   setfenv:
+mapvalues:
+  mapvalues:
+math.clamp:
+  math.clamp:
+math.isfinite:
+  math.isfinite:
+math.isinf:
+  math.isinf:
+math.isnan:
+  math.isnan:
+math.lerp:
+  math.lerp:
+math.normalize:
+  math.normalize:
+math.remap:
+  math.remap:
+math.round:
+  math.round:
+math.saturate:
+  math.saturate:
+math.sign:
+  math.sign:
+math.wrap:
+  math.wrap:
 scrub:
   scrub:
 securecallfunction:
@@ -139,12 +165,28 @@ securecallfunction:
   geterrorhandler:
   securecallfunction:
   seterrorhandler:
+securecallmethod:
+  geterrorhandler:
+  securecallmethod:
+  seterrorhandler:
+securecopy:
+  securecopy:
 secureexecuterange:
   secureexecuterange:
 secureget:
   secureget:
+string.contains:
+  string.contains:
+string.endswith:
+  string.endswith:
 string.format:
   string.format:
+string.ltrim:
+  string.ltrim:
+string.rtrim:
+  string.rtrim:
+string.startswith:
+  string.startswith:
 string.trim:
   string.trim:
 SwapToGlobalEnvironment:
@@ -155,12 +197,25 @@ table.count:
   table.count:
 table.count.single:
   table.count.single:
+table.create:
+  table.create:
+table.freeze:
+  table.freeze:
+  table.isfrozen:
 table.getcountinfo:
   table.getcountinfo:
+table.indexof:
+  table.indexof:
+table.isempty:
+  table.isempty:
 table.keys:
   table.keys:
+table.removeunordered:
+  table.removeunordered:
 table.removevalue:
   table.removevalue:
+table.values:
+  table.values:
 table.wipe:
   table.wipe:
 UnitName:
