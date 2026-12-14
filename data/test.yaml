@@ -16,6 +16,8 @@ C_EventUtils.IsEventValid:
   C_EventUtils.IsEventValid:
 C_FunctionContainers.CreateCallback:
   C_FunctionContainers.CreateCallback:
+C_Map.GetMapInfo:
+  C_Map.GetMapInfo:
 C_SpecializationInfo.GetSpecializationInfo:
   C_SpecializationInfo.GetSpecializationInfo:
 C_Timer.NewTimer:

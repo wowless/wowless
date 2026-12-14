@@ -38,6 +38,12 @@ lies:
       outputs:
       - _add:
           nilable: true
+    C_Map.GetMapInfo:
+      inputs:
+      - type:
+          _change:
+            from: number
+            to: int32
     C_NamePlate.GetNamePlateForUnit:
       outputs:
       - _add:

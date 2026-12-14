@@ -160,7 +160,9 @@ C_Macro.SetMacroExecuteLineCallback:
     function: SetCallback
     name: macrotext
 C_Map.GetMapInfo:
-  directsql: C_Map.GetMapInfo
+  impl:
+    sqls:
+    - C_Map.GetMapInfo
 C_Map.GetMapInfo_Vanilla:
   directsql: C_Map.GetMapInfo_Vanilla
 C_ScriptedAnimations.GetAllScriptedAnimationEffects:

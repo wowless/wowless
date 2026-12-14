@@ -19099,10 +19099,11 @@ C_Map.GetMapHighlightPulseInfo:
   - name: scrollChildY
     type: number
 C_Map.GetMapInfo:
+  genusage: true
   impl: C_Map.GetMapInfo
   inputs:
   - name: uiMapID
-    type: number
+    type: int32
   mayreturnnothing: true
   outputs:
   - name: info

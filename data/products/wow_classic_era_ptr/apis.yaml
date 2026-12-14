@@ -12343,10 +12343,11 @@ C_Map.GetMapHighlightInfoAtPosition:
   - name: scrollChildY
     type: number
 C_Map.GetMapInfo:
+  genusage: true
   impl: C_Map.GetMapInfo_Vanilla
   inputs:
   - name: uiMapID
-    type: number
+    type: int32
   mayreturnnothing: true
   outputs:
   - name: info
