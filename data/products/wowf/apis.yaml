@@ -36701,6 +36701,8 @@ GetGuildBankWithdrawMoney:
   - name: value
     type: number
 GetGuildCategoryList:
+  outputs:
+  - type: table
 GetGuildChallengeInfo:
   inputs:
   - name: index
@@ -38966,6 +38968,8 @@ GetSpellPenetration:
 GetSpellsForCharacterUpgradeTier:
 GetStatistic:
 GetStatisticsCategoryList:
+  outputs:
+  - type: table
 GetStringFromModifiers:
   inputs:
   - name: modifiers
