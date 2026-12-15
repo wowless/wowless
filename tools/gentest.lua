@@ -697,12 +697,17 @@ local ptablemap = {
       }
     end
     for _, product in ipairs(readyaml('data/products.yaml')) do
-      for k in pairs(perproduct(product, 'events')) do
-        if not t[k] then
-          t[k] = {
-            callback = false,
-            registerable = false,
-          }
+      -- Events docs.yaml lists as extra (documented but absent from the
+      -- client) get the same negative test.
+      local extras = tpath(perproduct(product, 'docs'), 'lies', 'extra_events') or {}
+      for _, set in ipairs({ perproduct(product, 'events'), extras }) do
+        for k in pairs(set) do
+          if not t[k] then
+            t[k] = {
+              callback = false,
+              registerable = false,
+            }
+          end
         end
       end
     end
