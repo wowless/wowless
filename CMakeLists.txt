@@ -1121,6 +1121,7 @@ foreach(
   evenmoreintrinsic.xml
   evenmoreintrinsic2.xml
   framework.lua
+  framexml.lua
   funtainer.lua
   generated.lua
   import.lua

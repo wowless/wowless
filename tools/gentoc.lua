@@ -177,6 +177,7 @@ local lines = {
   'generated.lua',
   'uiobjects.lua',
   'templates.lua',
+  'framexml.lua',
   'asynctests.lua',
   'test.lua',
 }

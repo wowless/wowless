@@ -1,4 +1,5 @@
--- Attributes discard the caller's taint.
 return function(self, name, value)
-  self.attributes[name] = debug.setvaluetaint(value, nil)
+  name = debug.setvaluetaint(name, nil)
+  value = debug.setvaluetaint(value, nil)
+  self.attributes[name] = value
 end
