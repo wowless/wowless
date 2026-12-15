@@ -6809,6 +6809,7 @@ C_Container.GetContainerNumFreeSlots:
     nilable: true
     type: number
 C_Container.GetContainerNumSlots:
+  impl: C_Container.GetContainerNumSlots
   inputs:
   - name: containerIndex
     type:

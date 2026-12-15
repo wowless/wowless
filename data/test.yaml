@@ -1,5 +1,7 @@
 C_ClassTalents.GetTraitTreeForSpec_Forever:
   C_ClassTalents.GetTraitTreeForSpec_Forever:
+C_Container.GetContainerNumSlots:
+  C_Container.GetContainerNumSlots:
 C_CovenantSanctumUI.GetRenownLevels:
   C_Covenants.GetCovenantIDs:
   C_CovenantSanctumUI.GetRenownLevels:

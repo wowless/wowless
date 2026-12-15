@@ -63,6 +63,8 @@ C_ClassTalents.ViewLoadout:
       talents:
     sqls:
     - GetSpecializationInfoByID
+C_Container.GetContainerNumSlots:
+  impl:
 C_Covenants.GetCovenantData:
   impl:
     sqls:
