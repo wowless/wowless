@@ -65,8 +65,6 @@ type:
     runner:
       type:
         record:
-          clicks:
-            type: flag
           implicitgodframes:
             type: flag
           skip_bindings:

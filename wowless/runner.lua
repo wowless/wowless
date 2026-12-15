@@ -190,11 +190,6 @@ local function run(cfg)
         end
       end,
       clicks = function()
-        -- TODO enable on every product once clicking FrameXML's buttons runs clean.
-        if not runnercfg.clicks then
-          log(1, 'skipping clicks per config')
-          return
-        end
         local skip = runnercfg.skip_clicks or {}
         local skipped = {}
         for frame in xmleval.frames:entries() do
