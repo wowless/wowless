@@ -191,6 +191,17 @@ if data.generated.gameTypeFilter then
   write(fn, yaml.pprint(config))
 end
 
+if data.tocnonpositive then
+  -- the client chose a dash-suffixed toc over the bare one, so that suffix
+  -- token is a toc suffix alias for this product
+  local token = assert(data.tocnonpositive:match(': want "Bare", got "%-([^"]+)"$'), data.tocnonpositive)
+  local fn = 'data/products/' .. product .. '/config.yaml'
+  local config = yaml.parseFile(fn)
+  assert(config.toc.tocsuffixalias == nil, config.toc.tocsuffixalias)
+  config.toc.tocsuffixalias = token
+  write(fn, yaml.pprint(config))
+end
+
 if data.generated.cvars then
   local cvarsfile = 'data/products/' .. product .. '/cvars.yaml'
   local cvars = yaml.parseFile(cvarsfile)
