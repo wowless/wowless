@@ -24029,6 +24029,7 @@ C_QuestLog.GetQuestTimers:
   inputs:
   outputs:
   - name: questTimers
+    stub:
     type:
       arrayof:
         structure: C_QuestLog.QuestTimerInfo

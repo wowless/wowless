@@ -91,6 +91,7 @@ modules:
     lastnames: true
     spec: 1491
 runner:
+  clicks: true
   implicitgodframes: true
   skip_bindings:
     TOGGLECOLLECTIONSWARDROBE: requires better implementation of transmog slots
