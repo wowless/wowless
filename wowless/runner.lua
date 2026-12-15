@@ -195,10 +195,25 @@ local function run(cfg)
           log(1, 'skipping clicks per config')
           return
         end
+        local skip = runnercfg.skip_clicks or {}
+        local skipped = {}
         for frame in xmleval.frames:entries() do
           if frame:IsObjectType('button') and frame:IsVisible() then
-            log(2, 'clicking %s', frame:GetDebugName())
-            CallSafely(frame.Click, frame, 'LeftButton', false)
+            local name = frame:GetName()
+            if name and skip[name] then
+              log(2, 'skipping click %s per config', name)
+              skipped[name] = true
+            else
+              log(2, 'clicking %s', frame:GetDebugName())
+              CallSafely(frame.Click, frame, 'LeftButton', false)
+            end
+          end
+        end
+        if cfg.dir then
+          for name in pairs(skip) do
+            CallSafely(function()
+              assert(skipped[name], 'missing skip_clicks ' .. name)
+            end)
           end
         end
       end,
