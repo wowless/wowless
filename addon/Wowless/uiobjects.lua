@@ -749,6 +749,10 @@ G.testsuite.uiobjects = function()
             end,
           }
         end,
+        SetText = function()
+          local gt = CreateFrame('GameTooltip')
+          check0(gt:SetText('x'))
+        end,
       }
     end,
 
