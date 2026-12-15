@@ -734,19 +734,11 @@ foreach(product ${products})
     gentestto(${bd} WowlessBatch${i}.xml warningbatchxml --batch=${i}
               --batchcount=${warningbatchcount})
   endforeach()
-  set(out ${CMAKE_CURRENT_BINARY_DIR}/products/${product}/tocprecedence.txt)
+  set(out ${CMAKE_CURRENT_BINARY_DIR}/products/${product}/toctests.txt)
   list(APPEND outs ${out})
   add_custom_command(
     OUTPUT ${out}
-    COMMAND gentoc ${out} --product ${product} --tocprecedence
-            ${CMAKE_CURRENT_BINARY_DIR}/products/${product}
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-    DEPENDS gentoc data/products.yaml ${builddeps})
-  set(out ${CMAKE_CURRENT_BINARY_DIR}/products/${product}/tocnonpositive.txt)
-  list(APPEND outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND gentoc ${out} --product ${product} --tocnonpositive
+    COMMAND gentoc ${out} --product ${product} --toctests
             ${CMAKE_CURRENT_BINARY_DIR}/products/${product}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     DEPENDS gentoc data/products.yaml ${builddeps})

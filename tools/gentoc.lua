@@ -5,11 +5,10 @@ local pfile = require('pl.file')
 local sorted = require('pl.tablex').sort
 local args = (function()
   local parser = require('argparse')()
-  parser:argument('output', 'generated toc file, or stamp file with --tocprecedence')
+  parser:argument('output', 'generated toc file, or stamp file with --toctests')
   parser:argument('files', 'files of a simple addon; omit for the Wowless addon'):args('*')
-  parser:option('--tocprecedence', 'directory to write toc precedence test addons into')
-  parser:option('--tocnonpositive', 'directory to write the non-positive gametype toc test addon into')
-  parser:option('--product', 'product for --tocprecedence and --tocnonpositive'):choices(products)
+  parser:option('--toctests', 'directory to write the toc precedence and non-positive gametype test addons into')
+  parser:option('--product', 'product for --toctests'):choices(products)
   parser:option('--dependencies', 'Dependencies value of a simple addon')
   parser:flag('--loadondemand', 'make a simple addon LoadOnDemand')
   return parser:parse()
@@ -47,85 +46,91 @@ for v in sorted(interfaces) do
   table.insert(interfacestrs, tostring(v))
 end
 
-if args.tocnonpositive then
-  -- A bare toc plus a - suffixed toc for every gametype token that is not a
-  -- toc suffix for this product. Each toc names its suffix (or Bare) in
-  -- X-TocCategory, so GetAddOnMetadata reports which toc the client chose.
-  local product = assert(args.product, '--tocnonpositive requires --product')
+if args.toctests then
+  -- Every WowlessToc* addon directory in args.toctests belongs to this mode.
+  -- Remove them all first, so addons and tocs a config change made obsolete
+  -- do not survive in the build output.
+  local product = assert(args.product, '--toctests requires --product')
   local toccfg = yaml.parse(pfile.read('data/products/' .. product .. '/config.yaml')).toc
-  local positives = {
-    [toccfg.family:lower()] = true,
-    [toccfg.gametype:lower()] = true,
-  }
-  if toccfg.tocsuffixalias then
-    positives[toccfg.tocsuffixalias] = true
-  end
-  local addon = 'WowlessTocNonPositive'
-  local addondir = path.join(args.tocnonpositive, addon)
-  path.mkdir(addondir)
-  local suffixes = { [''] = 'Bare' }
-  for token in pairs(gametypes) do
-    if not positives[token] then
-      suffixes['-' .. token] = '-' .. token
+  local pldir = require('pl.dir')
+  for _, d in ipairs(pldir.getdirectories(args.toctests)) do
+    if path.basename(d):match('^WowlessToc') then
+      assert(pldir.rmtree(d))
     end
   end
-  for suffix, category in pairs(suffixes) do
-    local lines = {
-      '## Interface: ' .. table.concat(interfacestrs, ', '),
-      '## X-TocCategory: ' .. category,
-      '',
+  do
+    -- A bare toc plus a - suffixed toc for every gametype token that is not a
+    -- toc suffix for this product. Each toc names its suffix (or Bare) in
+    -- X-TocCategory, so GetAddOnMetadata reports which toc the client chose.
+    local positives = {
+      [toccfg.family:lower()] = true,
+      [toccfg.gametype:lower()] = true,
     }
-    pfile.write(path.join(addondir, addon .. suffix .. '.toc'), table.concat(lines, '\n'))
-  end
-  pfile.write(args.output, '')
-  return
-end
-
-if args.tocprecedence then
-  -- One addon per adjacent pair in the expected precedence of this
-  -- product's toc filename categories, each holding only that pair's two
-  -- tocs. Each toc names its category in X-TocCategory, so
-  -- GetAddOnMetadata reports which toc the client chose.
-  local product = assert(args.product, '--tocprecedence requires --product')
-  local toccfg = yaml.parse(pfile.read('data/products/' .. product .. '/config.yaml')).toc
-  local alias = toccfg.tocsuffixalias
-  local tocsuffixes = {
-    AliasDash = alias and '-' .. alias,
-    AliasUnderscore = alias and '_' .. alias,
-    Bare = '',
-    FamilyDash = '-' .. toccfg.family,
-    FamilyUnderscore = '_' .. toccfg.family,
-    GameDash = '-' .. toccfg.gametype,
-    GameUnderscore = '_' .. toccfg.gametype,
-  }
-  -- highest precedence first; must stay in sync with addon/Wowless/test.lua
-  local precedence = {
-    'GameDash',
-    'GameUnderscore',
-    'AliasDash',
-    'AliasUnderscore',
-    'FamilyDash',
-    'FamilyUnderscore',
-    'Bare',
-  }
-  local present = {}
-  for _, category in ipairs(precedence) do
-    if tocsuffixes[category] then
-      table.insert(present, category)
+    if toccfg.tocsuffixalias then
+      positives[toccfg.tocsuffixalias] = true
     end
-  end
-  for i = 1, #present - 1 do
-    local winner, loser = present[i], present[i + 1]
-    local addon = 'WowlessToc' .. winner .. loser
-    local addondir = path.join(args.tocprecedence, addon)
+    local addon = 'WowlessTocNonPositive'
+    local addondir = path.join(args.toctests, addon)
     path.mkdir(addondir)
-    for _, category in ipairs({ winner, loser }) do
+    local suffixes = { [''] = 'Bare' }
+    for token in pairs(gametypes) do
+      if not positives[token] then
+        suffixes['-' .. token] = '-' .. token
+      end
+    end
+    for suffix, category in pairs(suffixes) do
       local lines = {
         '## Interface: ' .. table.concat(interfacestrs, ', '),
         '## X-TocCategory: ' .. category,
         '',
       }
-      pfile.write(path.join(addondir, addon .. tocsuffixes[category] .. '.toc'), table.concat(lines, '\n'))
+      pfile.write(path.join(addondir, addon .. suffix .. '.toc'), table.concat(lines, '\n'))
+    end
+  end
+  do
+    -- One addon per adjacent pair in the expected precedence of this
+    -- product's toc filename categories, each holding only that pair's two
+    -- tocs. Each toc names its category in X-TocCategory, so
+    -- GetAddOnMetadata reports which toc the client chose.
+    local alias = toccfg.tocsuffixalias
+    local tocsuffixes = {
+      AliasDash = alias and '-' .. alias,
+      AliasUnderscore = alias and '_' .. alias,
+      Bare = '',
+      FamilyDash = '-' .. toccfg.family,
+      FamilyUnderscore = '_' .. toccfg.family,
+      GameDash = '-' .. toccfg.gametype,
+      GameUnderscore = '_' .. toccfg.gametype,
+    }
+    -- highest precedence first; must stay in sync with addon/Wowless/test.lua
+    local precedence = {
+      'GameDash',
+      'GameUnderscore',
+      'AliasDash',
+      'AliasUnderscore',
+      'FamilyDash',
+      'FamilyUnderscore',
+      'Bare',
+    }
+    local present = {}
+    for _, category in ipairs(precedence) do
+      if tocsuffixes[category] then
+        table.insert(present, category)
+      end
+    end
+    for i = 1, #present - 1 do
+      local winner, loser = present[i], present[i + 1]
+      local addon = 'WowlessToc' .. winner .. loser
+      local addondir = path.join(args.toctests, addon)
+      path.mkdir(addondir)
+      for _, category in ipairs({ winner, loser }) do
+        local lines = {
+          '## Interface: ' .. table.concat(interfacestrs, ', '),
+          '## X-TocCategory: ' .. category,
+          '',
+        }
+        pfile.write(path.join(addondir, addon .. tocsuffixes[category] .. '.toc'), table.concat(lines, '\n'))
+      end
     end
   end
   pfile.write(args.output, '')
