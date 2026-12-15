@@ -197,7 +197,7 @@ local function run(cfg)
         for frame in xmleval.frames:entries() do
           if frame:IsObjectType('button') and frame:IsVisible() then
             log(2, 'clicking %s', frame:GetDebugName())
-            CallSafely(frame.Click, frame)
+            CallSafely(frame.Click, frame, 'LeftButton', false)
           end
         end
       end,
