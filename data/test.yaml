@@ -13,6 +13,8 @@ C_DateAndTime.AdjustTimeByMinutes:
   C_DateAndTime.AdjustTimeByMinutes:
 C_DateAndTime.CompareCalendarTime:
   C_DateAndTime.CompareCalendarTime:
+C_EditMode.GetAccountSettings:
+  C_EditMode.GetAccountSettings:
 C_EncodingUtil.Base64:
   C_EncodingUtil.DecodeBase64:
   C_EncodingUtil.EncodeBase64:

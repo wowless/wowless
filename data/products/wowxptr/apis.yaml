@@ -11130,6 +11130,7 @@ C_EditMode.ConvertStringToLayoutInfo:
     type:
       structure: C_EditMode.EditModeLayoutInfo
 C_EditMode.GetAccountSettings:
+  impl: C_EditMode.GetAccountSettings
   inputs:
   outputs:
   - name: accountSettings
@@ -11140,11 +11141,15 @@ C_EditMode.GetEditModeDefaultLayout:
   inputs:
   outputs:
   - name: defaultLayout
+    stub: 0
     type: number
 C_EditMode.GetLayouts:
   inputs:
   outputs:
   - name: layoutInfo
+    stub:
+      activeLayout: 1
+      layouts:
     type:
       structure: C_EditMode.EditModeLayouts
 C_EditMode.IsValidLayoutName:

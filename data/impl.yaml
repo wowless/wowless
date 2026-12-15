@@ -111,6 +111,10 @@ C_DateAndTime.AdjustTimeByMinutes:
 C_DateAndTime.CompareCalendarTime:
   moduledelegate:
     name: datetime
+C_EditMode.GetAccountSettings:
+  impl:
+    modules:
+      datalua:
 C_EncodingUtil.DecodeBase64:
   moduledelegate:
     name: encodingutil
