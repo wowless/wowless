@@ -2768,6 +2768,14 @@ C_BehavioralMessaging.SendNotificationReceipt:
   - name: readTimeSeconds
     type: number
   outputs:
+C_BlackMarket.Close:
+C_BlackMarket.GetHotItem:
+C_BlackMarket.GetItemInfoByID:
+C_BlackMarket.GetItemInfoByIndex:
+C_BlackMarket.GetNumItems:
+C_BlackMarket.IsViewOnly:
+C_BlackMarket.ItemPlaceBid:
+C_BlackMarket.RequestItems:
 C_Calendar.AddEvent:
   inputs:
   outputs:
@@ -4091,6 +4099,8 @@ C_ClassColor.GetClassColor:
   - name: classColor
     type:
       structure: colorRGB
+C_ClassTrial.GetClassTrialLogoutTimeSeconds:
+C_ClassTrial.IsClassTrialCharacter:
 C_Club.AcceptInvitation:
   inputs:
   - name: clubId
@@ -7523,6 +7533,14 @@ C_DeathRecap.HasRecapEvents:
   outputs:
   - name: hasEvents
     type: boolean
+C_Debug.DashboardIsEnabled:
+C_Debug.FrameXMLDebug:
+C_Debug.GetAllPortLocsForMap:
+C_Debug.GetMapDebugObjects:
+C_Debug.TeleportToMapDebugObject:
+C_Debug.TeleportToMapLocation:
+C_Debug.ToggleDebugCharInfo:
+C_Debug.ToggleWindDebugMenu:
 C_DurationUtil.CreateDuration:
   inputs:
   outputs:
@@ -7609,6 +7627,79 @@ C_DyeColor.IsDyeColorOwned:
   outputs:
   - name: isOwned
     type: boolean
+C_EditMode.ConvertLayoutInfoToString:
+  inputs:
+  - name: layoutInfo
+    type:
+      structure: C_EditMode.EditModeLayoutInfo
+  outputs:
+  - name: layoutInfoAsString
+    type: string
+C_EditMode.ConvertStringToLayoutInfo:
+  inputs:
+  - name: layoutInfoAsString
+    type: string
+  mayreturnnothing: true
+  outputs:
+  - name: layoutInfo
+    type:
+      structure: C_EditMode.EditModeLayoutInfo
+C_EditMode.GetAccountSettings:
+  inputs:
+  outputs:
+  - name: accountSettings
+    type:
+      arrayof:
+        structure: C_EditMode.EditModeSettingInfo
+C_EditMode.GetLayouts:
+  inputs:
+  outputs:
+  - name: layoutInfo
+    type:
+      structure: C_EditMode.EditModeLayouts
+C_EditMode.IsValidLayoutName:
+  inputs:
+  - name: name
+    type: string
+  outputs:
+  - name: isApproved
+    type: boolean
+C_EditMode.OnEditModeExit:
+  inputs:
+  outputs:
+C_EditMode.OnLayoutAdded:
+  inputs:
+  - name: addedLayoutIndex
+    type: number
+  - name: activateNewLayout
+    type: boolean
+  - name: isLayoutImported
+    type: boolean
+  outputs:
+C_EditMode.OnLayoutDeleted:
+  inputs:
+  - name: deletedLayoutIndex
+    type: number
+  outputs:
+C_EditMode.SaveLayouts:
+  inputs:
+  - name: saveInfo
+    type:
+      structure: C_EditMode.EditModeLayouts
+  outputs:
+C_EditMode.SetAccountSetting:
+  inputs:
+  - name: setting
+    type:
+      enum: EditModeAccountSetting
+  - name: value
+    type: number
+  outputs:
+C_EditMode.SetActiveLayout:
+  inputs:
+  - name: activeLayout
+    type: number
+  outputs:
 C_EncodingUtil.CompressString:
   inputs:
   - name: source

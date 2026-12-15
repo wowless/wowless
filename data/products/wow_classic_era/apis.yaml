@@ -2040,6 +2040,14 @@ C_BehavioralMessaging.SendNotificationReceipt:
   - name: readTimeSeconds
     type: number
   outputs:
+C_BlackMarket.Close:
+C_BlackMarket.GetHotItem:
+C_BlackMarket.GetItemInfoByID:
+C_BlackMarket.GetItemInfoByIndex:
+C_BlackMarket.GetNumItems:
+C_BlackMarket.IsViewOnly:
+C_BlackMarket.ItemPlaceBid:
+C_BlackMarket.RequestItems:
 C_Calendar.AddEvent:
   inputs:
   outputs:
@@ -3363,6 +3371,8 @@ C_ClassColor.GetClassColor:
   - name: classColor
     type:
       structure: colorRGB
+C_ClassTrial.GetClassTrialLogoutTimeSeconds:
+C_ClassTrial.IsClassTrialCharacter:
 C_Club.AcceptInvitation:
   inputs:
   - name: clubId
@@ -6795,6 +6805,14 @@ C_DeathRecap.HasRecapEvents:
   outputs:
   - name: hasEvents
     type: boolean
+C_Debug.DashboardIsEnabled:
+C_Debug.FrameXMLDebug:
+C_Debug.GetAllPortLocsForMap:
+C_Debug.GetMapDebugObjects:
+C_Debug.TeleportToMapDebugObject:
+C_Debug.TeleportToMapLocation:
+C_Debug.ToggleDebugCharInfo:
+C_Debug.ToggleWindDebugMenu:
 C_DurationUtil.CreateDuration:
   inputs:
   outputs:
@@ -8840,6 +8858,31 @@ C_GuildInfo.Uninvite:
   - name: name
     type: string
   outputs:
+C_Heirloom.CanHeirloomUpgradeFromPending:
+C_Heirloom.CreateHeirloom:
+C_Heirloom.GetClassAndSpecFilters:
+C_Heirloom.GetCollectedHeirloomFilter:
+C_Heirloom.GetHeirloomInfo:
+C_Heirloom.GetHeirloomItemIDFromDisplayedIndex:
+C_Heirloom.GetHeirloomItemIDs:
+C_Heirloom.GetHeirloomLink:
+C_Heirloom.GetHeirloomMaxUpgradeLevel:
+C_Heirloom.GetHeirloomSourceFilter:
+C_Heirloom.GetNumDisplayedHeirlooms:
+C_Heirloom.GetNumHeirlooms:
+C_Heirloom.GetNumKnownHeirlooms:
+C_Heirloom.GetUncollectedHeirloomFilter:
+C_Heirloom.IsHeirloomSourceValid:
+C_Heirloom.IsItemHeirloom:
+C_Heirloom.IsPendingHeirloomUpgrade:
+C_Heirloom.PlayerHasHeirloom:
+C_Heirloom.SetClassAndSpecFilters:
+C_Heirloom.SetCollectedHeirloomFilter:
+C_Heirloom.SetHeirloomSourceFilter:
+C_Heirloom.SetSearch:
+C_Heirloom.SetUncollectedHeirloomFilter:
+C_Heirloom.ShouldShowHeirloomHelp:
+C_Heirloom.UpgradeHeirloom:
 C_HouseEditor.ActivateHouseEditorMode:
   inputs:
   - name: editMode
@@ -15431,6 +15474,15 @@ C_RestrictedActions.IsAddOnRestrictionActive:
   outputs:
   - name: active
     type: boolean
+C_Scenario.GetBonusStepRewardQuestID:
+C_Scenario.GetBonusSteps:
+C_Scenario.GetInfo:
+C_Scenario.GetProvingGroundsInfo:
+C_Scenario.GetStepInfo:
+C_Scenario.GetSupersededObjectives:
+C_Scenario.IsInScenario:
+C_Scenario.ShouldShowCriteria:
+C_Scenario.TreatScenarioAsDungeon:
 C_ScenarioInfo.GetCriteriaInfo:
   inputs:
   - name: criteriaIndex
@@ -17022,6 +17074,32 @@ C_Timer.NewTimer:
   - name: cbObject
     type:
       luaobject: LuaFunctionContainer
+C_ToyBox.ForceToyRefilter:
+C_ToyBox.GetCollectedShown:
+C_ToyBox.GetIsFavorite:
+C_ToyBox.GetNumFilteredToys:
+C_ToyBox.GetNumLearnedDisplayedToys:
+C_ToyBox.GetNumTotalDisplayedToys:
+C_ToyBox.GetNumToys:
+C_ToyBox.GetToyFromIndex:
+C_ToyBox.GetToyInfo:
+C_ToyBox.GetToyLink:
+C_ToyBox.GetUncollectedShown:
+C_ToyBox.GetUnusableShown:
+C_ToyBox.HasFavorites:
+C_ToyBox.IsExpansionTypeFilterChecked:
+C_ToyBox.IsSourceTypeFilterChecked:
+C_ToyBox.IsToyUsable:
+C_ToyBox.PickupToyBoxItem:
+C_ToyBox.SetAllExpansionTypeFilters:
+C_ToyBox.SetAllSourceTypeFilters:
+C_ToyBox.SetCollectedShown:
+C_ToyBox.SetExpansionTypeFilter:
+C_ToyBox.SetFilterString:
+C_ToyBox.SetIsFavorite:
+C_ToyBox.SetSourceTypeFilter:
+C_ToyBox.SetUncollectedShown:
+C_ToyBox.SetUnusableShown:
 C_ToyBoxInfo.ClearFanfare:
   inputs:
   - name: itemID

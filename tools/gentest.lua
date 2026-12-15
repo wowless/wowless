@@ -879,6 +879,31 @@ local ptablemap = {
       end
       t[k] = mt
     end
+    -- A namespace named in any product's api spec or docs.yaml api lies
+    -- that this product's api spec has no entries for at all is expected
+    -- to be absent from the client; false marks it.
+    local function nsof(k)
+      local dot = k:find('%.')
+      return dot and k:sub(1, dot - 1)
+    end
+    local specns = {}
+    for k in pairs(perproduct(p, 'apis')) do
+      local ns = nsof(k)
+      if ns then
+        specns[ns] = true
+      end
+    end
+    for _, product in ipairs(readyaml('data/products.yaml')) do
+      local lies = tpath(perproduct(product, 'docs'), 'lies') or {}
+      for _, set in ipairs({ perproduct(product, 'apis'), lies.apis or {}, lies.extra_apis or {} }) do
+        for k in pairs(set) do
+          local ns = nsof(k)
+          if ns and not specns[ns] then
+            t[ns] = false
+          end
+        end
+      end
+    end
     return 'NamespaceApis', t
   end,
   scripttypes = function(p)

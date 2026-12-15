@@ -261,7 +261,7 @@ G.testsuite.generated = function()
     local tests = {}
     for name, ncfg in pairs(_G.WowlessData.NamespaceApis) do
       tests[name] = function()
-        if capsulens[name] and not iswowlesslite then
+        if ncfg == false or capsulens[name] and not iswowlesslite then
           assertEquals(nil, _G[name])
         else
           local ns = _G[name]

@@ -306,11 +306,23 @@ do
   end
   for ns, nt in pairs(data.generated.apiNamespaces or {}) do
     if type(nt) == 'string' then
-      if nt:match(': want "nil", got "table"$') then
-        -- This means we're missing the namespace completely, but unfortunately right now
-        -- generated.lua doesn't tell us what APIs are missing, so given our current data
-        -- model we can't actually remedy this yet.
-        print('missing ' .. ns)
+      if nt:match(': want nil, got table: 0x%x+$') then
+        local pre = ns .. '.'
+        local known = false
+        for k in pairs(apis) do
+          if k:sub(1, pre:len()) == pre then
+            known = true
+          end
+        end
+        if known then
+          print('present ' .. ns)
+        else
+          -- The client has a namespace our spec lacks entirely. A placeholder
+          -- puts the namespace in the spec so the next round walks it: its
+          -- real functions come back as ~cfuncs "no true name" and the
+          -- placeholder itself as missing, which removes it.
+          apis[pre .. 'Placeholder'] = {}
+        end
       elseif nt:match(': want "table", got "nil"$') then
         local pre = ns .. '.'
         for k in pairs(apis) do
@@ -392,6 +404,9 @@ end
 if data.generated['~cfuncs'] then
   local fn = 'data/products/' .. product .. '/apis.yaml'
   local apis = yaml.parseFile(fn)
+  local df = 'data/products/' .. product .. '/docs.yaml'
+  local docs = yaml.parseFile(df)
+  local docsDirty = false
   for k, v in pairs(data.generated['~cfuncs']) do
     local names = {}
     for name in k:gmatch('"([^"]*)"') do
@@ -400,6 +415,13 @@ if data.generated['~cfuncs'] then
     if v:match(': no true name$') then
       assert(#names == 1, k)
       apis[names[1]] = {}
+      -- The client has it, so docs.yaml listing it as extra is wrong; the
+      -- next docs run fills in its documented signature.
+      local extras = docs.lies and docs.lies.extra_apis
+      if extras and extras[names[1]] then
+        extras[names[1]] = nil
+        docsDirty = true
+      end
     elseif v:match(': multiple true names$') then
       local namespaced, aliases = {}, {}
       for _, name in ipairs(names) do
@@ -428,6 +450,9 @@ if data.generated['~cfuncs'] then
     end
   end
   write(fn, yaml.pprint(apis))
+  if docsDirty then
+    write(df, yaml.pprint(docs))
+  end
 end
 
 if data.luaobjects and data.luaobjects.types then
