@@ -454,9 +454,13 @@ reentry: /* entry point */
   base = L->base;
   k = cl->p->k;
 
-  /* propagate closure taint upon (re)entering a lua stack frame */
-  L->fixedtaint = NULL;
-  luaR_taintstack(L, cl->taint);
+  /*
+   * A tainted closure runs with its own taint upon (re)entering its stack
+   * frame, even when the stack already carries another.
+   */
+  if (cl->taint != NULL && (L->taintflags & LUA_TAINTFLAG_RD)) {
+    luaR_setstacktaint(L, cl->taint);
+  }
   L->fixedtaint = cl->taint;
 
   luaG_profileenter(L);
