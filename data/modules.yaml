@@ -153,7 +153,6 @@ scripterrorqueue:
     events:
 scripts:
   deps:
-    env:
     log:
     security:
     uiobjecttypes:
