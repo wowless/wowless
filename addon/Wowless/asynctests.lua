@@ -426,9 +426,6 @@ G.asynctests = {
           -- Even a client-generated argument is stored tainted by the code
           -- that set up the observer.
           observer = function()
-            if _G.__wowless then -- TODO run handlers with the setter's taint, issue #929
-              return
-            end
             return G.assertRecursivelyEqual(
               { 'WowlessErrorQueue', false, 'Wowless' },
               { _G.rawget(observer, 'ADDON_LOADED'), _G.issecurevariable(observer, 'ADDON_LOADED') }

@@ -1292,6 +1292,26 @@ add_custom_command(
   COMMAND gentoc --loadondemand ${out} bad.lua x.xml lua.lua
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   DEPENDS gentoc data/products.yaml ${tocdeps})
+# WowlessHookTaint hooks a FrameXML script handler with a secure function. It is
+# LoadOnDemand, so a test can load it with Lua running.
+set(a WowlessHookTaint)
+set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
+file(MAKE_DIRECTORY ${d})
+set(out ${d}/lua.lua)
+list(APPEND testaddon_outs ${out})
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND
+    ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/lua.lua
+    -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
+  DEPENDS addon/${a}/lua.lua)
+set(out ${d}/${a}.toc)
+list(APPEND testaddon_outs ${out})
+add_custom_command(
+  OUTPUT ${out}
+  COMMAND gentoc --loadondemand ${out} lua.lua
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  DEPENDS gentoc data/products.yaml ${tocdeps})
 # WowlessBrokenScripts binds script handlers whose text does not compile. It is
 # LoadOnDemand, so a test can load it with Lua running.
 set(a WowlessBrokenScripts)

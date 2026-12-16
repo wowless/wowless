@@ -79,7 +79,6 @@ return function(
     reportOperationError(QueueLuaError, msg)
   end
 
-  local brokenScript = scripts.brokenScript
   local parseXml = xml
   local securemixins = {}
   local xmlimpls = datalua.xmlimpls
@@ -266,7 +265,7 @@ return function(
     end
     scriptCache[env] = scriptCache[env] or {}
     if scriptCache[env][script] ~= nil then
-      if scriptCache[env][script] == brokenScript then
+      if scriptCache[env][script] == true then
         -- The client warns each later object that uses script text that did
         -- not compile.
         local fmt = '%s %s: Attempt to reuse function 0 with different environment'
@@ -287,14 +286,15 @@ return function(
         -- an object first uses it, to the error handler and as a Lua error.
         errorhandler.ReportError(taint, err)
         QueueOperationLuaError(err)
-        scriptCache[env][script] = brokenScript
+        scriptCache[env][script] = true
         return
       end
       local success, ret = security.CallSandbox(outfn)
       assert(success)
       fn = setfenv(ret, env)
     end
-    -- false, not nil, distinguishes "precached, no function" from "never precached".
+    -- false, not nil, distinguishes "precached, no function" from "never
+    -- precached"; true marks text that did not compile.
     scriptCache[env][script] = fn or false
   end
 
@@ -305,7 +305,7 @@ return function(
       QueueRuntimeError(fmt:format(uiobjecttypes.GetObjectType(obj), script.name))
       return
     end
-    local fn
+    local fn, broken
     if script.attr['function'] then
       local fnattr = script.attr['function']
       fn = env[fnattr]
@@ -328,9 +328,11 @@ return function(
     else
       local cached = scriptCache[env] and scriptCache[env][script]
       assert(cached ~= nil, 'wowless bug: script text not precached')
-      fn = cached or nil
+      broken = cached == true
+      fn = not broken and cached or nil
     end
-    local old = obj.scripts[1][script.type:lower()]
+    local oldslot = obj.scripts[1][script.type:lower()]
+    local old = oldslot and oldslot.fn
     if old and fn and script.attr.inherit then
       local bfn = fn
       if script.attr.inherit == 'prepend' then
@@ -359,7 +361,7 @@ return function(
     elseif intrinsic then
       bindingType = 0
     end
-    scripts.SetScriptWithBindingType(obj, script.type, bindingType, fn)
+    scripts.SetScriptWithBindingType(obj, script.type, bindingType, (fn or broken) and { fn = fn } or nil)
   end
 
   local parentMatch = '^$[pP][aA][rR][eE][nN][tT]'
