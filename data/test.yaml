@@ -145,6 +145,8 @@ IsPublicBuild:
   IsPublicBuild:
 issecure:
   issecure:
+issecurevalue:
+  issecurevalue:
 issecurevariable:
   issecurevariable:
 IsTestBuild:
