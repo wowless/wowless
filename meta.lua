@@ -10,6 +10,10 @@ function debug.getstacktaint() end
 ---@return mode string
 function debug.gettaintmode() end
 
+---@param value any
+---@return taint string?
+function debug.getvaluetaint(value) end
+
 ---@param f function
 ---@return function
 function debug.newsecurefunction(f) end
