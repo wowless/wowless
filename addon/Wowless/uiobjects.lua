@@ -166,6 +166,71 @@ G.testsuite.uiobjects = function()
             string = function()
               return match(1, false, f:ExecuteAttribute('string'))
             end,
+            taint = function()
+              -- The function runs with its last argument's taint, even though
+              -- GetTime reads none, or with the setter's if there are none.
+              -- Each role is played by code with our taint and by code with
+              -- loadstring's. Ours is created first: loadstring taints the
+              -- function that calls it.
+              local ours = {
+                execute = function(frame, ...)
+                  return frame:ExecuteAttribute('time', ...)
+                end,
+                new = function()
+                  return {}
+                end,
+                set = function(frame, value)
+                  frame:SetAttribute('time', value)
+                end,
+              }
+              local theirs = assert(loadstring([[
+                return {
+                  execute = function(frame, ...)
+                    return frame:ExecuteAttribute('time', ...)
+                  end,
+                  new = function()
+                    return {}
+                  end,
+                  set = function(frame, value)
+                    frame:SetAttribute('time', value)
+                  end,
+                }
+              ]]))()
+              local sides = { loadstring = theirs, ours = ours }
+              local taints = {
+                loadstring = '*** ForceTaint_Strong ***',
+                ours = addonName,
+              }
+              local arglists = {
+                {},
+                { 'loadstring' },
+                { 'loadstring', 'ours' },
+                { 'ours' },
+                { 'ours', 'loadstring' },
+              }
+              local tests = {}
+              for sk, setter in pairs(sides) do
+                tests['new by ' .. sk] = function()
+                  return match(2, false, taints[sk], _G.issecurevalue(setter.new()))
+                end
+                for ek, executor in pairs(sides) do
+                  for _, arglist in ipairs(arglists) do
+                    local key = ('set by %s, executed by %s, args (%s)'):format(sk, ek, table.concat(arglist, ', '))
+                    tests[key] = function()
+                      local frame = CreateFrame('Frame')
+                      setter.set(frame, _G.GetTime)
+                      local args = {}
+                      for i, ak in ipairs(arglist) do
+                        args[i] = sides[ak].new()
+                      end
+                      local _, time = executor.execute(frame, unpack(args))
+                      return match(2, false, taints[arglist[#arglist] or sk], _G.issecurevalue(time))
+                    end
+                  end
+                end
+              end
+              return tests
+            end,
           }
         end,
         ['attribute taint'] = function()
