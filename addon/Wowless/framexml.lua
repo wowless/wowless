@@ -18,7 +18,7 @@ G.testsuite.framexml = function()
       -- attribute, whose handler runs secure. While blocker is open the
       -- manager refuses to show any other panel, and calls the refused
       -- panel's showFailedFunc with ExecuteAttribute. The function here is
-      -- FrameXML's own, so only the attribute value carries this addon's taint.
+      -- FrameXML's own, so any taint it runs with comes from the attribute.
       -- It stores a new table in ON_BAR_HIGHLIGHT_MARKS.
       local blocker = CreateFrame('Frame')
       blocker:Hide()
@@ -31,7 +31,15 @@ G.testsuite.framexml = function()
       refused:Hide()
       refused:SetAttribute('UIPanelLayout-area', 'center')
       refused:SetAttribute('UIPanelLayout-defined', true)
-      refused:SetAttribute('UIPanelLayout-showFailedFunc', _G.ClearOnBarHighlightMarks)
+      -- Three taints tell apart whose the function runs with: the name has
+      -- ours, the value has WowlessTaintedValue's, and SetAttribute's caller
+      -- has loadstring's.
+      local set = assert(loadstring([[
+        local f, name, value = ...
+        f:SetAttribute(name, value)
+        return { issecurevalue({}) }, { issecurevalue(name) }, { issecurevalue(value) }
+      ]]))
+      local caller, name, value = set(refused, 'UIPanelLayout-showFailedFunc', _G.WowlessTaintedValue)
       local before = _G.ON_BAR_HIGHLIGHT_MARKS
       _G.ShowUIPanel(blocker, nil, 'wowless')
       _G.ShowUIPanel(refused)
@@ -44,17 +52,26 @@ G.testsuite.framexml = function()
         called = function()
           assertEquals(false, before == _G.ON_BAR_HIGHLIGHT_MARKS)
         end,
+        callerTaint = function()
+          check2(false, '*** ForceTaint_Strong ***', unpack(caller, 1, 2))
+        end,
         contextKey = function()
           assertEquals('wowless', blocker.uiPanelContextKey)
         end,
         managerIsSecure = function()
           check2(true, nil, _G.issecurevariable(blocker, 'uiPanelContextKey'))
         end,
+        nameTaint = function()
+          check2(false, addonName, unpack(name, 1, 2))
+        end,
         refusedShown = function()
           assertEquals(false, refusedShown)
         end,
         taint = function()
-          check2(false, addonName, _G.issecurevariable('ON_BAR_HIGHLIGHT_MARKS'))
+          check2(false, '*** ForceTaint_Strong ***', _G.issecurevariable('ON_BAR_HIGHLIGHT_MARKS'))
+        end,
+        valueTaint = function()
+          check2(false, 'WowlessTaintedValue', unpack(value, 1, 2))
         end,
       }
     end,

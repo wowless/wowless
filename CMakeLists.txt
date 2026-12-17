@@ -1207,6 +1207,7 @@ simpleaddon(WowlessImportDep WowlessImportTransitive sub/inner.lua
 simpleaddon(WowlessImportNonDep "" module.lua)
 simpleaddon(WowlessImportOptional "" Init.lua module.lua)
 simpleaddon(WowlessImportTransitive "" module.lua)
+simpleaddon(WowlessTaintedValue "" WowlessTaintedValue.lua)
 # WowlessBindings declares bindings with and without bodies, including CLICK
 # ones, to test how the client lists them. Bindings.xml is loaded by name, not
 # from the toc.
