@@ -136,6 +136,46 @@ G.testsuite.uiobjects = function()
 
     Frame = function()
       return {
+        ['attribute taint'] = function()
+          -- Three taints tell apart whose an attribute carries: name and value
+          -- have WowlessData's, SetAttribute's caller has loadstring's, and
+          -- OnAttributeChanged's handler and GetAttribute's caller have ours.
+          local issecurevalue = _G.issecurevalue
+          local name, value = _G.WowlessData.Build.version, _G.WowlessData.Build
+          local f = CreateFrame('Frame')
+          local handlerName, handlerValue
+          f:SetScript('OnAttributeChanged', function(_, n, v)
+            handlerName = { issecurevalue(n) }
+            handlerValue = { issecurevalue(v) }
+          end)
+          local set = assert(loadstring([[
+            local fresh = { issecurevalue({}) }
+            local f, name, value = ...
+            f:SetAttribute(name, value)
+            return fresh, { issecurevalue(name) }, { issecurevalue(value) }
+          ]]))
+          local callerFresh, callerName, callerValue = set(f, name, value)
+          return {
+            callerFresh = function()
+              check2(false, '*** ForceTaint_Strong ***', unpack(callerFresh))
+            end,
+            callerName = function()
+              check2(false, 'WowlessData', unpack(callerName))
+            end,
+            callerValue = function()
+              check2(false, 'WowlessData', unpack(callerValue))
+            end,
+            getAttribute = function()
+              check2(false, addonName, issecurevalue(f:GetAttribute(name)))
+            end,
+            handlerName = function()
+              check2(false, addonName, unpack(handlerName))
+            end,
+            handlerValue = function()
+              check2(false, addonName, unpack(handlerValue))
+            end,
+          }
+        end,
         ['attributes'] = function()
           local attrs = {
             a = 'va',
