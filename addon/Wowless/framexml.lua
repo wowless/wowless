@@ -11,69 +11,101 @@ local assertEquals, check2 = G.assertEquals, G.check2
 G.testsuite.framexml = function()
   return {
     ExecuteAttribute = function()
-      if _G.__wowless then -- issue #937
-        return
+      -- Three taints tell apart whose the function runs with: the attribute's
+      -- name has ours, its value has WowlessTaintedValue's, and the code that
+      -- sets it has loadstring's. The function is FrameXML's own, and stores a
+      -- new table in ON_BAR_HIGHLIGHT_MARKS.
+      local loadstringTaint = '*** ForceTaint_Strong ***'
+      local attribute = 'UIPanelLayout-showFailedFunc'
+      -- Created before loadstring taints this function, so it has our taint.
+      local function execute(f)
+        f:ExecuteAttribute(attribute)
+        return { _G.issecurevalue({}) }
       end
-      -- ShowUIPanel hands over to FrameXML's panel manager by setting an
-      -- attribute, whose handler runs secure. While blocker is open the
-      -- manager refuses to show any other panel, and calls the refused
-      -- panel's showFailedFunc with ExecuteAttribute. The function here is
-      -- FrameXML's own, so any taint it runs with comes from the attribute.
-      -- It stores a new table in ON_BAR_HIGHLIGHT_MARKS.
-      local blocker = CreateFrame('Frame')
-      blocker:Hide()
-      blocker:SetAttribute('UIPanelLayout-allowOtherPanels', 1)
-      blocker:SetAttribute('UIPanelLayout-area', 'center')
-      blocker:SetAttribute('UIPanelLayout-defined', true)
-      blocker:SetAttribute('UIPanelLayout-neverAllowOtherPanels', 1)
-      blocker:SetAttribute('UIPanelLayout-whileDead', 1)
-      local refused = CreateFrame('Frame')
-      refused:Hide()
-      refused:SetAttribute('UIPanelLayout-area', 'center')
-      refused:SetAttribute('UIPanelLayout-defined', true)
-      -- Three taints tell apart whose the function runs with: the name has
-      -- ours, the value has WowlessTaintedValue's, and SetAttribute's caller
-      -- has loadstring's.
       local set = assert(loadstring([[
-        local f, name, value = ...
-        f:SetAttribute(name, value)
+        local f, method, name, value = ...
+        f[method](f, name, value)
         return { issecurevalue({}) }, { issecurevalue(name) }, { issecurevalue(value) }
       ]]))
-      local caller, name, value = set(refused, 'UIPanelLayout-showFailedFunc', _G.WowlessTaintedValue)
-      local before = _G.ON_BAR_HIGHLIGHT_MARKS
-      _G.ShowUIPanel(blocker, nil, 'wowless')
-      _G.ShowUIPanel(refused)
-      local blockerShown, refusedShown = blocker:IsShown(), refused:IsShown()
-      _G.HideUIPanel(blocker)
-      return {
-        blockerShown = function()
-          assertEquals(true, blockerShown)
-        end,
-        called = function()
-          assertEquals(false, before == _G.ON_BAR_HIGHLIGHT_MARKS)
-        end,
-        callerTaint = function()
-          check2(false, '*** ForceTaint_Strong ***', unpack(caller, 1, 2))
-        end,
-        contextKey = function()
-          assertEquals('wowless', blocker.uiPanelContextKey)
-        end,
-        managerIsSecure = function()
-          check2(true, nil, _G.issecurevariable(blocker, 'uiPanelContextKey'))
-        end,
-        nameTaint = function()
-          check2(false, addonName, unpack(name, 1, 2))
-        end,
-        refusedShown = function()
-          assertEquals(false, refusedShown)
-        end,
-        taint = function()
-          check2(false, '*** ForceTaint_Strong ***', _G.issecurevariable('ON_BAR_HIGHLIGHT_MARKS'))
-        end,
-        valueTaint = function()
-          check2(false, 'WowlessTaintedValue', unpack(value, 1, 2))
-        end,
-      }
+      local tests = {}
+      for _, method in ipairs({ 'SetAttribute', 'SetAttributeNoHandler' }) do
+        tests[method] = function()
+          -- ShowUIPanel hands over to FrameXML's panel manager by setting an
+          -- attribute, whose handler runs secure. While blocker is open the
+          -- manager refuses to show any other panel, and calls the refused
+          -- panel's showFailedFunc with ExecuteAttribute.
+          local blocker = CreateFrame('Frame')
+          blocker:Hide()
+          blocker:SetAttribute('UIPanelLayout-allowOtherPanels', 1)
+          blocker:SetAttribute('UIPanelLayout-area', 'center')
+          blocker:SetAttribute('UIPanelLayout-defined', true)
+          blocker:SetAttribute('UIPanelLayout-neverAllowOtherPanels', 1)
+          blocker:SetAttribute('UIPanelLayout-whileDead', 1)
+          local refused = CreateFrame('Frame')
+          refused:Hide()
+          refused:SetAttribute('UIPanelLayout-area', 'center')
+          refused:SetAttribute('UIPanelLayout-defined', true)
+          local caller, name, value = set(refused, method, attribute, _G.WowlessTaintedValue)
+          local before = _G.ON_BAR_HIGHLIGHT_MARKS
+          _G.ShowUIPanel(blocker, nil, 'wowless')
+          _G.ShowUIPanel(refused)
+          local after = _G.ON_BAR_HIGHLIGHT_MARKS
+          local taint = { _G.issecurevariable('ON_BAR_HIGHLIGHT_MARKS') }
+          local blockerShown, refusedShown = blocker:IsShown(), refused:IsShown()
+          _G.HideUIPanel(blocker)
+          return {
+            blockerShown = function()
+              assertEquals(true, blockerShown)
+            end,
+            called = function()
+              assertEquals(false, before == after)
+            end,
+            callerTaint = function()
+              check2(false, loadstringTaint, unpack(caller, 1, 2))
+            end,
+            contextKey = function()
+              assertEquals('wowless', blocker.uiPanelContextKey)
+            end,
+            managerIsSecure = function()
+              check2(true, nil, _G.issecurevariable(blocker, 'uiPanelContextKey'))
+            end,
+            nameTaint = function()
+              check2(false, addonName, unpack(name, 1, 2))
+            end,
+            refusedShown = function()
+              assertEquals(false, refusedShown)
+            end,
+            taint = function()
+              check2(false, loadstringTaint, unpack(taint, 1, 2))
+            end,
+            valueTaint = function()
+              check2(false, 'WowlessTaintedValue', unpack(value, 1, 2))
+            end,
+          }
+        end
+      end
+      -- Here the code calling ExecuteAttribute is itself tainted, by us. The
+      -- function still runs with the taint of the code that set the attribute.
+      tests.taintedCaller = function()
+        local f = CreateFrame('Frame')
+        set(f, 'SetAttribute', attribute, _G.WowlessTaintedValue)
+        local before = _G.ON_BAR_HIGHLIGHT_MARKS
+        local caller = execute(f)
+        local after = _G.ON_BAR_HIGHLIGHT_MARKS
+        local taint = { _G.issecurevariable('ON_BAR_HIGHLIGHT_MARKS') }
+        return {
+          called = function()
+            assertEquals(false, before == after)
+          end,
+          callerTaint = function()
+            check2(false, addonName, unpack(caller, 1, 2))
+          end,
+          taint = function()
+            check2(false, loadstringTaint, unpack(taint, 1, 2))
+          end,
+        }
+      end
+      return tests
     end,
     SecureHandlerSetFrameRef = function()
       local header = CreateFrame('Frame')

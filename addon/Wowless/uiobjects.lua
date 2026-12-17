@@ -136,6 +136,38 @@ G.testsuite.uiobjects = function()
 
     Frame = function()
       return {
+        ExecuteAttribute = function()
+          local f = CreateFrame('Frame')
+          local t = {}
+          f:SetAttribute('echo', function(...)
+            return select('#', ...), ...
+          end)
+          f:SetAttribute('error', function()
+            error('ExecuteAttribute error', 0)
+          end)
+          f:SetAttribute('nothing', function() end)
+          f:SetAttribute('string', 'value')
+          return {
+            args = function()
+              return match(6, true, 4, 'a', nil, t, nil, f:ExecuteAttribute('echo', 'a', nil, t, nil))
+            end,
+            error = function()
+              return match(2, false, 'ExecuteAttribute error', pcall(f.ExecuteAttribute, f, 'error'))
+            end,
+            missing = function()
+              return match(1, false, f:ExecuteAttribute('missing'))
+            end,
+            noargs = function()
+              return match(2, true, 0, f:ExecuteAttribute('echo'))
+            end,
+            nothing = function()
+              return match(1, true, f:ExecuteAttribute('nothing'))
+            end,
+            string = function()
+              return match(1, false, f:ExecuteAttribute('string'))
+            end,
+          }
+        end,
         ['attribute taint'] = function()
           -- Three taints tell apart whose an attribute carries: name and value
           -- have WowlessData's, SetAttribute's caller has loadstring's, and
