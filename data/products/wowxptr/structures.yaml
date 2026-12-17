@@ -4567,10 +4567,6 @@ C_HousingCatalog.HousingCatalogEntryInfo:
     asset:
       nilable: true
       type: string
-    buyFromUIInfo:
-      nilable: true
-      type:
-        structure: C_HousingCatalog.HousingBuyFromUIInfo
     canCustomize:
       type: boolean
     categoryIDs:
@@ -4781,6 +4777,19 @@ C_HousingDecor.HousingDecorInstanceListEntry:
       type: number
     roomGUID:
       type: string
+C_HousingDecor.HousingDecorPlacementInfo:
+  fields:
+    decorGUID:
+      type: string
+    isMultiple:
+      type: boolean
+    isNew:
+      type: boolean
+    isPreview:
+      type: boolean
+    size:
+      type:
+        enum: HousingCatalogEntrySize
 C_HousingGuestbook.HousingGuestbookEntry:
   fields:
     guestGUID:

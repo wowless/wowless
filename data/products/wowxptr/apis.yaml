@@ -12823,6 +12823,11 @@ C_GameRules.IsHardcoreActive:
   outputs:
   - name: active
     type: boolean
+C_GameRules.IsHonorSystemEnabled:
+  inputs:
+  outputs:
+  - name: enabled
+    type: boolean
 C_GameRules.IsMultiActionBarVisibilityForced:
   inputs:
   outputs:
@@ -14818,6 +14823,15 @@ C_HousingCatalog.GetBundleInfo:
     nilable: true
     type:
       structure: C_HousingCatalog.HousingBundleInfo
+C_HousingCatalog.GetBuyFromUIInfoForDecor:
+  inputs:
+  - name: decorID
+    type: number
+  outputs:
+  - name: buyFromUIInfo
+    nilable: true
+    type:
+      structure: C_HousingCatalog.HousingBuyFromUIInfo
 C_HousingCatalog.GetCartSizeLimit:
   inputs:
   outputs:
@@ -15321,7 +15335,7 @@ C_HousingDecor.GetAllSpentPlacementBudgets:
     nilable: true
     type:
       arrayof: number
-C_HousingDecor.GetCopyTargetDecorDyeItems:
+C_HousingDecor.GetCopiedDecorDyeItems:
   inputs:
   mayreturnnothing: true
   outputs:
@@ -20729,6 +20743,13 @@ C_NamePlateManager.SetNamePlateSimplified:
   - name: isSimplified
     type: boolean
   outputs:
+C_NameUtil.GetMaskedNameNumber:
+  inputs:
+  - name: name
+    type: string
+  outputs:
+  - name: maskedNumber
+    type: number
 C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator:
   inputs:
   - name: fullName
@@ -21956,6 +21977,11 @@ C_PetInfo.IsPetActionPassive:
     type: number
   outputs:
   - name: isPassive
+    type: boolean
+C_PetInfo.IsPetAggressiveAvailable:
+  inputs:
+  outputs:
+  - name: isAvailable
     type: boolean
 C_PetInfo.IsPetOrderMoveToPending:
   inputs:
@@ -41528,7 +41554,6 @@ PetAttack:
 PetCanBeAbandoned:
 PetCanBeDismissed:
 PetDefensiveAssistMode:
-PetDefensiveMode:
 PetDismiss:
 PetFollow:
 PetHasActionBar:

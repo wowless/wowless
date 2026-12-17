@@ -5618,6 +5618,8 @@ HOUSING_BASIC_MODE_SELECTED_TARGET_CHANGED:
       enum: HousingBasicModeTargetType
   - name: isPreview
     type: boolean
+  - name: isMultiselect
+    type: boolean
 HOUSING_BLUEPRINT_COLLECTION_FAILURE:
   payload:
   - name: result
@@ -5684,6 +5686,11 @@ HOUSING_BLUEPRINT_RENAME_SUCCESS:
     type: string
 HOUSING_BLUEPRINTS_AVAILABILITY_CHANGED:
   payload:
+HOUSING_BUY_FROM_UI_RESPONSE:
+  payload:
+  - name: result
+    type:
+      enum: HousingResult
 HOUSING_CATALOG_CATEGORY_UPDATED:
   payload:
   - name: categoryID
@@ -5773,15 +5780,23 @@ HOUSING_DECOR_GROUPING_AVAILABILITY_CHANGED:
   payload:
   - name: groupingEnabled
     type: boolean
+HOUSING_DECOR_MULTISELECT_ADDED:
+  payload:
 HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED:
   payload:
   - name: multiselectEnabled
     type: boolean
-HOUSING_DECOR_PASTE_RESPONSE:
+HOUSING_DECOR_MULTISELECT_RELEASED:
+  payload:
+HOUSING_DECOR_MULTISELECT_REMOVED:
+  payload:
+HOUSING_DECOR_PASTE_FAILURE:
   payload:
   - name: result
     type:
       enum: HousingResult
+HOUSING_DECOR_PASTE_SUCCESS:
+  payload:
   - name: wasMultipleTargets
     type: boolean
   - name: consumedDyeItemCounts
@@ -5796,15 +5811,9 @@ HOUSING_DECOR_PLACE_FAILURE:
       enum: HousingResult
 HOUSING_DECOR_PLACE_SUCCESS:
   payload:
-  - name: decorGUID
-    type: string
-  - name: size
+  - name: placementInfo
     type:
-      enum: HousingCatalogEntrySize
-  - name: isNew
-    type: boolean
-  - name: isPreview
-    type: boolean
+      structure: C_HousingDecor.HousingDecorPlacementInfo
 HOUSING_DECOR_PRECISION_MANIPULATION_EVENT:
   payload:
   - name: event
@@ -5867,6 +5876,8 @@ HOUSING_EXPERT_MODE_SELECTED_TARGET_CHANGED:
   - name: targetType
     type:
       enum: HousingExpertModeTargetType
+  - name: isMultiselect
+    type: boolean
 HOUSING_FIXTURE_HOVER_CHANGED:
   payload:
   - name: anyHovered
@@ -5971,6 +5982,8 @@ HOUSING_NEW_DECOR_PLACE_COMPLETE:
   payload:
   - name: decorGUID
     type: string
+HOUSING_NEW_MULTISELECTED_DECOR_PLACE_COMPLETE:
+  payload:
 HOUSING_NUM_DECOR_PLACED_CHANGED:
   payload:
 HOUSING_REFUND_LIST_UPDATED:
@@ -6748,6 +6761,10 @@ MULTI_SELECT_DRAG_STATUS_CHANGED:
   payload:
   - name: isDragActive
     type: boolean
+MULTI_SELECT_TARGET_ADDED:
+  payload:
+MULTI_SELECT_TARGET_REMOVED:
+  payload:
 MUTELIST_UPDATE:
   payload:
 MYTHIC_PLUS_CURRENT_AFFIX_UPDATE:

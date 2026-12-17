@@ -249,7 +249,7 @@ bankconfirmtabcleanup:
   account: true
   default: '1'
 battletagnamemasking:
-  default: '0'
+  default: '1'
 beckontriggereventlog:
   default: '0'
 behaviortree:
@@ -2251,8 +2251,22 @@ gamepadtargetinganalogpullbackthreshold:
 gamepadtargetingmodifiervisualdelay:
   character: true
   default: '0.350000'
+gamepadtouchcursoraccel:
+  default: '1.000000'
 gamepadtouchcursorenable:
-  default: '2'
+  default: '1'
+gamepadtouchcursormovethreshold:
+  default: '0.060000'
+gamepadtouchcursorspeed:
+  default: '1.000000'
+gamepadtouchtapbuttons:
+  default: '0'
+gamepadtouchtapmaxms:
+  default: '350'
+gamepadtouchtaponlyclick:
+  default: '1'
+gamepadtouchtaprightclick:
+  default: '0'
 gamepadturnwithcamera:
   default: '1'
 gamepadusepartytargeting:
@@ -2841,8 +2855,6 @@ moviesubtitlebackgroundalpha:
 msaaalphatest:
   default: '1'
 msaaquality:
-  default: '0'
-multiselectuidebug:
   default: '0'
 nameplateaurascale:
   account: true
@@ -3505,7 +3517,7 @@ raidwmoloddist:
 raidworldbasemip:
   default: '0'
 realidnamemasking:
-  default: '0'
+  default: '1'
 reflectiondownscale:
   default: '0'
 reflectionmode:
@@ -4123,10 +4135,10 @@ stopautoattackontargetchange:
   default: '0'
 streamermode:
   default: '0'
-streamermodedockedchat:
+streamermodechatunchanged:
   default: '0'
 streamernamemasking:
-  default: '0'
+  default: '1'
 streamingcameralookaheadtime:
   default: '2000'
 streamingcameramaxradius:

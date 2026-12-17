@@ -224,7 +224,7 @@ Constants:
     MAX_TRANSACTION_BANK_TABS: 9
     NumAccountBankSlots: 9
     NumBagSlots: 4
-    NumCharacterBankSlots: 6
+    NumCharacterBankSlots: 9
     NumReagentBagSlots: 1
   ITEM_WEAPON_SUBCLASSConstants:
     ITEM_WEAPON_SUBCLASS_IS2HWEAPON_MASK: 1049954

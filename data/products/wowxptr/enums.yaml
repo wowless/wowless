@@ -78,6 +78,7 @@ AccountStateFlags:
     InPetCombat: 2
     LoadFailed: 1
     None: 0
+    TemporaryItemsReconciled: 16
     TokenEligCheckComplete: 8
 AccountStateLoadedFlags:
   values:
@@ -260,6 +261,8 @@ AccountTransType:
     RafFriendMonth: 28
     RafRecruiterAcceptances: 27
     RafReward: 29
+    RewardsVc: 67
+    RewardsVcTask: 68
     SaveWarbandGroups: 60
     Settings: 14
     TransmogOutfitCollection: 65
@@ -4516,62 +4519,64 @@ HousingResult:
     InvalidMap: 62
     InvalidNeighborhoodName: 63
     InvalidRoomLayout: 64
-    LockedByOtherPlayer: 66
-    LockOperationFailed: 67
-    MaxPetDecorReached: 69
-    MaxPlacedDecorReached: 68
-    MaxPreviewDecorReached: 70
-    MaxStorageDecorReached: 71
-    MessageTooLong: 72
-    MissingCoreFixture: 73
-    MissingDye: 74
-    MissingExpansionAccess: 75
-    MissingFactionMap: 76
-    MissingPrivateNeighborhoodInvite: 77
-    MoreHouseSlotsNeeded: 78
-    MoreSignaturesNeeded: 79
-    NeighborhoodNotFound: 80
-    NoNeighborhoodOwnershipRequests: 81
-    NotInDecorEditMode: 82
-    NotInFixtureEditMode: 83
-    NotInLayoutEditMode: 84
-    NotInsideHouse: 85
-    NotOnOwnedPlot: 86
-    OperationAborted: 87
-    OwnerNotInGuild: 88
-    PermissionDenied: 89
-    PlacementTargetInvalid: 90
-    PlayerNotFound: 91
-    PlayerNotInInstance: 92
-    PlotNotFound: 93
-    PlotNotVacant: 94
-    PlotReservationCooldown: 95
-    PlotReserved: 96
-    RoomNotFound: 97
-    RoomPlacementOutOfBounds: 98
-    RoomUpdateFailed: 99
-    RpcFailure: 100
-    ServiceNotAvailable: 101
-    ShowcaseEntryNotFound: 103
-    ShowcaseEventNotActive: 104
-    ShowcaseHouseExistsAlready: 105
-    ShowcaseNotEnoughDecor: 102
-    ShowcaseRewardLocked: 106
-    ShowcaseVoteDuplicate: 107
-    ShowcaseVoteLimit: 108
-    StaticDataNotFound: 109
+    ItemPurchaseFailure: 66
+    LockedByOtherPlayer: 67
+    LockOperationFailed: 68
+    MaxPetDecorReached: 70
+    MaxPlacedDecorReached: 69
+    MaxPreviewDecorReached: 71
+    MaxStorageDecorReached: 72
+    MessageTooLong: 73
+    MissingCoreFixture: 74
+    MissingDye: 75
+    MissingExpansionAccess: 76
+    MissingFactionMap: 77
+    MissingPrivateNeighborhoodInvite: 78
+    MissingTarget: 79
+    MoreHouseSlotsNeeded: 80
+    MoreSignaturesNeeded: 81
+    NeighborhoodNotFound: 82
+    NoNeighborhoodOwnershipRequests: 83
+    NotInDecorEditMode: 84
+    NotInFixtureEditMode: 85
+    NotInLayoutEditMode: 86
+    NotInsideHouse: 87
+    NotOnOwnedPlot: 88
+    OperationAborted: 89
+    OwnerNotInGuild: 90
+    PermissionDenied: 91
+    PlacementTargetInvalid: 92
+    PlayerNotFound: 93
+    PlayerNotInInstance: 94
+    PlotNotFound: 95
+    PlotNotVacant: 96
+    PlotReservationCooldown: 97
+    PlotReserved: 98
+    RoomNotFound: 99
+    RoomPlacementOutOfBounds: 100
+    RoomUpdateFailed: 101
+    RpcFailure: 102
+    ServiceNotAvailable: 103
+    ShowcaseEntryNotFound: 105
+    ShowcaseEventNotActive: 106
+    ShowcaseHouseExistsAlready: 107
+    ShowcaseNotEnoughDecor: 104
+    ShowcaseRewardLocked: 108
+    ShowcaseVoteDuplicate: 109
+    ShowcaseVoteLimit: 110
+    StaticDataNotFound: 111
     Success: 0
-    TimeoutLimit: 110
-    TimerunningNotAllowed: 111
-    TokenRequired: 112
-    TooManyRequests: 113
-    TransactionFailure: 114
-    UncollectedExteriorFixture: 115
-    UncollectedHouseType: 116
-    UncollectedRoom: 117
-    UncollectedRoomMaterial: 118
-    UncollectedRoomTheme: 119
-    UnlockOperationFailed: 120
+    TimeoutLimit: 112
+    TimerunningNotAllowed: 113
+    TokenRequired: 114
+    TooManyRequests: 115
+    TransactionFailure: 116
+    UncollectedExteriorFixture: 117
+    UncollectedHouseType: 118
+    UncollectedRoom: 119
+    UncollectedRoomMaterial: 120
+    UncollectedRoomTheme: 121
+    UnlockOperationFailed: 122
 HousingRoomComponentCeilingType:
   values:
     Flat: 0
@@ -5237,7 +5242,8 @@ ItemModification:
     CraftingSkillReagents: 41
     CraftingSkillWatermark: 42
     CurrencyWalletID: 61
-    CurrencyWalletQuantity: 62
+    CurrencyWalletQuantityHigh: 65
+    CurrencyWalletQuantityLow: 62
     CurrencyWalletVersion: 63
     DbidHigh: 59
     DbidLow: 60
@@ -6576,6 +6582,8 @@ PowerType:
     Mana: 0
     Pain: 18
     Rage: 1
+    ReservedFuturePatch_1: 30
+    ReservedFuturePatch_2: 31
     RuneBlood: 20
     RuneChromatic: 29
     RuneFrost: 21
@@ -9116,7 +9124,7 @@ VasTransactionPurchaseResult:
     DisallowedDestinationAccount: 9
     DisallowedSourceAccount: 8
     EndDbErrors: 20097
-    EndProxyErrors: 57
+    EndProxyErrors: 58
     EndServerErrors: 16
     InvalidBpayDeliverableID: 14
     InvalidBpayProductID: 13
@@ -9165,6 +9173,7 @@ VasTransactionPurchaseResult:
     ProxyObjNotInDb: 19
     ProxyOperationAlreadyInProgress: 36
     ProxyPredicateFailed: 47
+    ProxyRestrictedFactionBalance: 57
     ProxyTooBusyBackOff: 54
     ProxyTooManyRows: 52
     ProxyUniqueKey: 20
