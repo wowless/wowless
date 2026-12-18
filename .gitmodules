@@ -66,3 +66,7 @@
 	path = vendor/luadbd
 	shallow = true
 	url = https://github.com/lua-wow-tools/luadbd
+[submodule "vendor/acutest"]
+	path = vendor/acutest
+	shallow = true
+	url = https://github.com/mity/acutest
