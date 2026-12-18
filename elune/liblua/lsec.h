@@ -50,8 +50,10 @@ inline void luaR_setobjecttaint(lua_State *L, GCObject *o, TString *taint) {
 }
 
 /*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
  * Reading a tainted value taints a secure stack; a stack that is already
- * tainted keeps its taint.
+ * tainted keeps its taint. Upstream replaces it with the value's.
  */
 inline void luaR_taintstack(lua_State *L, TString *taint) {
   if (taint != NULL && L->stacktaint == NULL && L->fixedtaint == NULL &&
@@ -69,8 +71,10 @@ inline void luaR_taintvalue(lua_State *L, TValue *o) {
 }
 
 /*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
  * Taints an object that has no taint yet; an object that is already tainted
- * keeps its taint.
+ * keeps its taint. Upstream replaces it with the stack's.
  */
 inline void luaR_taintobject(lua_State *L, GCObject *o) {
   TString *taint = L->writetaint;
