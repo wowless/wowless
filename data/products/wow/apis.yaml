@@ -195,7 +195,6 @@ BNGetSelectedBlock:
 BNGetSelectedFriend:
 BNIsBlocked:
 BNIsFriend:
-BNIsSelf:
 BNRemoveFriend:
 BNRequestFOFInfo:
 BNRequestInviteFriend:
@@ -3878,6 +3877,13 @@ C_BattleNet.IsGameAccountOnSameRealm:
     type: number
   outputs:
   - name: isOnSameRealm
+    type: boolean
+C_BattleNet.IsSelf:
+  inputs:
+  - name: bnetAccountID
+    type: number
+  outputs:
+  - name: isSelf
     type: boolean
 C_BattleNet.SearchFriends:
   inputs:
