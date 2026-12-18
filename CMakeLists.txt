@@ -1449,6 +1449,22 @@ add_custom_command(
   COMMAND ${CMAKE_COMMAND} -E touch eluneaddon.txt
   DEPENDS ${eluneaddon_outs})
 
+add_executable(luatest elune/tests/luatest.c)
+target_include_directories(luatest PRIVATE vendor/acutest/include)
+target_link_libraries(luatest PRIVATE elune)
+set_target_properties(luatest PROPERTIES C_STANDARD 11)
+add_custom_command(
+  COMMENT "Running elune tests"
+  OUTPUT luatest.out
+  COMMAND
+    ${CMAKE_COMMAND} -DCMD=$<TARGET_FILE:luatest>
+    -DOUT=${CMAKE_CURRENT_BINARY_DIR}/luatest.out -P
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/run_test.cmake
+  DEPENDS luatest cmake/run_test.cmake elune/tests/luatest_coroutine.lua
+          elune/tests/luatest_objectnames.lua
+          elune/tests/luatest_scriptcases.lua
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/elune/tests)
+
 set(specs
     spec/addon/arraydiff_spec.lua
     spec/addon/framework_spec.lua
@@ -1503,7 +1519,7 @@ add_custom_command(
           testaddon.txt
           eluneaddon.txt
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-add_custom_target(test DEPENDS test.out)
+add_custom_target(test DEPENDS test.out luatest.out)
 
 add_lua_executable(yamlfmt ${CMAKE_CURRENT_SOURCE_DIR}/tools/yamlfmt.lua
                    penlight wowlessyaml)
