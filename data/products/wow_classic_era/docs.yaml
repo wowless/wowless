@@ -453,6 +453,19 @@ lies:
         - _add:
             nilable: true
     Frame:
+      ExecuteAttribute:
+        inputs:
+          2:
+            type:
+              _change:
+                from: string
+                to: unknown
+        outputs:
+          2:
+            type:
+              _change:
+                from: string
+                to: unknown
       GetAttribute:
         _remove:
           inputs:

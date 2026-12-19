@@ -4027,19 +4027,21 @@ Frame:
         type: boolean
       outputs:
     ExecuteAttribute:
+      impl:
+        uiobjectimpl: Frame/ExecuteAttribute
       inputs:
       - name: attributeName
         type: string
       - name: arguments
         nilable: true
-        type: string
+        type: unknown
       instride: 1
       outputs:
       - name: success
         type: boolean
       - name: returns
         nilable: true
-        type: string
+        type: unknown
       outstride: 1
     GetAttribute:
       impl:

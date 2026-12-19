@@ -423,7 +423,7 @@ return function(
     attribute = function(_, e, parent)
       -- TODO share code with SetAttribute somehow
       local a = e.attr
-      parent.attributes[a.name] = parseTypedValue(a.type, a.value)
+      parent.attributes[a.name] = { value = parseTypedValue(a.type, a.value) }
     end,
     barcolor = function(_, e, parent)
       parent:SetStatusBarColor(getColor(e))

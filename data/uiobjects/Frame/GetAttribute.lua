@@ -1,7 +1,8 @@
 return function(self, arg1, arg2, ...)
   local attrs = self.attributes
   if arg1 and not arg2 then
-    return attrs[arg1]
+    local slot = attrs[arg1]
+    return slot and slot.value
   elseif not arg2 or select('#', ...) == 0 then
     local taint = _G.THETAINT and '\nLua Taint: ' .. _G.THETAINT or ''
     error('Arguments: ("name")' .. taint, 0)
@@ -16,8 +17,9 @@ return function(self, arg1, arg2, ...)
       arg2,
     }
     for _, k in ipairs(keys) do
-      if attrs[k] ~= nil then
-        return attrs[k]
+      local slot = attrs[k]
+      if slot and slot.value ~= nil then
+        return slot.value
       end
     end
     return nil

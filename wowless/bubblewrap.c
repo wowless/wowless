@@ -10,10 +10,12 @@ const char *wowless_bubblewrap_cstub_enter(lua_State *L) {
   lua_settaintmode(L, LUA_TAINTDISABLED);
   const char *intaint = lua_getstacktaint(L);
   lua_setstacktaint(L, NULL);
-  if (intaint) {
-    lua_pushstring(L, intaint);
-    lua_setfield(L, LUA_ENVIRONINDEX, "THETAINT");
-  }
+  /*
+   * Set even when nil: a secure call made from within a tainted one, e.g. by
+   * a secure script handler, must not see the outer caller's taint.
+   */
+  lua_pushstring(L, intaint);
+  lua_setfield(L, LUA_ENVIRONINDEX, "THETAINT");
   return intaint;
 }
 
