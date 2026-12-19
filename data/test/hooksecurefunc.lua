@@ -1,35 +1,11 @@
 local T, hooksecurefunc, issecurevariable, rawset = ...
 return {
-  ['direct call of a secure method'] = function()
+  ['direct call of a secure method with three taints'] = function()
     -- A control for the posthook cases: no hook. FrameXML provides
     -- MinimapZoneTextButtonMixin.OnEvent, which stores a computed tooltipText
-    -- in its first argument.
-    local source = T.env.MinimapZoneTextButtonMixin
-    if not source then
-      return
-    end
-    local arg = T.data
-    -- Loading the key applies this file's taint, which the copied function
-    -- value then carries.
-    local key = 'OnEvent'
-    local fn = source[key]
-    local holder = { arg = arg, fn = fn }
-    local _, argTaint = issecurevariable(holder, 'arg')
-    local _, fnTaint = issecurevariable(holder, 'fn')
-    fn(arg)
-    return {
-      distinct = function()
-        T.assertEquals(true, argTaint ~= fnTaint)
-      end,
-      write = function()
-        return T.match(2, false, fnTaint, issecurevariable(arg, 'tooltipText'))
-      end,
-    }
-  end,
-  ['direct call of a secure method with three taints'] = function()
-    -- Separates the function value's taint from the calling code's. This
-    -- file never touches the function value; WowlessData.Build was stored by
-    -- another addon.
+    -- in its first argument. Separates the function value's taint from the
+    -- calling code's: this file never touches the function value, and
+    -- WowlessData.Build was stored by another addon.
     local source = T.env.MinimapZoneTextButtonMixin
     if not source then
       return
@@ -104,12 +80,16 @@ return {
   ['secure posthook of a secure method keeps its installer taint'] = function()
     -- FrameXML provides both; MinimapZoneTextButtonMixin.OnEvent stores a
     -- computed tooltipText in its first argument.
-    local mixin = T.env.PingableTypeMixin
+    local pingable = T.env.PingableTypeMixin
     local source = T.env.MinimapZoneTextButtonMixin
-    if not mixin or not source then
+    if not pingable or not source then
       return
     end
+    -- A hook can't be removed, so hook a copy.
+    local mixin = T.mixin({}, pingable)
     hooksecurefunc(mixin, 'UpdatePingAttributes', source.OnEvent)
+    -- Reading a value with another taint must not change which taint the hook
+    -- is called with.
     local _ = T.data
     local arg = {}
     mixin.UpdatePingAttributes(arg)
