@@ -89,7 +89,7 @@ static void test_protecttaint_tainted_error(void) {
  * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
  *
  * These tests give each source of taint its own name, to tell which one wins.
- * Upstream fails the second; see restorefixedtaint in ldo.c.
+ * Upstream fails only the tainted closure test; see restorefixedtaint in ldo.c.
  */
 
 static int sametaint(const char *a, const char *b) {
@@ -144,6 +144,39 @@ static void test_taint_closure_keeps_own(void) {
     TEST_ASSERT((lua_pcall(L, 1, 1, 0) == LUA_OK));
     TEST_CHECK((sametaint(lua_tostring(L, 2), "Owner")));
     TEST_MSG("%s: %s", calls[i], luaL_optstring(L, 2, "secure"));
+    lua_close(L);
+  }
+}
+
+static void test_taint_secure_takes_last_read(void) {
+  /* A secure closure called by Caller, with a callback owned by Callback. */
+  static const struct {
+    const char *code;
+    const char *expected;
+  } cases[] = {
+      {"",                                          "Caller"  },
+      {"local copy = value",                        "Value"   },
+      {"callback() local copy = value",             "Value"   },
+      {"if callback() then end",                    "Callback"},
+      {"local copy = value if callback() then end", "Callback"},
+  };
+  for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
+    lua_State *L = luatest_newstate();
+    luaL_openlibs(L);
+    lua_pushcfunction(L, f_getstacktaint);
+    lua_setglobal(L, "cfunction");
+    TEST_ASSERT((luaL_loadstring(L, "return {}") == 0));
+    lua_setobjecttaint(L, 1, "Callback");
+    lua_setglobal(L, "callback");
+    lua_pushliteral(L, "value");
+    lua_setvaluetaint(L, 1, "Value");
+    lua_setglobal(L, "value");
+    lua_pushfstring(L, "%s return cfunction()", cases[i].code);
+    TEST_ASSERT((luaL_loadstring(L, lua_tostring(L, 1)) == 0));
+    lua_setstacktaint(L, "Caller");
+    TEST_ASSERT((lua_pcall(L, 0, 1, 0) == LUA_OK));
+    TEST_CHECK((sametaint(lua_tostring(L, 2), cases[i].expected)));
+    TEST_MSG("%s: %s", cases[i].code, luaL_optstring(L, 2, "secure"));
     lua_close(L);
   }
 }
@@ -598,6 +631,8 @@ TEST_LIST = {
     {"lua_protecttaint: stack restored to tainted on error",
      test_protecttaint_tainted_error                                                                  },
     {"taint: the last tainted read wins",                                   test_taint_last_read_wins },
+    {"taint: a secure closure takes the last taint it reads",
+     test_taint_secure_takes_last_read                                                                },
     {"taint: a tainted closure keeps its own taint",
      test_taint_closure_keeps_own                                                                     },
     {"scripted test cases",                                                 test_scriptcases          },
