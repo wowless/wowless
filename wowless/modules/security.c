@@ -30,9 +30,12 @@ static int call_safely(lua_State *L) {
  * Calls the function at index base in sandbox taint mode with the given stack
  * taint, with errfunc as lua_pcall's error function, then returns to host
  * mode. Leaves lua_pcall's results in place of the function and its args.
+ *
+ * With readargs, reads the args in order first, so the function runs with the
+ * taint of the last tainted one, if any, instead of the given taint.
  */
-static int sandbox_pcall(lua_State *L, int base, const char *taint,
-                         int errfunc) {
+static int sandbox_pcall(lua_State *L, int base, const char *taint, int errfunc,
+                         int readargs) {
   assert_host_mode(L);
   lua_getfenv(L, base);
   if (lua_rawequal(L, -1, LUA_ENVIRONINDEX) && !lua_iscfunction(L, base)) {
@@ -41,6 +44,13 @@ static int sandbox_pcall(lua_State *L, int base, const char *taint,
   lua_pop(L, 1);
   lua_setstacktaint(L, taint);
   lua_settaintmode(L, LUA_TAINTRDRW);
+  if (readargs) {
+    int top = lua_gettop(L);
+    for (int i = base + 1; i <= top; ++i) {
+      lua_pushvalue(L, i);
+      lua_pop(L, 1);
+    }
+  }
   int err = lua_pcall(L, lua_gettop(L) - base, LUA_MULTRET, errfunc);
   int tm = lua_gettaintmode(L);
   lua_settaintmode(L, LUA_TAINTDISABLED);
@@ -53,7 +63,7 @@ static int sandbox_pcall(lua_State *L, int base, const char *taint,
 
 static int call_sandbox(lua_State *L) {
   /* Errors in sandbox code go to the in-game error handler. */
-  int err = sandbox_pcall(L, 1, NULL, LUA_ERRORHANDLERINDEX);
+  int err = sandbox_pcall(L, 1, NULL, LUA_ERRORHANDLERINDEX, 0);
   lua_pushboolean(L, !err);
   lua_insert(L, 1);
   return lua_gettop(L);
@@ -66,7 +76,19 @@ static int call_sandbox(lua_State *L) {
  */
 static int call_sandbox_as(lua_State *L) {
   const char *taint = luaL_optstring(L, 1, NULL);
-  int err = sandbox_pcall(L, 2, taint, 0);
+  int err = sandbox_pcall(L, 2, taint, 0, 0);
+  lua_pushboolean(L, !err);
+  lua_replace(L, 1);
+  return lua_gettop(L);
+}
+
+/*
+ * CallSandboxReadingArgs(taint, fn, ...) is CallSandboxAs, except that fn runs
+ * with the taint of its last tainted argument, if any.
+ */
+static int call_sandbox_reading_args(lua_State *L) {
+  const char *taint = luaL_optstring(L, 1, NULL);
+  int err = sandbox_pcall(L, 2, taint, 0, 1);
   lua_pushboolean(L, !err);
   lua_replace(L, 1);
   return lua_gettop(L);
@@ -82,6 +104,8 @@ static int make_module(lua_State *L) {
   lua_setfield(L, 3, "CallSandbox");
   lua_pushcfunction(L, call_sandbox_as);
   lua_setfield(L, 3, "CallSandboxAs");
+  lua_pushcfunction(L, call_sandbox_reading_args);
+  lua_setfield(L, 3, "CallSandboxReadingArgs");
   return 1;
 }
 
