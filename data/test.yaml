@@ -108,6 +108,7 @@ GetCurrentEnvironment:
   GetCurrentEnvironment:
 getfenv:
   getfenv:
+  issecurevariable:
   setfenv:
 GetFileIDFromPath:
   GetFileIDFromPath:
@@ -129,6 +130,8 @@ GetSpecializationInfoByID:
   GetSpecializationInfoByID:
 hooksecurefunc:
   hooksecurefunc:
+  issecurevariable:
+  rawset:
 import:
   import:
 IsDebugBuild:
@@ -181,6 +184,9 @@ math.sign:
   math.sign:
 math.wrap:
   math.wrap:
+pcallwithenv:
+  issecurevariable:
+  pcallwithenv:
 scrub:
   scrub:
 securecallfunction:
