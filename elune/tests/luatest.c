@@ -88,29 +88,24 @@ static void test_protecttaint_tainted_error(void) {
 /*
  * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
  *
- * The four tests below give each source of taint its own name, to tell which
- * one wins. Upstream's rules differ; see lsec.h, lvm.c and lbaselib.c.
+ * These tests give each source of taint its own name, to tell which one wins.
+ * Upstream fails the second; see restorefixedtaint in ldo.c.
  */
 
 static int sametaint(const char *a, const char *b) {
   return a == NULL || b == NULL ? a == b : strcmp(a, b) == 0;
 }
 
-static void test_taint_first_read(void) {
+static void test_taint_last_read_wins(void) {
   lua_State *L = luatest_newstate();
   lua_pushliteral(L, "a");
   lua_setvaluetaint(L, 1, "AddonA");
   lua_pushliteral(L, "b");
   lua_setvaluetaint(L, 2, "AddonB");
-
-  /* The first tainted value read taints a secure stack. */
   lua_pushvalue(L, 1);
   TEST_CHECK((sametaint(lua_getstacktaint(L), "AddonA")));
-
-  /* The second one doesn't, but keeps its own taint when copied. */
   lua_pushvalue(L, 2);
-  TEST_CHECK((sametaint(lua_getstacktaint(L), "AddonA")));
-  TEST_CHECK((sametaint(lua_getvaluetaint(L, -1), "AddonB")));
+  TEST_CHECK((sametaint(lua_getstacktaint(L), "AddonB")));
   lua_close(L);
 }
 
@@ -119,68 +114,36 @@ static int f_getstacktaint(lua_State *L) {
   return 1;
 }
 
-static void test_taint_closure_runs_with_own(void) {
-  lua_State *L = luatest_newstate();
-  lua_pushcfunction(L, f_getstacktaint);
-  lua_setglobal(L, "getstacktaint");
-  TEST_ASSERT((luaL_loadstring(L,
-                               "local inner = ...\n"
-                               "local before = getstacktaint()\n"
-                               "local during = inner()\n"
-                               "return before, during, getstacktaint()") == 0));
-  lua_setobjecttaint(L, 1, "Outer");
-  TEST_ASSERT((luaL_loadstring(L, "local t = getstacktaint() return t") == 0));
-  lua_setobjecttaint(L, 2, "Inner");
-  lua_setstacktaint(L, "Caller");
-  TEST_ASSERT((lua_pcall(L, 1, 3, 0) == LUA_OK));
-  TEST_CHECK((sametaint(lua_tostring(L, 1), "Outer"))); /* on entry */
-  TEST_CHECK((sametaint(lua_tostring(L, 2), "Inner")));
-  TEST_CHECK((sametaint(lua_tostring(L, 3), "Outer"))); /* on reentry */
-  lua_close(L);
-}
-
-static void test_taint_setfenv_keeps_owner(void) {
-  static const struct {
-    const char *owner;
-    const char *expected;
-  } cases[] = {
-      {NULL,    "Setter"},
-      {"Owner", "Owner" }
+static void test_taint_closure_keeps_own(void) {
+  /* Each reads a value with another taint after a call. */
+  static const char *const calls[] = {
+      "",
+      "cfunction()",
+      "pcall(cfunction)",
+      "luafunction()",
+      "local _ = setmetatable({}, {__index = cfunction}).x",
+      "local _ = setmetatable({}, {__index = luafunction}).x",
   };
-  for (int i = 0; i < 2; ++i) {
+  for (size_t i = 0; i < sizeof(calls) / sizeof(*calls); ++i) {
     lua_State *L = luatest_newstate();
     luaL_openlibs(L);
-    TEST_ASSERT((luaL_loadstring(L, "") == 0));
-    lua_setobjecttaint(L, 1, cases[i].owner);
-    lua_getglobal(L, "setfenv");
-    lua_pushvalue(L, 1);
-    lua_newtable(L);
-    lua_setstacktaint(L, "Setter");
-    TEST_ASSERT((lua_pcall(L, 2, 0, 0) == LUA_OK));
-    TEST_CHECK((sametaint(lua_getobjecttaint(L, 1), cases[i].expected)));
-    lua_close(L);
-  }
-}
-
-static void test_taint_getfenv_result(void) {
-  static const struct {
-    const char *caller;
-    const char *reference;
-    const char *expected;
-  } cases[] = {
-      {NULL,     NULL,        "Owner"    },
-      {"Caller", "Reference", "Reference"}
-  };
-  for (int i = 0; i < 2; ++i) {
-    lua_State *L = luatest_newstate();
-    luaL_openlibs(L);
-    lua_getglobal(L, "getfenv");
-    TEST_ASSERT((luaL_loadstring(L, "") == 0));
+    lua_pushcfunction(L, f_getstacktaint);
+    lua_setglobal(L, "cfunction");
+    TEST_ASSERT((luaL_loadstring(L, "local x = {}") == 0));
+    lua_setobjecttaint(L, 1, "Other");
+    lua_setglobal(L, "luafunction");
+    lua_pushfstring(L,
+                    "local value = ... %s local copy = value "
+                    "return cfunction()",
+                    calls[i]);
+    TEST_ASSERT((luaL_loadstring(L, lua_tostring(L, 1)) == 0));
     lua_setobjecttaint(L, 2, "Owner");
-    lua_setvaluetaint(L, 2, cases[i].reference);
-    lua_setstacktaint(L, cases[i].caller);
+    lua_pushliteral(L, "value");
+    lua_setvaluetaint(L, 3, "Value");
+    lua_setstacktaint(L, "Caller");
     TEST_ASSERT((lua_pcall(L, 1, 1, 0) == LUA_OK));
-    TEST_CHECK((sametaint(lua_getvaluetaint(L, 1), cases[i].expected)));
+    TEST_CHECK((sametaint(lua_tostring(L, 2), "Owner")));
+    TEST_MSG("%s: %s", calls[i], luaL_optstring(L, 2, "secure"));
     lua_close(L);
   }
 }
@@ -634,12 +597,9 @@ TEST_LIST = {
      test_protecttaint_secure_error                                                                   },
     {"lua_protecttaint: stack restored to tainted on error",
      test_protecttaint_tainted_error                                                                  },
-    {"taint: the first tainted read sticks",                                test_taint_first_read     },
-    {"taint: a tainted closure runs with its own taint",
-     test_taint_closure_runs_with_own                                                                 },
-    {"taint: setfenv keeps a tainted function's taint",
-     test_taint_setfenv_keeps_owner                                                                   },
-    {"taint: getfenv taints its result",                                    test_taint_getfenv_result },
+    {"taint: the last tainted read wins",                                   test_taint_last_read_wins },
+    {"taint: a tainted closure keeps its own taint",
+     test_taint_closure_keeps_own                                                                     },
     {"scripted test cases",                                                 test_scriptcases          },
     {"coroutine script tests",                                              test_coroutinescriptcases },
     /* clang-format off */

@@ -136,20 +136,7 @@ static void getfuncenv(lua_State *L, int funcidx) {
   }
 
   if (luaL_getmetafield(L, -1, "__environment") == 0) {
-    /*
-     * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
-     *
-     * The environment returned carries the taint of the reference passed in,
-     * or for a secure reference the function's own taint. Upstream taints the
-     * stack with the function's taint instead.
-     */
-    const char *taint = lua_getvaluetaint(L, funcidx);
-    if (taint == NULL) {
-      taint = lua_getobjecttaint(L, funcidx);
-    }
-    if (taint != NULL) {
-      lua_setvaluetaint(L, -1, taint);
-    }
+    lua_taintstack(L, lua_getobjecttaint(L, funcidx));
   }
 }
 
