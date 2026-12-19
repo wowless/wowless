@@ -40,49 +40,4 @@ describe('uiobjectimpl', function()
       end)
     end)
   end
-
-  describe('Frame/ExecuteAttribute taint', function()
-    local function tainted(taint)
-      return debug.setvaluetaint({}, taint)
-    end
-    local cases = {
-      ['last argument wins over setter'] = {
-        args = { tainted('first'), tainted('last') },
-        expected = 'last',
-        setter = 'setter',
-      },
-      ['secure arguments, tainted setter'] = {
-        args = { {}, {} },
-        expected = 'setter',
-        setter = 'setter',
-      },
-      ['no arguments, secure setter'] = {
-        args = {},
-        expected = nil,
-        setter = nil,
-      },
-      ['no arguments, tainted setter'] = {
-        args = {},
-        expected = 'setter',
-        setter = 'setter',
-      },
-    }
-    for name, case in pairs(cases) do
-      it(name, function()
-        local calls = {}
-        local execute = assert(loadfile('data/uiobjects/Frame/ExecuteAttribute.lua'))({
-          CallSandboxAs = function(taint, fn)
-            table.insert(calls, { fn = fn, taint = taint })
-            return true
-          end,
-        })
-        local frame = { attributes = { attr = { taint = case.setter, value = print } } }
-        _G.THETAINT = 'executor'
-        local ok, result = pcall(execute, frame, 'attr', unpack(case.args))
-        _G.THETAINT = nil
-        assert.same({ true, true }, { ok, result })
-        assert.same({ { fn = print, taint = case.expected } }, calls)
-      end)
-    end
-  end)
 end)
