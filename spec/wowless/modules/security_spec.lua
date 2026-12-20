@@ -66,7 +66,7 @@ describe('security', function()
     end)
   end)
 
-  describe('CallSandboxReadingArgs', function()
+  describe('CallSandboxWithArgTaint', function()
     local function tainted(taint)
       return debug.setvaluetaint({}, taint)
     end
@@ -107,7 +107,7 @@ describe('security', function()
           local fn = sandboxed(function()
             return debug.getstacktaint()
           end)
-          local results = { security.CallSandboxReadingArgs(case.taint, fn, unpack(args)) }
+          local results = { security.CallSandboxWithArgTaint(case.taint, fn, unpack(args)) }
           assert.same({ true, case.expected }, results)
           assert.same({ taintmode = 'disabled' }, mode())
         end)
@@ -118,7 +118,7 @@ describe('security', function()
       safely(function()
         local arg = tainted('arg')
         local results = {
-          security.CallSandboxReadingArgs(
+          security.CallSandboxWithArgTaint(
             nil,
             sandboxed(function(...)
               return ...
