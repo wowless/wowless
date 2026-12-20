@@ -820,10 +820,14 @@ static int luaB_hooksecurefunc(lua_State *L) {
   lua_insert(L, 3); /* [3] = origfunc, [4] = hookfunc */
   lua_setvaluetaint(L, 3,
                     savedts.stacktaint); /* origfunc should have lookup taint */
-  lua_setvaluetaint(L, 4,
-                    entryts.stacktaint); /* hookfunc should have entry taint */
-  lua_restoretaint(L, &entryts);         /* restore initial entry taint again */
-  luaL_createsecurehook(L);              /* [3] = securehook */
+  /*
+   * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+   *
+   * hookfunc keeps the taint of its own value. Upstream replaces it with the
+   * entry taint.
+   */
+  lua_restoretaint(L, &entryts); /* restore initial entry taint again */
+  luaL_createsecurehook(L);      /* [3] = securehook */
   lua_setvaluetaint(L, 3, NULL);
   lua_rawset(L, 1); /* table["function"] = securehook */
 

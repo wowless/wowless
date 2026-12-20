@@ -89,7 +89,8 @@ static void test_protecttaint_tainted_error(void) {
  * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
  *
  * These tests give each source of taint its own name, to tell which one wins.
- * Upstream fails only the tainted closure test; see restorefixedtaint in ldo.c.
+ * Upstream fails only the tainted closure and hooksecurefunc tests; see
+ * restorefixedtaint in ldo.c and luaL_pushcall in lauxlib.c.
  */
 
 static int sametaint(const char *a, const char *b) {
@@ -177,6 +178,64 @@ static void test_taint_secure_takes_last_read(void) {
     TEST_ASSERT((lua_pcall(L, 0, 1, 0) == LUA_OK));
     TEST_CHECK((sametaint(lua_tostring(L, 2), cases[i].expected)));
     TEST_MSG("%s: %s", cases[i].code, luaL_optstring(L, 2, "secure"));
+    lua_close(L);
+  }
+}
+
+/* Stores the taint it runs with in the global named by its upvalue. */
+static int f_recordstacktaint(lua_State *L) {
+  lua_pushstring(L, lua_getstacktaint(L));
+  lua_setglobal(L, lua_tostring(L, lua_upvalueindex(1)));
+  return 0;
+}
+
+static void pushrecorder(lua_State *L, const char *name, const char *taint) {
+  lua_pushstring(L, name);
+  lua_pushcclosure(L, f_recordstacktaint, 1);
+  lua_setvaluetaint(L, -1, taint);
+}
+
+static void test_taint_hooksecurefunc(void) {
+  /* Function values with their own taints, or none. */
+  static const struct {
+    const char *label;
+    int tainted;
+    int nargs;
+    const char *original;
+    const char *hook;
+  } cases[] = {
+      {"clean, no arguments",   0, 0, "Caller",   "Caller"},
+      {"clean, arguments",      0, 2, "Arg2",     "Arg2"  },
+      {"tainted, no arguments", 1, 0, "Original", "Hook"  },
+      {"tainted, arguments",    1, 2, "Original", "Hook"  },
+  };
+  for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
+    const int tainted = cases[i].tainted;
+    lua_State *L = luatest_newstate();
+    luaL_openlibs(L);
+    pushrecorder(L, "original", tainted ? "Original" : NULL);
+    lua_setglobal(L, "f");
+    lua_getglobal(L, "hooksecurefunc");
+    lua_pushliteral(L, "f");
+    pushrecorder(L, "hook", tainted ? "Hook" : NULL);
+    lua_setstacktaint(L, tainted ? "Installer" : NULL);
+    TEST_ASSERT((lua_pcall(L, 2, 0, 0) == LUA_OK));
+    lua_setstacktaint(L, NULL);
+    lua_getglobal(L, "f");
+    lua_newtable(L);
+    lua_setvaluetaint(L, -1, "Arg1");
+    lua_newtable(L);
+    lua_setvaluetaint(L, -1, "Arg2");
+    lua_settop(L, 1 + cases[i].nargs);
+    lua_setstacktaint(L, "Caller");
+    TEST_ASSERT((lua_pcall(L, cases[i].nargs, 0, 0) == LUA_OK));
+    lua_setstacktaint(L, NULL);
+    lua_getglobal(L, "original");
+    TEST_CHECK((sametaint(lua_tostring(L, 1), cases[i].original)));
+    TEST_MSG("%s: original %s", cases[i].label, luaL_optstring(L, 1, "secure"));
+    lua_getglobal(L, "hook");
+    TEST_CHECK((sametaint(lua_tostring(L, 2), cases[i].hook)));
+    TEST_MSG("%s: hook %s", cases[i].label, luaL_optstring(L, 2, "secure"));
     lua_close(L);
   }
 }
@@ -635,6 +694,8 @@ TEST_LIST = {
      test_taint_secure_takes_last_read                                                                },
     {"taint: a tainted closure keeps its own taint",
      test_taint_closure_keeps_own                                                                     },
+    {"taint: hooksecurefunc calls functions with their own taint",
+     test_taint_hooksecurefunc                                                                        },
     {"scripted test cases",                                                 test_scriptcases          },
     {"coroutine script tests",                                              test_coroutinescriptcases },
     /* clang-format off */

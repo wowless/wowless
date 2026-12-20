@@ -98,6 +98,103 @@ G.testsuite.framexml = function()
         end,
       }
     end,
+    ['hooksecurefunc taint'] = function()
+      -- The original and the hook each run with the taint of their function
+      -- value if it has one, or else with their last argument's, whoever
+      -- stores the original, installs the hook or calls. Our functions are
+      -- created first: loadstring taints the function that calls it.
+      local ours = {
+        call = function(t, ...)
+          t.f(...)
+        end,
+        getFrameLevel = function(f, ...)
+          local level = f:GetFrameLevel(...)
+          return level
+        end,
+        hook = function(t, key, fn)
+          _G.hooksecurefunc(t, key, fn)
+        end,
+        new = function()
+          return {}
+        end,
+        nothing = function() end,
+        store = function(t, fn)
+          t.f = fn
+        end,
+      }
+      local theirs = assert(loadstring([[
+        return {
+          call = function(t, ...)
+            t.f(...)
+          end,
+          getFrameLevel = function(f, ...)
+            local level = f:GetFrameLevel(...)
+            return level
+          end,
+          hook = function(t, key, fn)
+            hooksecurefunc(t, key, fn)
+          end,
+          new = function()
+            return {}
+          end,
+          nothing = function() end,
+          store = function(t, fn)
+            t.f = fn
+          end,
+        }
+      ]]))()
+      local sides = { loadstring = theirs, ours = ours }
+      local data, loadstringValue = _G.WowlessData.Build, theirs.new()
+      local arglists = {
+        ['data'] = { args = { data }, taint = 'WowlessData' },
+        ['data, loadstring'] = { args = { data, loadstringValue }, taint = '*** ForceTaint_Strong ***' },
+        ['loadstring, data'] = { args = { loadstringValue, data }, taint = 'WowlessData' },
+      }
+      -- FrameXML's own function, in a value with WowlessTaintedValue's taint.
+      -- It ignores its arguments and stores a new table in
+      -- ON_BAR_HIGHLIGHT_MARKS.
+      local tainted = _G.WowlessTaintedValue
+      local tests = {}
+      local function addTainted(name, caller, t, args)
+        tests[name] = function()
+          local before = _G.ON_BAR_HIGHLIGHT_MARKS
+          caller.call(t, unpack(args))
+          local after = _G.ON_BAR_HIGHLIGHT_MARKS
+          local taint = { _G.issecurevariable('ON_BAR_HIGHLIGHT_MARKS') }
+          return {
+            called = function()
+              assertEquals(false, before == after)
+            end,
+            taint = function()
+              check2(false, 'WowlessTaintedValue', unpack(taint, 1, 2))
+            end,
+          }
+        end
+      end
+      for ik, installer in pairs(sides) do
+        for ck, caller in pairs(sides) do
+          for ak, arglist in pairs(arglists) do
+            local suffix = (', hooked by %s, called by %s, args (%s)'):format(ik, ck, ak)
+            tests['clean original' .. suffix] = function()
+              -- A frame's own method is clean.
+              local f = CreateFrame('Frame')
+              installer.hook(f, 'GetFrameLevel', installer.nothing)
+              check2(false, arglist.taint, _G.issecurevalue(caller.getFrameLevel(f, unpack(arglist.args))))
+            end
+            for sk, storer in pairs(sides) do
+              local original, hooked = {}, {}
+              storer.store(original, tainted)
+              installer.hook(original, 'f', installer.nothing)
+              addTainted('tainted original stored by ' .. sk .. suffix, caller, original, arglist.args)
+              storer.store(hooked, storer.nothing)
+              installer.hook(hooked, 'f', tainted)
+              addTainted('tainted hook, original stored by ' .. sk .. suffix, caller, hooked, arglist.args)
+            end
+          end
+        end
+      end
+      return tests
+    end,
     ['secure code takes the last taint it reads'] = function()
       -- ContainsIf(tbl, pred) returns a new boolean after calling pred on
       -- tbl's values, and AccumulateOp(tbl, op) a new number. Both are

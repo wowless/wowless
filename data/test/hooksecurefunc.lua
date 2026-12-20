@@ -54,6 +54,39 @@ return {
     T.check3(13, 35, 57, t.member(12, 34, 56))
     T.assertEquals('func(12,34,56);hook(12,34,56)', table.concat(log, ';'))
   end,
+  ['passes every argument to both'] = function()
+    local args, hookargs
+    local t = {
+      declaresNone = function() end,
+      variadic = function(...)
+        args = { count = select('#', ...), values = { ... } }
+      end,
+    }
+    local function hook(...)
+      hookargs = { count = select('#', ...), values = { ... } }
+    end
+    hooksecurefunc(t, 'declaresNone', hook)
+    hooksecurefunc(t, 'variadic', hook)
+    local function call(name)
+      args, hookargs = nil, nil
+      t[name](1, nil, 'a', nil)
+      return args, hookargs
+    end
+    local expected = { count = 4, values = { 1, nil, 'a' } }
+    local _, declaresNoneHook = call('declaresNone')
+    local variadic, variadicHook = call('variadic')
+    return {
+      declaresNoneHook = function()
+        T.assertRecursivelyEqual(expected, declaresNoneHook)
+      end,
+      variadic = function()
+        T.assertRecursivelyEqual(expected, variadic)
+      end,
+      variadicHook = function()
+        T.assertRecursivelyEqual(expected, variadicHook)
+      end,
+    }
+  end,
   ['posthook arguments keep their own taint'] = function()
     local t = {
       f = function() end,

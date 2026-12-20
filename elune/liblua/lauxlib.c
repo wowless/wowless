@@ -1186,31 +1186,40 @@ LUALIB_API void luaL_createsecuredelegate(lua_State *L) {
   lua_pushcclosure(L, &f_securedelegate, 1);
 }
 
+/*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
+ * Pushes the function at index func, then the nargs values from index firstarg
+ * in order, ready for lua_call. The stack ends up with the function value's
+ * own taint if it has one, or else that of the last tainted argument. Upstream
+ * has no such function, and its hooks always let the last argument win.
+ */
+LUALIB_API void luaL_pushcall(lua_State *L, int func, int firstarg, int nargs) {
+  int i;
+  lua_checkstack(L, nargs + 1);
+  lua_pushvalue(L, func);
+  for (i = 0; i < nargs; ++i) {
+    lua_pushvalue(L, firstarg + i);
+  }
+  lua_taintstack(L, lua_getvaluetaint(L, func));
+}
+
 static int f_securehook(lua_State *L) {
   lua_TaintState savedts;
   int nargs;
   int nresults;
-  int argi;
   int status;
 
   nargs = lua_gettop(L);
 
   /* Set up and call initial function */
-  lua_checkstack(L, nargs + 1);
-  lua_pushvalue(L, lua_upvalueindex(1));
-  for (argi = 1; argi <= nargs; ++argi) {
-    lua_pushvalue(L, argi);
-  }
+  luaL_pushcall(L, lua_upvalueindex(1), 1, nargs);
   lua_call(L, nargs, LUA_MULTRET);
   nresults = (lua_gettop(L) - nargs);
 
   /* Set up and call posthook function */
-  lua_checkstack(L, nargs + 1);
   lua_savetaint(L, &savedts);
-  lua_pushvalue(L, lua_upvalueindex(2));
-  for (argi = 1; argi <= nargs; ++argi) {
-    lua_pushvalue(L, argi);
-  }
+  luaL_pushcall(L, lua_upvalueindex(2), 1, nargs);
   status = lua_pcall(L, nargs, 0, LUA_ERRORHANDLERINDEX);
   if (status != 0) {
     lua_pop(L, 1);
