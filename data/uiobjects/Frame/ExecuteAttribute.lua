@@ -13,5 +13,5 @@ return function(self, name, ...)
   -- The function runs with the taint of its last tainted argument, even one it
   -- doesn't read, or else with the taint the attribute was set with. That can
   -- be secure: the caller's own taint never matters.
-  return finish(security.CallSandboxReadingArgs(slot.taint, slot.value, ...))
+  return finish(security.CallSandboxWithArgTaint(slot.taint, slot.value, ...))
 end
