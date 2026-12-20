@@ -107,6 +107,13 @@ G.testsuite.framexml = function()
         call = function(t, ...)
           t.f(...)
         end,
+        contains = function(tbl, t)
+          local result = _G.ContainsIf(tbl, t.f)
+          return result
+        end,
+        fetchGetTime = function(t)
+          t.f = _G.GetTime
+        end,
         getFrameLevel = function(f, ...)
           local level = f:GetFrameLevel(...)
           return level
@@ -127,6 +134,13 @@ G.testsuite.framexml = function()
           call = function(t, ...)
             t.f(...)
           end,
+          contains = function(tbl, t)
+            local result = ContainsIf(tbl, t.f)
+            return result
+          end,
+          fetchGetTime = function(t)
+            t.f = GetTime
+          end,
           getFrameLevel = function(f, ...)
             local level = f:GetFrameLevel(...)
             return level
@@ -144,6 +158,7 @@ G.testsuite.framexml = function()
         }
       ]]))()
       local sides = { loadstring = theirs, ours = ours }
+      local taints = { loadstring = '*** ForceTaint_Strong ***', ours = addonName }
       local data, loadstringValue = _G.WowlessData.Build, theirs.new()
       local arglists = {
         -- The frame a method is called on is also an argument, with our taint.
@@ -175,6 +190,16 @@ G.testsuite.framexml = function()
       end
       for ik, installer in pairs(sides) do
         for ck, caller in pairs(sides) do
+          for sk, storer in pairs(sides) do
+            -- ContainsIf is secure. It returns a new boolean, with the taint
+            -- that calling the original with data leaves it with.
+            tests[('secure caller of original stored by %s, hooked by %s, from %s'):format(sk, ik, ck)] = function()
+              local t = {}
+              storer.fetchGetTime(t)
+              installer.hook(t, 'f', installer.nothing)
+              check2(false, taints[sk], _G.issecurevalue(caller.contains({ data }, t)))
+            end
+          end
           for ak, arglist in pairs(arglists) do
             local suffix = (', hooked by %s, called by %s, args (%s)'):format(ik, ck, ak)
             tests['clean original' .. suffix] = function()
@@ -193,6 +218,28 @@ G.testsuite.framexml = function()
               addTainted('tainted hook, original stored by ' .. sk .. suffix, caller, hooked, arglist.args)
             end
           end
+        end
+      end
+      if not _G.__wowless then -- issue #929
+        -- SetAttribute passes its value to the handler without the value's
+        -- taint. The handler, our hooksecurefunc value, runs with our taint.
+        tests['clean hook installed by us'] = function()
+          local f = CreateFrame('Frame')
+          f.f = ours.nothing
+          f:SetScript('OnAttributeChanged', _G.hooksecurefunc)
+          f:SetAttribute('f', tainted)
+          local before = _G.ON_BAR_HIGHLIGHT_MARKS
+          theirs.call(f, data)
+          local after = _G.ON_BAR_HIGHLIGHT_MARKS
+          local taint = { _G.issecurevariable('ON_BAR_HIGHLIGHT_MARKS') }
+          return {
+            called = function()
+              assertEquals(false, before == after)
+            end,
+            taint = function()
+              check2(false, addonName, unpack(taint, 1, 2))
+            end,
+          }
         end
       end
       return tests

@@ -825,11 +825,10 @@ static int luaB_hooksecurefunc(lua_State *L) {
   /*
    * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
    *
-   * hookfunc should have the taint its value came with. Upstream gives it the
-   * entry taint. If it came with none, moving it above may have tainted it
-   * with origfunc's.
+   * hookfunc should have the taint its value came with, or else entry taint.
+   * Upstream always gives it entry taint.
    */
-  lua_setvaluetaint(L, 4, hooktaint);
+  lua_setvaluetaint(L, 4, hooktaint ? hooktaint : entryts.stacktaint);
   lua_restoretaint(L, &entryts); /* restore initial entry taint again */
   luaL_createsecurehook(L);      /* [3] = securehook */
   lua_setvaluetaint(L, 3, NULL);

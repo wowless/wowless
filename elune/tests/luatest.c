@@ -202,28 +202,30 @@ static void pushrecorder(lua_State *L, const char *name, const char *taint) {
 /*
  * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
  *
- * Upstream fails the cases with a tainted function: it takes the last
- * argument's taint, and without arguments the hook takes the installer's. See
+ * Upstream lets the last argument's taint win over a tainted function's, and
+ * gives the hook the installer's taint even if it has its own. See
  * luaL_pushcall in lauxlib.c and luaB_hooksecurefunc in lbaselib.c.
  *
- * Addons can't install a clean hook, so what the client does with one is
- * unknown. Those cases check that the hook follows the original's rule.
+ * Every case is confirmed by the client. What it does when secure code hooks a
+ * tainted original is unknown, so there is no case for that.
  */
 static void test_taint_hooksecurefunc(void) {
   static const struct {
+    const char *installer;
     const char *originaltaint; /* of the function value */
     const char *hooktaint;     /* of the function value */
     int nargs;
     const char *original;
     const char *hook;
   } cases[] = {
-      {NULL,       NULL,   0, "Caller",   "Caller"},
-      {NULL,       NULL,   2, "Arg2",     "Arg2"  },
-      {NULL,       "Hook", 0, "Caller",   "Hook"  },
-      {NULL,       "Hook", 2, "Arg2",     "Hook"  },
-      {"Original", NULL,   2, "Original", "Arg2"  },
-      {"Original", "Hook", 0, "Original", "Hook"  },
-      {"Original", "Hook", 2, "Original", "Hook"  },
+      {NULL,        NULL,       NULL,   0, "Caller",   "Caller"   },
+      {NULL,        NULL,       NULL,   2, "Arg2",     "Arg2"     },
+      {"Installer", NULL,       "Hook", 0, "Caller",   "Hook"     },
+      {"Installer", NULL,       "Hook", 2, "Arg2",     "Hook"     },
+      {"Installer", "Original", NULL,   0, "Original", "Installer"},
+      {"Installer", "Original", NULL,   2, "Original", "Installer"},
+      {"Installer", "Original", "Hook", 0, "Original", "Hook"     },
+      {"Installer", "Original", "Hook", 2, "Original", "Hook"     },
   };
   for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
     lua_State *L = luatest_newstate();
@@ -233,8 +235,7 @@ static void test_taint_hooksecurefunc(void) {
     lua_getglobal(L, "hooksecurefunc");
     lua_pushliteral(L, "f");
     pushrecorder(L, "hook", cases[i].hooktaint);
-    /* Tainted code always passes tainted values. */
-    lua_setstacktaint(L, cases[i].hooktaint ? "Installer" : NULL);
+    lua_setstacktaint(L, cases[i].installer);
     TEST_ASSERT((lua_pcall(L, 2, 0, 0) == LUA_OK));
     lua_setstacktaint(L, NULL);
     lua_getglobal(L, "f");
@@ -245,6 +246,10 @@ static void test_taint_hooksecurefunc(void) {
     lua_settop(L, 1 + cases[i].nargs);
     lua_setstacktaint(L, "Caller");
     TEST_ASSERT((lua_pcall(L, cases[i].nargs, 0, 0) == LUA_OK));
+    /* The caller ends up with the original's taint, never the hook's. */
+    TEST_CHECK((sametaint(lua_getstacktaint(L), cases[i].original)));
+    TEST_MSG("case %d: caller %s", (int)i,
+             lua_getstacktaint(L) ? lua_getstacktaint(L) : "secure");
     lua_setstacktaint(L, NULL);
     lua_getglobal(L, "original");
     TEST_CHECK((sametaint(lua_tostring(L, 1), cases[i].original)));
