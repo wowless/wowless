@@ -12,7 +12,8 @@ int wowless_bubblewrap_call(lua_State *L) {
   lua_setstacktaint(L, NULL);
   /*
    * Not nil if this call is nested in another. The pointer outlives the pop:
-   * the string is a taint name, and elune never collects those.
+   * only this function sets THETAINT, always to a taint name, and elune's
+   * newtaint fixes those so they are never collected.
    */
   lua_getfield(L, LUA_ENVIRONINDEX, "THETAINT");
   const char *outer = lua_tostring(L, -1);
