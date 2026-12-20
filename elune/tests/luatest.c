@@ -233,10 +233,12 @@ static void test_taint_hooksecurefunc(void) {
     pushrecorder(L, "original", cases[i].originaltaint);
     lua_setglobal(L, "f");
     lua_getglobal(L, "hooksecurefunc");
+    /* Without a table, making room for one taints a clean hook. */
+    lua_pushvalue(L, LUA_GLOBALSINDEX);
     lua_pushliteral(L, "f");
     pushrecorder(L, "hook", cases[i].hooktaint);
     lua_setstacktaint(L, cases[i].installer);
-    TEST_ASSERT((lua_pcall(L, 2, 0, 0) == LUA_OK));
+    TEST_ASSERT((lua_pcall(L, 3, 0, 0) == LUA_OK));
     lua_setstacktaint(L, NULL);
     lua_getglobal(L, "f");
     lua_newtable(L);
