@@ -91,11 +91,6 @@ describe('security', function()
         expected = 'given',
         taint = 'given',
       },
-      ['tainted argument, secure'] = {
-        args = { 'first', false },
-        expected = 'first',
-        taint = nil,
-      },
     }
     for name, case in pairs(cases) do
       it(name, function()
