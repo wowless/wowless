@@ -2,7 +2,7 @@
 
 #include "lauxlib.h"
 
-const char *wowless_bubblewrap_cstub_enter(lua_State *L) {
+int wowless_bubblewrap_call(lua_State *L) {
   int inmode = lua_gettaintmode(L);
   if (inmode != LUA_TAINTRDRW) {
     luaL_error(L, "wowless bug: sandbox taint mode %d", inmode);
@@ -10,35 +10,42 @@ const char *wowless_bubblewrap_cstub_enter(lua_State *L) {
   lua_settaintmode(L, LUA_TAINTDISABLED);
   const char *intaint = lua_getstacktaint(L);
   lua_setstacktaint(L, NULL);
-  if (intaint) {
-    lua_pushstring(L, intaint);
-    lua_setfield(L, LUA_ENVIRONINDEX, "THETAINT");
-  }
-  return intaint;
-}
-
-void wowless_bubblewrap_cstub_exit(lua_State *L, const char *intaint) {
+  /*
+   * Not nil if this call is nested in another. The pointer outlives the pop:
+   * only this function sets THETAINT, always to a taint name, and elune's
+   * newtaint fixes those so they are never collected.
+   */
+  lua_getfield(L, LUA_ENVIRONINDEX, "THETAINT");
+  const char *outer = lua_tostring(L, -1);
+  lua_pop(L, 1);
+  /*
+   * Set even when nil: a secure call made from within a tainted one, e.g. by
+   * a secure script handler, must not see the outer caller's taint.
+   */
+  lua_pushstring(L, intaint);
+  lua_setfield(L, LUA_ENVIRONINDEX, "THETAINT");
+  int err = lua_pcall(L, lua_gettop(L) - 1, LUA_MULTRET, 0);
   int outmode = lua_gettaintmode(L);
   const char *outtaint = lua_getstacktaint(L);
+  lua_settaintmode(L, LUA_TAINTDISABLED);
+  lua_setstacktaint(L, NULL);
+  lua_pushstring(L, outer);
+  lua_setfield(L, LUA_ENVIRONINDEX, "THETAINT");
   lua_setstacktaint(L, intaint);
   lua_settaintmode(L, LUA_TAINTRDRW);
-  lua_pushnil(L);
-  lua_setfield(L, LUA_ENVIRONINDEX, "THETAINT");
   if (outmode != LUA_TAINTDISABLED) {
     luaL_error(L, "wowless bug: host taint mode %d", outmode);
   }
   if (outtaint) {
     luaL_error(L, "wowless bug: host stack taint %s", outtaint);
   }
+  return err == 0 ? lua_gettop(L) : lua_error(L);
 }
 
 static int bubblewrapper(lua_State *L) {
-  const char *intaint = wowless_bubblewrap_cstub_enter(L);
   lua_pushvalue(L, lua_upvalueindex(1));
   lua_insert(L, 1);
-  int err = lua_pcall(L, lua_gettop(L) - 1, LUA_MULTRET, 0);
-  wowless_bubblewrap_cstub_exit(L, intaint);
-  return err == 0 ? lua_gettop(L) : lua_error(L);
+  return wowless_bubblewrap_call(L);
 }
 
 void wowless_bubblewrap(lua_State *L) { lua_pushcclosure(L, bubblewrapper, 1); }
