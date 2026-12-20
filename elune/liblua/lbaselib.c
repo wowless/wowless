@@ -793,6 +793,7 @@ static void aux_getorigfunc_untainted(lua_State *L, void *ud) {
 static int luaB_hooksecurefunc(lua_State *L) {
   lua_TaintState entryts;
   lua_TaintState savedts;
+  const char *hooktaint;
 
   if (!lua_istable(L, 1)) {
     lua_pushvalue(L, LUA_GLOBALSINDEX);
@@ -805,6 +806,7 @@ static int luaB_hooksecurefunc(lua_State *L) {
   }
 
   lua_settop(L, 3);
+  hooktaint = lua_getvaluetaint(L, 3);
   lua_savetaint(L, &entryts); /* save initial entry taint */
   lua_pushvalue(L, 2);        /* [4] = "function" */
   lua_protecttaint(L, aux_getorigfunc_untainted, NULL); /* [4] = origfunc */
@@ -823,9 +825,11 @@ static int luaB_hooksecurefunc(lua_State *L) {
   /*
    * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
    *
-   * hookfunc keeps the taint of its own value. Upstream replaces it with the
-   * entry taint.
+   * hookfunc should have the taint its value came with. Upstream gives it the
+   * entry taint. If it came with none, moving it above may have tainted it
+   * with origfunc's.
    */
+  lua_setvaluetaint(L, 4, hooktaint);
   lua_restoretaint(L, &entryts); /* restore initial entry taint again */
   luaL_createsecurehook(L);      /* [3] = securehook */
   lua_setvaluetaint(L, 3, NULL);

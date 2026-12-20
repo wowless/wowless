@@ -1196,6 +1196,8 @@ LUALIB_API void luaL_createsecuredelegate(lua_State *L) {
  */
 LUALIB_API void luaL_pushcall(lua_State *L, int func, int firstarg, int nargs) {
   int i;
+  func = lua_absindex(L, func);
+  firstarg = lua_absindex(L, firstarg);
   lua_checkstack(L, nargs + 1);
   lua_pushvalue(L, func);
   for (i = 0; i < nargs; ++i) {

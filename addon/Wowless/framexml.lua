@@ -146,6 +146,8 @@ G.testsuite.framexml = function()
       local sides = { loadstring = theirs, ours = ours }
       local data, loadstringValue = _G.WowlessData.Build, theirs.new()
       local arglists = {
+        -- The frame a method is called on is also an argument, with our taint.
+        ['none'] = { args = {}, taint = addonName },
         ['data'] = { args = { data }, taint = 'WowlessData' },
         ['data, loadstring'] = { args = { data, loadstringValue }, taint = '*** ForceTaint_Strong ***' },
         ['loadstring, data'] = { args = { loadstringValue, data }, taint = 'WowlessData' },

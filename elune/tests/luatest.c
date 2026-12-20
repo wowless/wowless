@@ -202,34 +202,39 @@ static void pushrecorder(lua_State *L, const char *name, const char *taint) {
 /*
  * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
  *
- * Upstream fails the tainted cases: both functions take the last argument's
- * taint, and without arguments the hook takes the installer's. See
+ * Upstream fails the cases with a tainted function: it takes the last
+ * argument's taint, and without arguments the hook takes the installer's. See
  * luaL_pushcall in lauxlib.c and luaB_hooksecurefunc in lbaselib.c.
+ *
+ * Addons can't install a clean hook, so what the client does with one is
+ * unknown. Those cases check that the hook follows the original's rule.
  */
 static void test_taint_hooksecurefunc(void) {
-  /* Function values with their own taints, or none. */
   static const struct {
-    const char *label;
-    int tainted;
+    const char *originaltaint; /* of the function value */
+    const char *hooktaint;     /* of the function value */
     int nargs;
     const char *original;
     const char *hook;
   } cases[] = {
-      {"clean, no arguments",   0, 0, "Caller",   "Caller"},
-      {"clean, arguments",      0, 2, "Arg2",     "Arg2"  },
-      {"tainted, no arguments", 1, 0, "Original", "Hook"  },
-      {"tainted, arguments",    1, 2, "Original", "Hook"  },
+      {NULL,       NULL,   0, "Caller",   "Caller"},
+      {NULL,       NULL,   2, "Arg2",     "Arg2"  },
+      {NULL,       "Hook", 0, "Caller",   "Hook"  },
+      {NULL,       "Hook", 2, "Arg2",     "Hook"  },
+      {"Original", NULL,   2, "Original", "Arg2"  },
+      {"Original", "Hook", 0, "Original", "Hook"  },
+      {"Original", "Hook", 2, "Original", "Hook"  },
   };
   for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
-    const int tainted = cases[i].tainted;
     lua_State *L = luatest_newstate();
     luaL_openlibs(L);
-    pushrecorder(L, "original", tainted ? "Original" : NULL);
+    pushrecorder(L, "original", cases[i].originaltaint);
     lua_setglobal(L, "f");
     lua_getglobal(L, "hooksecurefunc");
     lua_pushliteral(L, "f");
-    pushrecorder(L, "hook", tainted ? "Hook" : NULL);
-    lua_setstacktaint(L, tainted ? "Installer" : NULL);
+    pushrecorder(L, "hook", cases[i].hooktaint);
+    /* Tainted code always passes tainted values. */
+    lua_setstacktaint(L, cases[i].hooktaint ? "Installer" : NULL);
     TEST_ASSERT((lua_pcall(L, 2, 0, 0) == LUA_OK));
     lua_setstacktaint(L, NULL);
     lua_getglobal(L, "f");
@@ -243,12 +248,30 @@ static void test_taint_hooksecurefunc(void) {
     lua_setstacktaint(L, NULL);
     lua_getglobal(L, "original");
     TEST_CHECK((sametaint(lua_tostring(L, 1), cases[i].original)));
-    TEST_MSG("%s: original %s", cases[i].label, luaL_optstring(L, 1, "secure"));
+    TEST_MSG("case %d: original %s", (int)i, luaL_optstring(L, 1, "secure"));
     lua_getglobal(L, "hook");
     TEST_CHECK((sametaint(lua_tostring(L, 2), cases[i].hook)));
-    TEST_MSG("%s: hook %s", cases[i].label, luaL_optstring(L, 2, "secure"));
+    TEST_MSG("case %d: hook %s", (int)i, luaL_optstring(L, 2, "secure"));
     lua_close(L);
   }
+}
+
+/*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
+ * Upstream has no luaL_pushcall.
+ */
+static void test_pushcall_relative_indexes(void) {
+  lua_State *L = luatest_newstate();
+  lua_pushliteral(L, "func");
+  lua_pushliteral(L, "a");
+  lua_pushliteral(L, "b");
+  luaL_pushcall(L, -3, -2, 2);
+  TEST_CHECK((lua_gettop(L) == 6));
+  TEST_CHECK((strcmp(lua_tostring(L, 4), "func") == 0));
+  TEST_CHECK((strcmp(lua_tostring(L, 5), "a") == 0));
+  TEST_CHECK((strcmp(lua_tostring(L, 6), "b") == 0));
+  lua_close(L);
 }
 
 static int f_freezetable(lua_State *L) {
@@ -668,47 +691,48 @@ static void test_objectnamescriptcases(void) {
 */
 
 TEST_LIST = {
-    {"object names: C API stack effects",                                   test_objectname_stack     },
-    {"object name script tests",                                            test_objectnamescriptcases},
+    {"object names: C API stack effects",                                   test_objectname_stack         },
+    {"object name script tests",                                            test_objectnamescriptcases    },
     {"luaL_securecopy: table visits preserve caller taint independently",
-     test_securecopy_taint_isolation                                                                  },
+     test_securecopy_taint_isolation                                                                      },
     {"luaL_securecopy: wrappers propagate original value and call taint",
-     test_securecopy_function_taint                                                                   },
+     test_securecopy_function_taint                                                                       },
     {"luaL_securecopy: trusted functions retain identity",
-     test_securecopy_trusted_function                                                                 },
+     test_securecopy_trusted_function                                                                     },
     {"luaL_securecopy: synthetic script objects require permission",
-     test_securecopy_script_objects                                                                   },
+     test_securecopy_script_objects                                                                       },
     {"luaL_securecopy: traversal errors restore caller taint",
-     test_securecopy_error_taint                                                                      },
+     test_securecopy_error_taint                                                                          },
     {"luaL_securecopy: deep graphs respect the default depth limit safely",
-     test_securecopy_deep_graph                                                                       },
+     test_securecopy_deep_graph                                                                           },
     {"lua_freezetable: secure table can be frozen",
-     test_freezetable_secure_table                                                                    },
+     test_freezetable_secure_table                                                                        },
     {"lua_freezetable: secure caller can freeze addon table",
-     test_freezetable_secure_caller                                                                   },
+     test_freezetable_secure_caller                                                                       },
     {"lua_freezetable: addon can freeze its own table",
-     test_freezetable_same_owner                                                                      },
+     test_freezetable_same_owner                                                                          },
     {"lua_freezetable: tainted caller cannot freeze secure table",
-     test_freezetable_tainted_caller_secure_table                                                     },
+     test_freezetable_tainted_caller_secure_table                                                         },
     {"lua_freezetable: addon cannot freeze another addon's table",
-     test_freezetable_different_owner                                                                 },
+     test_freezetable_different_owner                                                                     },
     {"lua_protecttaint: stack remains secure after call",
-     test_protecttaint_secure_normal                                                                  },
+     test_protecttaint_secure_normal                                                                      },
     {"lua_protecttaint: stack remains tainted after call",
-     test_protecttaint_tainted_normal                                                                 },
+     test_protecttaint_tainted_normal                                                                     },
     {"lua_protecttaint: stack restored to secure on error",
-     test_protecttaint_secure_error                                                                   },
+     test_protecttaint_secure_error                                                                       },
     {"lua_protecttaint: stack restored to tainted on error",
-     test_protecttaint_tainted_error                                                                  },
-    {"taint: the last tainted read wins",                                   test_taint_last_read_wins },
+     test_protecttaint_tainted_error                                                                      },
+    {"taint: the last tainted read wins",                                   test_taint_last_read_wins     },
     {"taint: a secure closure takes the last taint it reads",
-     test_taint_secure_takes_last_read                                                                },
+     test_taint_secure_takes_last_read                                                                    },
     {"taint: a tainted closure keeps its own taint",
-     test_taint_closure_keeps_own                                                                     },
+     test_taint_closure_keeps_own                                                                         },
     {"taint: hooksecurefunc calls functions with their own taint",
-     test_taint_hooksecurefunc                                                                        },
-    {"scripted test cases",                                                 test_scriptcases          },
-    {"coroutine script tests",                                              test_coroutinescriptcases },
+     test_taint_hooksecurefunc                                                                            },
+    {"luaL_pushcall: relative indexes",                                     test_pushcall_relative_indexes},
+    {"scripted test cases",                                                 test_scriptcases              },
+    {"coroutine script tests",                                              test_coroutinescriptcases     },
     /* clang-format off */
     { NULL, NULL },
     /* clang-format on */
