@@ -225,7 +225,7 @@ G.testsuite.framexml = function()
         -- taint. The handler, our hooksecurefunc value, runs with our taint.
         tests['clean hook installed by us'] = function()
           local f = CreateFrame('Frame')
-          f.f = ours.nothing
+          theirs.fetchGetTime(f)
           f:SetScript('OnAttributeChanged', _G.hooksecurefunc)
           f:SetAttribute('f', tainted)
           local before = _G.ON_BAR_HIGHLIGHT_MARKS
