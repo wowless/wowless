@@ -86,11 +86,9 @@ static void test_protecttaint_tainted_error(void) {
 }
 
 /*
- * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
- *
- * These tests give each source of taint its own name, to tell which one wins.
- * Upstream fails only the tainted closure and hooksecurefunc tests; see
- * restorefixedtaint in ldo.c and luaL_pushcall in lauxlib.c.
+ * The test_taint_* tests are wowless additions. They give each source of taint
+ * its own name, to tell which one wins. Those that upstream fails are marked as
+ * divergences.
  */
 
 static int sametaint(const char *a, const char *b) {
@@ -115,6 +113,12 @@ static int f_getstacktaint(lua_State *L) {
   return 1;
 }
 
+/*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
+ * Upstream's closure takes the taint of the value it reads after calling a C
+ * function or a metamethod. See restorefixedtaint in ldo.c.
+ */
 static void test_taint_closure_keeps_own(void) {
   /* Each reads a value with another taint after a call. */
   static const char *const calls[] = {
@@ -195,6 +199,13 @@ static void pushrecorder(lua_State *L, const char *name, const char *taint) {
   lua_setvaluetaint(L, -1, taint);
 }
 
+/*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
+ * Upstream fails the tainted cases: both functions take the last argument's
+ * taint, and without arguments the hook takes the installer's. See
+ * luaL_pushcall in lauxlib.c and luaB_hooksecurefunc in lbaselib.c.
+ */
 static void test_taint_hooksecurefunc(void) {
   /* Function values with their own taints, or none. */
   static const struct {
