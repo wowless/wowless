@@ -9,10 +9,7 @@ extern "C" {
 int wowless_impl_stub(lua_State *L) {
   lua_pushvalue(L, lua_upvalueindex(2));
   lua_insert(L, 1);
-  const char *intaint = wowless_bubblewrap_cstub_enter(L);
-  int err = lua_pcall(L, lua_gettop(L) - 1, LUA_MULTRET, 0);
-  wowless_bubblewrap_cstub_exit(L, intaint);
-  return err == 0 ? lua_gettop(L) : lua_error(L);
+  return wowless_bubblewrap_call(L);
 }
 
 int wowless_impl_stub_nobubblewrap(lua_State *L) {

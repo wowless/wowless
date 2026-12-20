@@ -11,17 +11,13 @@
 void wowless_bubblewrap(lua_State *L);
 
 /*
- * Enter host taint mode from sandbox. Returns the saved stack taint string
- * (may be NULL). Errors if not called from sandbox (RDRW) taint mode.
+ * Calls the function at index 1, with the rest of the stack as its arguments,
+ * in host taint mode, then restores sandbox taint mode and the stack taint.
+ * While it runs, THETAINT is the caller's stack taint (nil if secure).
+ * Leaves just the results on the stack and returns their count, or throws the
+ * function's error. Also errors if not called from sandbox (RDRW)
+ * taint mode, or if taint leaked out of the host call.
  */
-const char *wowless_bubblewrap_cstub_enter(lua_State *L);
-
-/*
- * Exit host taint mode, restoring sandbox taint mode and the saved stack
- * taint. Must be called with the saved stack taint from
- * wowless_bubblewrap_cstub_enter. Checks that no taint leaked out of the
- * host call. Errors if taint leaked; otherwise returns normally.
- */
-void wowless_bubblewrap_cstub_exit(lua_State *L, const char *intaint);
+int wowless_bubblewrap_call(lua_State *L);
 
 #endif /* WOWLESS_BUBBLEWRAP_H */
