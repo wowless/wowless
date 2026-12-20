@@ -1,4 +1,4 @@
-local T, getfenv, setfenv = ...
+local T, getfenv, issecurevariable, setfenv = ...
 return {
   fnarg = function()
     return {
@@ -32,6 +32,30 @@ return {
       end,
       zero = function()
         T.check1(T.env, getfenv(0))
+      end,
+    }
+  end,
+  setfenvTaint = function()
+    -- T.mixin was created by the harness, so it carries the harness's taint.
+    -- setfenv from this file, whose taint differs, leaves that taint as it
+    -- is; T.mixin then copies secure values with the taint it runs with.
+    local mixin = T.mixin
+    setfenv(mixin, getfenv(mixin))
+    local t = mixin({}, string)
+    return T.match(2, false, T.addonName, issecurevariable(t, 'format'))
+  end,
+  taint = function()
+    -- getfenv returns the environment carrying the taint of the reference
+    -- passed in, here the harness's; execution keeps this file's taint.
+    local holder = {}
+    holder.env = getfenv(T.match)
+    holder.fresh = {}
+    return {
+      env = function()
+        return T.match(2, false, T.addonName, issecurevariable(holder, 'env'))
+      end,
+      fresh = function()
+        return T.match(2, false, '*** ForceTaint_Strong ***', issecurevariable(holder, 'fresh'))
       end,
     }
   end,

@@ -98,5 +98,79 @@ G.testsuite.framexml = function()
         end,
       }
     end,
+    ['secure code takes the last taint it reads'] = function()
+      -- ContainsIf(tbl, pred) returns a new boolean after calling pred on
+      -- tbl's values, and AccumulateOp(tbl, op) a new number. Both are
+      -- FrameXML's own, so their results have the taint they end up with. Our
+      -- functions are created first: loadstring taints the function that calls
+      -- it.
+      local ours = {
+        accumulate = function(tbl, op)
+          local result = _G.AccumulateOp(tbl, op)
+          return result
+        end,
+        contains = function(tbl, pred)
+          local result = _G.ContainsIf(tbl, pred)
+          return result
+        end,
+        new = function(value)
+          return { value }
+        end,
+        nothing = function() end,
+        one = function()
+          return 1
+        end,
+      }
+      local theirs = assert(loadstring([[
+        return {
+          accumulate = function(tbl, op)
+            local result = AccumulateOp(tbl, op)
+            return result
+          end,
+          contains = function(tbl, pred)
+            local result = ContainsIf(tbl, pred)
+            return result
+          end,
+          new = function(value)
+            return { value }
+          end,
+          nothing = function() end,
+          one = function()
+            return 1
+          end,
+        }
+      ]]))()
+      local sides = { loadstring = theirs, ours = ours }
+      local taints = { loadstring = '*** ForceTaint_Strong ***', ours = addonName }
+      local data = _G.WowlessData.Build
+      local function returnsData()
+        return data
+      end
+      local tests = {
+        dataTaint = function()
+          check2(false, 'WowlessData', _G.issecurevalue(data))
+        end,
+      }
+      local function add(name, taint, value)
+        tests[name] = function()
+          check2(false, taint, _G.issecurevalue(value))
+        end
+      end
+      for ck, caller in pairs(sides) do
+        for tk, maker in pairs(sides) do
+          local tbl = maker.new(data)
+          local prefix = ('called by %s, table by %s, '):format(ck, tk)
+          add(prefix .. 'callback returns data', 'WowlessData', caller.contains(tbl, returnsData))
+          add(prefix .. 'empty', taints[tk], caller.contains(maker.new(), ours.nothing))
+          for bk, callback in pairs(sides) do
+            local name = prefix .. 'callback by ' .. bk
+            add(name .. ' returns nothing', taints[tk], caller.contains(tbl, callback.nothing))
+            add(name .. ' returns number', taints[bk], caller.accumulate(tbl, callback.one))
+            add(name .. ' returns true', taints[bk], caller.contains(tbl, callback.one))
+          end
+        end
+      end
+      return tests
+    end,
   }
 end

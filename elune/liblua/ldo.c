@@ -303,7 +303,27 @@ static StkId tryfuncTM(lua_State *L, StkId func) {
        ? growCI(L)      \
        : (condhardstacktests(luaD_reallocCI(L, L->size_ci)), ++L->ci))
 
+/*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
+ * A tainted Lua closure runs with its own taint, whatever it reads. Calls
+ * clear L->fixedtaint, so put it back when a call returns to the closure
+ * without reentering luaV_execute: from a C function or a metamethod.
+ * Upstream doesn't, so after such a call the closure's reads change its taint.
+ *
+ * This is the value saved before the call, not the closure's current taint:
+ * a closure tainted while it runs, e.g. by setfenv, stays secure until it is
+ * reentered.
+ */
+static void restorefixedtaint(lua_State *L, TString *fixedtaint) {
+  if (fixedtaint != NULL) {
+    luaR_taintstack(L, fixedtaint);
+  }
+  L->fixedtaint = fixedtaint;
+}
+
 int luaD_precall(lua_State *L, StkId func, int nresults) {
+  TString *fixedtaint = L->fixedtaint;
   LClosure *cl;
   ptrdiff_t funcr;
   if (!ttisfunction(func)) {   /* `func' is not a function? */
@@ -377,6 +397,7 @@ int luaD_precall(lua_State *L, StkId func, int nresults) {
       return PCRYIELD;
     } else {
       luaD_poscall(L, L->top - n);
+      restorefixedtaint(L, fixedtaint);
       return PCRC;
     }
   }
@@ -423,6 +444,7 @@ int luaD_poscall(lua_State *L, StkId firstResult) {
 ** function position.
 */
 void luaD_call(lua_State *L, StkId func, int nResults) {
+  TString *fixedtaint = L->fixedtaint;
   if (++L->nCcalls >= LUAI_MAXCCALLS) {
     if (L->nCcalls == LUAI_MAXCCALLS) {
       luaG_runerror(L, "C stack overflow");
@@ -432,6 +454,7 @@ void luaD_call(lua_State *L, StkId func, int nResults) {
   }
   if (luaD_precall(L, func, nResults) == PCRLUA) { /* is a Lua function? */
     luaV_execute(L, 1);                            /* call it */
+    restorefixedtaint(L, fixedtaint);
   }
   L->nCcalls--;
   luaC_checkGC(L);
