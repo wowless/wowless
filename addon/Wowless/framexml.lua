@@ -98,6 +98,152 @@ G.testsuite.framexml = function()
         end,
       }
     end,
+    ['hooksecurefunc taint'] = function()
+      -- The original and the hook each run with the taint of their function
+      -- value if it has one, or else with their last argument's, whoever
+      -- stores the original, installs the hook or calls. Our functions are
+      -- created first: loadstring taints the function that calls it.
+      local ours = {
+        call = function(t, ...)
+          t.f(...)
+        end,
+        contains = function(tbl, t)
+          local result = _G.ContainsIf(tbl, t.f)
+          return result
+        end,
+        fetchGetTime = function(t)
+          t.f = _G.GetTime
+        end,
+        getFrameLevel = function(f, ...)
+          local level = f:GetFrameLevel(...)
+          return level
+        end,
+        hook = function(t, key, fn)
+          _G.hooksecurefunc(t, key, fn)
+        end,
+        new = function()
+          return {}
+        end,
+        nothing = function() end,
+        store = function(t, fn)
+          t.f = fn
+        end,
+      }
+      local theirs = assert(loadstring([[
+        return {
+          call = function(t, ...)
+            t.f(...)
+          end,
+          contains = function(tbl, t)
+            local result = ContainsIf(tbl, t.f)
+            return result
+          end,
+          fetchGetTime = function(t)
+            t.f = GetTime
+          end,
+          getFrameLevel = function(f, ...)
+            local level = f:GetFrameLevel(...)
+            return level
+          end,
+          hook = function(t, key, fn)
+            hooksecurefunc(t, key, fn)
+          end,
+          new = function()
+            return {}
+          end,
+          nothing = function() end,
+          store = function(t, fn)
+            t.f = fn
+          end,
+        }
+      ]]))()
+      local sides = { loadstring = theirs, ours = ours }
+      local taints = { loadstring = '*** ForceTaint_Strong ***', ours = addonName }
+      local data, loadstringValue = _G.WowlessData.Build, theirs.new()
+      local arglists = {
+        -- The frame a method is called on is also an argument, with our taint.
+        ['none'] = { args = {}, taint = addonName },
+        ['data'] = { args = { data }, taint = 'WowlessData' },
+        ['data, loadstring'] = { args = { data, loadstringValue }, taint = '*** ForceTaint_Strong ***' },
+        ['loadstring, data'] = { args = { loadstringValue, data }, taint = 'WowlessData' },
+      }
+      -- FrameXML's own function, in a value with WowlessTaintedValue's taint.
+      -- It ignores its arguments and stores a new table in
+      -- ON_BAR_HIGHLIGHT_MARKS.
+      local tainted = _G.WowlessTaintedValue
+      local tests = {}
+      local function addTainted(name, caller, t, args)
+        tests[name] = function()
+          local before = _G.ON_BAR_HIGHLIGHT_MARKS
+          caller.call(t, unpack(args))
+          local after = _G.ON_BAR_HIGHLIGHT_MARKS
+          local taint = { _G.issecurevariable('ON_BAR_HIGHLIGHT_MARKS') }
+          return {
+            called = function()
+              assertEquals(false, before == after)
+            end,
+            taint = function()
+              check2(false, 'WowlessTaintedValue', unpack(taint, 1, 2))
+            end,
+          }
+        end
+      end
+      for ik, installer in pairs(sides) do
+        for ck, caller in pairs(sides) do
+          for sk, storer in pairs(sides) do
+            -- ContainsIf is secure. It returns a new boolean, with the taint
+            -- that calling the original with data leaves it with.
+            tests[('secure caller of original stored by %s, hooked by %s, from %s'):format(sk, ik, ck)] = function()
+              local t = {}
+              storer.fetchGetTime(t)
+              installer.hook(t, 'f', installer.nothing)
+              check2(false, taints[sk], _G.issecurevalue(caller.contains({ data }, t)))
+            end
+          end
+          for ak, arglist in pairs(arglists) do
+            local suffix = (', hooked by %s, called by %s, args (%s)'):format(ik, ck, ak)
+            tests['clean original' .. suffix] = function()
+              -- A frame's own method is clean.
+              local f = CreateFrame('Frame')
+              installer.hook(f, 'GetFrameLevel', installer.nothing)
+              check2(false, arglist.taint, _G.issecurevalue(caller.getFrameLevel(f, unpack(arglist.args))))
+            end
+            for sk, storer in pairs(sides) do
+              local original, hooked = {}, {}
+              storer.store(original, tainted)
+              installer.hook(original, 'f', installer.nothing)
+              addTainted('tainted original stored by ' .. sk .. suffix, caller, original, arglist.args)
+              storer.store(hooked, storer.nothing)
+              installer.hook(hooked, 'f', tainted)
+              addTainted('tainted hook, original stored by ' .. sk .. suffix, caller, hooked, arglist.args)
+            end
+          end
+        end
+      end
+      if not _G.__wowless then -- issue #929
+        -- SetAttribute passes its value to the handler without the value's
+        -- taint. The handler, our hooksecurefunc value, runs with our taint.
+        tests['clean hook installed by us'] = function()
+          local f = CreateFrame('Frame')
+          theirs.fetchGetTime(f)
+          f:SetScript('OnAttributeChanged', _G.hooksecurefunc)
+          f:SetAttribute('f', tainted)
+          local before = _G.ON_BAR_HIGHLIGHT_MARKS
+          theirs.call(f, data)
+          local after = _G.ON_BAR_HIGHLIGHT_MARKS
+          local taint = { _G.issecurevariable('ON_BAR_HIGHLIGHT_MARKS') }
+          return {
+            called = function()
+              assertEquals(false, before == after)
+            end,
+            taint = function()
+              check2(false, addonName, unpack(taint, 1, 2))
+            end,
+          }
+        end
+      end
+      return tests
+    end,
     ['secure code takes the last taint it reads'] = function()
       -- ContainsIf(tbl, pred) returns a new boolean after calling pred on
       -- tbl's values, and AccumulateOp(tbl, op) a new number. Both are
