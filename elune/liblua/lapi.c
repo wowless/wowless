@@ -1217,6 +1217,21 @@ LUA_API void lua_taintvalue(lua_State *L, int idx) {
   luaR_taintvalue(L, o);
 }
 
+/*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
+ * Taints the stack with the taint of the value at idx, as reading that value
+ * would. Does nothing if the value is clean.
+ */
+LUA_API void lua_taintstackfrom(lua_State *L, int idx) {
+  StkId o;
+  lua_lock(L);
+  o = index2adr(L, idx);
+  api_checkvalidindex(L, o);
+  luaR_taintstack(L, o->taint);
+  lua_unlock(L);
+}
+
 LUA_API void lua_taintobject(lua_State *L, int idx) {
   StkId o = index2adr(L, idx);
   api_checkvalidindex(L, o);

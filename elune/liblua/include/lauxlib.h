@@ -208,7 +208,6 @@ LUALIB_API void luaL_securecopy(lua_State *L, int idx,
 LUALIB_API void luaL_createdelegate(lua_State *L);
 LUALIB_API void luaL_createsecuredelegate(lua_State *L);
 LUALIB_API void luaL_createsecurehook(lua_State *L);
-LUALIB_API void luaL_pushcall(lua_State *L, int func, int firstarg, int nargs);
 LUALIB_API void luaL_forceinsecure(lua_State *L);
 
 LUALIB_API int luaL_pcallas(lua_State *L, int nargs, int nresults, int errfunc,
