@@ -380,6 +380,7 @@ LUA_API void lua_settaintmode(lua_State *L, int mode);
 
 LUA_API void lua_taintstack(lua_State *L, const char *name);
 LUA_API void lua_taintvalue(lua_State *L, int idx);
+LUA_API void lua_taintstackfrom(lua_State *L, int idx);
 LUA_API void lua_taintobject(lua_State *L, int idx);
 LUA_API void lua_tainttop(lua_State *L, int n);
 
