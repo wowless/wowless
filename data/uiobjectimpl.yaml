@@ -77,6 +77,10 @@ Frame/CreateTexture:
   luafile:
     modules:
       api:
+Frame/ExecuteAttribute:
+  luafile:
+    modules:
+      security:
 Frame/GetAttribute:
   luafile:
 Frame/GetChildren:

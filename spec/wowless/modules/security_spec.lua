@@ -65,4 +65,67 @@ describe('security', function()
       end)
     end)
   end)
+
+  describe('CallSandboxWithArgTaint', function()
+    local function tainted(taint)
+      return debug.setvaluetaint({}, taint)
+    end
+    local cases = {
+      ['last tainted argument wins over given taint'] = {
+        args = { 'first', 'last' },
+        expected = 'last',
+        taint = 'given',
+      },
+      ['no arguments, given taint'] = {
+        args = {},
+        expected = 'given',
+        taint = 'given',
+      },
+      ['no arguments, secure'] = {
+        args = {},
+        expected = nil,
+        taint = nil,
+      },
+      ['secure arguments, given taint'] = {
+        args = { false, false },
+        expected = 'given',
+        taint = 'given',
+      },
+    }
+    for name, case in pairs(cases) do
+      it(name, function()
+        safely(function()
+          local args = {}
+          for i, taint in ipairs(case.args) do
+            args[i] = tainted(taint or nil)
+          end
+          local fn = sandboxed(function()
+            return debug.getstacktaint()
+          end)
+          local results = { security.CallSandboxWithArgTaint(case.taint, fn, unpack(args)) }
+          assert.same({ true, case.expected }, results)
+          assert.same({ taintmode = 'disabled' }, mode())
+        end)
+      end)
+    end
+
+    it('passes arguments and results through', function()
+      safely(function()
+        local arg = tainted('arg')
+        local results = {
+          security.CallSandboxWithArgTaint(
+            nil,
+            sandboxed(function(...)
+              return ...
+            end),
+            arg,
+            1
+          ),
+        }
+        assert.same(true, results[1])
+        assert.equals(arg, results[2])
+        assert.same(1, results[3])
+      end)
+    end)
+  end)
 end)
