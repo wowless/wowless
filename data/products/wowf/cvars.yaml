@@ -4462,6 +4462,8 @@ userfontscale:
   default: '1.000000'
 userfontscaleglue:
   default: '1.390000'
+usertcpselection:
+  default: '0'
 useslug:
   default: '1'
 usetargetfps:
