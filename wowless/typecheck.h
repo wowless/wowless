@@ -1,23 +1,21 @@
 #ifndef WOWLESS_TYPECHECK_H
 #define WOWLESS_TYPECHECK_H
 
-extern "C" {
+#include <stdbool.h>
+#include <string.h>
+
 #include "lauxlib.h"
 #include "lua.h"
 #include "wowless/luaobject.h"
 #include "wowless/stubs.h"
 #include "wowless/uiobject.h"
-}
 
-#include <string.h>
 #ifdef _MSC_VER
 #define wowless_strcasecmp _stricmp
 #else
 #include <strings.h>
 #define wowless_strcasecmp strcasecmp
 #endif
-
-#include <string_view>
 
 static inline int wowless_forbidden(lua_State *L) {
   const char *taint = lua_getstacktaint(L);
@@ -52,7 +50,7 @@ static inline bool wowless_isnilablestrictnumber(lua_State *L, int idx) {
  * without -ffast-math. Under -ffast-math, which wowless is built with, the
  * compiler may assume every number is finite and fold a local check to true.
  */
-extern "C" int luai_numisfinite(lua_Number value);
+int luai_numisfinite(lua_Number value);
 
 /*
  * A number, or a string convertible to one, that is finite. A failure gets
@@ -572,16 +570,15 @@ static inline void wowless_imploutputnilablestringenum(
 }
 
 static inline void wowless_stubcreateluaobject(lua_State *L,
-                                               std::string_view tname) {
+                                               const char *tname) {
   lua_getfield(L, lua_upvalueindex(1), "CreateLuaObject");
-  lua_pushlstring(L, tname.data(), tname.size());
+  lua_pushstring(L, tname);
   lua_call(L, 1, 1);
 }
 
-static inline void wowless_stubcreateuiobject(lua_State *L,
-                                              std::string_view tname) {
+static inline void wowless_stubcreateuiobject(lua_State *L, const char *tname) {
   lua_getfield(L, lua_upvalueindex(1), "CreateUiObject");
-  lua_pushlstring(L, tname.data(), tname.size());
+  lua_pushstring(L, tname);
   lua_call(L, 1, 1);
 }
 
@@ -1002,22 +999,23 @@ static inline void wowless_applymixin(lua_State *L, const char *mixin_name) {
   lua_pop(L, 1);
 }
 
-template <void Check(lua_State *, int)>
-static void wowless_stubcheckarrayof(lua_State *L, int idx) {
+static inline void wowless_stubcheckarrayof(lua_State *L, int idx,
+                                            void (*check)(lua_State *, int)) {
   idx = lua_absindex(L, idx);
   wowless_stubchecktable(L, idx);
-  int n = static_cast<int>(lua_objlen(L, idx));
+  int n = (int)lua_objlen(L, idx);
   for (int i = 1; i <= n; i++) {
     lua_rawgeti(L, idx, i);
-    Check(L, -1);
+    check(L, -1);
     lua_pop(L, 1);
   }
 }
 
-template <void Check(lua_State *, int)>
-static void wowless_stubchecknilablearrayof(lua_State *L, int idx) {
+static inline void wowless_stubchecknilablearrayof(lua_State *L, int idx,
+                                                   void (*check)(lua_State *,
+                                                                 int)) {
   if (!lua_isnoneornil(L, idx)) {
-    wowless_stubcheckarrayof<Check>(L, idx);
+    wowless_stubcheckarrayof(L, idx, check);
   }
 }
 
