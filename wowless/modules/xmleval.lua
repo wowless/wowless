@@ -24,7 +24,8 @@ return function(
   vfs,
   visibility,
   warningqueue,
-  xml
+  xml,
+  xmlcode
 )
   local genv = envmodule.genv
   local secureenv = envmodule.secureenv
@@ -389,9 +390,6 @@ return function(
   end
 
   local xmllang = {
-    -- TODO wire up AddAccessRestrictions once something depends on it; for
-    -- now this just keeps the tag from being flagged as unimplemented.
-    accessrestrictions = function() end,
     anchor = function(_, anchor, parent)
       local point = anchor.attr.point or 'TOPLEFT'
       local relativeTo
@@ -450,9 +448,6 @@ return function(
       local name, _, flags = parent:GetFont()
       parent:SetFont(name, e.kids[#e.kids].attr.val, flags)
     end,
-    -- TODO wire up AddForbiddenAspects once something depends on it; for
-    -- now this just keeps the tag from being flagged as unrecognized.
-    forbiddenaspects = function() end,
     gradient = function(_, e, parent)
       local minColor, maxColor
       for _, kid in ipairs(e.kids) do
@@ -526,9 +521,6 @@ return function(
         error('unexpected mixin source ' .. e.attr.source)
       end
     end,
-    modifiedclick = function()
-      -- TODO support modified clicks
-    end,
     origin = function(_, e, parent)
       if e.attr.point then
         local x, y = getXY(e)
@@ -592,6 +584,12 @@ return function(
       parent:SetViewInsets(getInsets(e))
     end,
   }
+
+  -- Tags are handled either by generated code or here, never both.
+  local generatedtags = xmlcode.tags
+  for k in pairs(generatedtags) do
+    assert(not xmllang[k], 'wowless bug: generated and handwritten handlers for ' .. k)
+  end
 
   local xmlattrlang = {
     hidden = function(_, obj, value)
@@ -827,7 +825,7 @@ return function(
       end
     else
       local impl = xmlimpls[e.type] and xmlimpls[e.type].tag or nil
-      local fn = xmllang[e.type]
+      local fn = generatedtags[e.type] or xmllang[e.type]
       if type(impl) == 'table' and impl.script then
         local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
         precacheScriptText(e, parent, env, ctx.taint)

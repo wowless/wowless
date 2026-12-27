@@ -4,6 +4,7 @@ local args = (function()
   parser:option('--sqls', 'sqls file')
   parser:option('-o --output', 'output file')
   parser:option('--coutput', 'C stubs output file'):count('1')
+  parser:option('--xmlcode', 'generated xml code output file'):count('1')
   return parser:parse()
 end)()
 
@@ -1676,6 +1677,8 @@ local cf = assert(io.open(args.coutput, 'w'))
 cf:write(table.concat(lines, '\n'))
 cf:write('\n')
 cf:close()
+
+assert(require('pl.file').write(args.xmlcode, require('tools.xmlcode').generate(xmlraw)))
 
 local outfn = args.output or ('build/products/' .. args.product .. '/data.lua')
 local tu = require('tools.util')

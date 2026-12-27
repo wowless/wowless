@@ -209,6 +209,9 @@ warningqueue:
 xml:
   deps:
     datalua:
+xmlcode:
+  deps:
+    datalua:
 xmleval:
   deps:
     bindings:
@@ -231,3 +234,4 @@ xmleval:
     visibility:
     warningqueue:
     xml:
+    xmlcode:
