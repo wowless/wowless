@@ -1,0 +1,35 @@
+name: retry unacquired jobs
+on:
+  workflow_run:
+    workflows: [test]
+    types: [completed]
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 5
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      checks: read
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+    steps:
+    # Retry only if every unsuccessful job is one GitHub never found a runner for.
+    - run: |
+        jobs=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
+          --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')
+        if [ -z "$jobs" ]; then
+          echo "no unsuccessful jobs"
+          exit 0
+        fi
+        for job in $jobs; do
+          unacquired=$(gh api "repos/$GH_REPO/check-runs/$job/annotations" \
+            --jq 'any(.[]; .message | startswith("The job was not acquired by Runner"))')
+          if [ "$unacquired" != true ]; then
+            echo "job $job was not successful for another reason; not retrying"
+            exit 0
+          fi
+        done
+        gh run rerun "$RUN_ID" --failed
