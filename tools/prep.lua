@@ -551,19 +551,26 @@ local function simple_cinputtype(suffix)
   end
 end
 local cinputtypes
+
+-- An arrayof check takes its element check as a function pointer, so the element
+-- check must be callable as fn(L, idx) with no extra arguments.
+local function arrayof_check_name(inner)
+  local call = dispatch(cinputtypes, inner)('stubcheck', false, 0)
+  return assert(call:match('^([%w_]+)%(L, 0%)$'), 'unsupported arrayof element check: ' .. call)
+end
+
 cinputtypes = {
   any = simple_cinputtype('any'),
   arrayof = function(inner)
-    local inner_fn = dispatch(cinputtypes, inner)
-    local check_name = inner_fn('stubcheck', false, 0):match('^(.-)%(')
+    local check_name = arrayof_check_name(inner)
     return function(verb, nilable, idx)
       local effective_verb = verb == 'implcheck' and 'stubcheck' or verb
       return string.format(
-        'wowless_%s%sarrayof<%s>(L, %s)',
+        'wowless_%s%sarrayof(L, %s, %s)',
         effective_verb,
         nilable and 'nilable' or '',
-        check_name,
-        idx
+        idx,
+        check_name
       )
     end
   end,
@@ -629,9 +636,8 @@ local coutputtypes
 coutputtypes = {
   any = simple_coutputtype('any'),
   arrayof = function(inner, nilable, idx)
-    local inner_fn = dispatch(cinputtypes, inner)
-    local check_name = inner_fn('stubcheck', false, 0):match('^(.-)%(')
-    return string.format('wowless_stubcheck%sarrayof<%s>(L, %s)', nilable and 'nilable' or '', check_name, idx)
+    local check_name = arrayof_check_name(inner)
+    return string.format('wowless_stubcheck%sarrayof(L, %s, %s)', nilable and 'nilable' or '', idx, check_name)
   end,
   boolean = simple_coutputtype('boolean'),
   enum = function(_, nilable, idx)
@@ -1452,23 +1458,23 @@ local function emit_stub_entry_statics(sn, entry)
       for _, m in ipairs(mods) do
         table.insert(parts, cstring(m))
       end
-      emit('static const char *const implmods_%s[] = {%s, nullptr};', sn, table.concat(parts, ', '))
+      emit('static const char *const implmods_%s[] = {%s, NULL};', sn, table.concat(parts, ', '))
     end
     if #sqls_list > 0 then
       local parts = {}
       for _, s in ipairs(sqls_list) do
         table.insert(parts, cstring(s))
       end
-      emit('static const char *const implsqls_%s[] = {%s, nullptr};', sn, table.concat(parts, ', '))
+      emit('static const char *const implsqls_%s[] = {%s, NULL};', sn, table.concat(parts, ', '))
     end
     emit(
-      'static const wowless_impl_data impldata_%s = {%s, %d, %s, %s, %s};',
+      'static const struct wowless_impl_data impldata_%s = {%s, %d, %s, %s, %s};',
       sn,
       cstring(impldata.impl),
       #impldata.impl,
       cstring(entry.chunkname),
-      #mods > 0 and ('implmods_' .. sn) or 'nullptr',
-      #sqls_list > 0 and ('implsqls_' .. sn) or 'nullptr'
+      #mods > 0 and ('implmods_' .. sn) or 'NULL',
+      #sqls_list > 0 and ('implsqls_' .. sn) or 'NULL'
     )
   end
 end
@@ -1479,9 +1485,9 @@ local function emit_stub_entry(indent, name, entry)
     '%s{%s, %s, %d, %s},',
     indent,
     cstring(name),
-    d and d.nowrap and not entry.genusageonly and 'nullptr' or ('api_' .. entry.sn),
+    d and d.nowrap and not entry.genusageonly and 'NULL' or ('api_' .. entry.sn),
     entry.secureonly and 1 or 0,
-    d and ('&impldata_' .. entry.sn) or 'nullptr'
+    d and ('&impldata_' .. entry.sn) or 'NULL'
   )
 end
 
@@ -1497,33 +1503,33 @@ if next(global_entries) or next(ns_entries) then
   emit('')
 end
 
-emit('static const wowless_stub_entry stubs_global[] = {')
+emit('static const struct wowless_stub_entry stubs_global[] = {')
 for name, entry in sorted(global_entries) do
   emit_stub_entry('  ', name, entry)
 end
-emit('  {nullptr, nullptr, 0, nullptr}')
+emit('  {NULL, NULL, 0, NULL}')
 emit('};')
 emit('')
 
 for ns in sorted(ns_entries) do
-  emit('static const wowless_stub_entry stubs_ns_%s[] = {', safename(ns))
+  emit('static const struct wowless_stub_entry stubs_ns_%s[] = {', safename(ns))
   for name, entry in sorted(ns_entries[ns]) do
     emit_stub_entry('  ', name, entry)
   end
-  emit('  {nullptr, nullptr, 0, nullptr}')
+  emit('  {NULL, NULL, 0, NULL}')
   emit('};')
   emit('')
 end
 
-emit('static const wowless_ns_entry stubs_ns[] = {')
+emit('static const struct wowless_ns_entry stubs_ns[] = {')
 for ns in sorted(ns_entries) do
   emit('  {%s, stubs_ns_%s},', cstring(ns), safename(ns))
 end
-emit('  {nullptr, nullptr}')
+emit('  {NULL, NULL}')
 emit('};')
 emit('')
 
-emit('static const wowless_stubs_spec stubs_spec = {')
+emit('static const struct wowless_stubs_spec stubs_spec = {')
 emit('  stubs_global,')
 emit('  stubs_ns,')
 emit('};')
@@ -1535,9 +1541,9 @@ for loname in sorted(luaobjectdata) do
     for mname in sorted(lodata.methods or {}) do
       local sn = string.format('lomethod_%s_%s', safename(loname), safename(mname))
       local impl_src = string.format('return (...).methods[%q]', mname)
-      emit('static const char *const implmods_%s[] = {%s, nullptr};', sn, cstring(lodata.impl))
+      emit('static const char *const implmods_%s[] = {%s, NULL};', sn, cstring(lodata.impl))
       emit(
-        'static const wowless_impl_data impldata_%s = {%s, %d, %s, implmods_%s, nullptr};',
+        'static const struct wowless_impl_data impldata_%s = {%s, %d, %s, implmods_%s, NULL};',
         sn,
         cstring(impl_src),
         #impl_src,
@@ -1554,7 +1560,7 @@ emit('')
 -- wowless_load_luaobject_stubs deduplicates closures by C function pointer so that
 -- inherited methods remain the same Lua function object across sibling types.
 for loname in sorted(luaobjectdata) do
-  emit('static const wowless_stub_entry lo_methods_%s[] = {', safename(loname))
+  emit('static const struct wowless_stub_entry lo_methods_%s[] = {', safename(loname))
   for mname in sorted(luaobject_flat[loname] or {}) do
     local source = luaobject_source[loname][mname]
     local source_data = luaobjectdata[source]
@@ -1562,20 +1568,20 @@ for loname in sorted(luaobjectdata) do
     if not source_data.virtual and source_data.impl then
       emit('  {%s, implstub_%s, 0, &impldata_%s},', cstring(mname), sn, sn)
     else
-      emit('  {%s, stub_%s, 0, nullptr},', cstring(mname), sn)
+      emit('  {%s, stub_%s, 0, NULL},', cstring(mname), sn)
     end
   end
-  emit('  {nullptr, nullptr, 0, nullptr}')
+  emit('  {NULL, NULL, 0, NULL}')
   emit('};')
   emit('')
 end
 
 -- Luaobject type registry (all types including virtual).
-emit('static const wowless_luaobject_type_entry lo_types[] = {')
+emit('static const struct wowless_luaobject_type_entry lo_types[] = {')
 for loname in sorted(luaobjectdata) do
   emit('  {%s, %d, lo_methods_%s},', cstring(loname), luaobject_typeids[loname], safename(loname))
 end
-emit('  {nullptr, 0, nullptr}')
+emit('  {NULL, 0, NULL}')
 emit('};')
 emit('')
 
@@ -1595,14 +1601,14 @@ for k, t in sorted(uimethodimpls) do
     local sn = 'uiobject_method_' .. safename(k) .. '_' .. safename(mk)
     emit('  {%s, %s, &impldata_%s, %d},', cstring(mk), sn, sn, e.implimpl.delegate and 1 or 0)
   end
-  emit('  {nullptr, nullptr, nullptr, 0}')
+  emit('  {NULL, NULL, NULL, 0}')
   emit('};')
 end
 emit('static const struct wowless_uiobject_type_entry uiobject_type_entries[] = {')
 for k in sorted(uiobjectdata) do
   emit('  {%s, uiobject_methods_%s},', cstring(k), safename(k))
 end
-emit('  {nullptr, nullptr}')
+emit('  {NULL, NULL}')
 emit('};')
 emit('')
 for k, e in sorted(eventcfg) do
@@ -1644,17 +1650,17 @@ emit('static const luaL_Reg eventcheck_reg[] = {')
 for k in sorted(eventcfg) do
   emit('  {%s, eventcheck_%s},', cstring(k), safename(k))
 end
-emit('  {nullptr, nullptr}')
+emit('  {NULL, NULL}')
 emit('};')
 emit('')
-emit('extern "C" int luaopen_build_products_%s_stubs(lua_State *L) {', product)
+emit('int luaopen_build_products_%s_stubs(lua_State *L) {', product)
 emit('  lua_newtable(L);')
-emit('  lua_pushlightuserdata(L, static_cast<void *>(const_cast<wowless_stubs_spec *>(&stubs_spec)));')
+emit('  lua_pushlightuserdata(L, (void *)&stubs_spec);')
 emit('  lua_pushcclosure(L, wowless_load_stubs, 1);')
 emit('  lua_setfield(L, -2, "load");')
 emit('  lua_pushcfunction(L, wowless_uiobject_new);')
 emit('  lua_setfield(L, -2, "new");')
-emit('  lua_pushlightuserdata(L, static_cast<void *>(const_cast<wowless_luaobject_type_entry *>(lo_types)));')
+emit('  lua_pushlightuserdata(L, (void *)lo_types);')
 emit('  lua_pushcclosure(L, wowless_load_luaobject_stubs, 1);')
 emit('  lua_setfield(L, -2, "loadluaobjects");')
 emit('  lua_pushlightuserdata(L, (void *)uiobject_type_entries);')

@@ -14,10 +14,7 @@ set(VCPKG_OVERLAY_PORTS
     ${CMAKE_CURRENT_SOURCE_DIR}/cmake/vcpkg-overlay-ports
     CACHE STRING "Vcpkg overlay ports")
 
-project(wowless LANGUAGES C CXX)
-
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+project(wowless LANGUAGES C)
 
 include(CheckCCompilerFlag)
 check_c_compiler_flag(-ffast-math HAVE_FFAST_MATH)
@@ -30,19 +27,8 @@ if(HAVE_FFAST_MATH)
                               PROPERTIES COMPILE_OPTIONS -fno-fast-math)
 endif()
 
-include(CheckCXXCompilerFlag)
-check_cxx_compiler_flag(-fno-exceptions HAVE_FNO_EXCEPTIONS)
-check_cxx_compiler_flag(/EH- HAVE_EH_MINUS)
-if(HAVE_FNO_EXCEPTIONS)
-  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
-elseif(HAVE_EH_MINUS)
-  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/EH->)
-endif()
-
 if(NOT BUILD_SHARED_LIBS)
   set(CMAKE_C_VISIBILITY_PRESET hidden)
-  set(CMAKE_CXX_VISIBILITY_PRESET hidden)
-  set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 endif()
 
 set(elune_SOURCE_DIR elune)
@@ -530,11 +516,11 @@ add_lua_executable(
 foreach(product ${products})
   add_custom_command(
     OUTPUT stamp/${product}.txt
-    BYPRODUCTS runtime/${product}.lua generated/${product}_stubs.cpp
+    BYPRODUCTS runtime/${product}.lua generated/${product}_stubs.c
     COMMAND
       prep ${product} --sqls ${CMAKE_CURRENT_BINARY_DIR}/runtime/sqls.yaml
       --output ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}.lua --coutput
-      ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}_stubs.cpp
+      ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}_stubs.c
     COMMAND
       ${CMAKE_COMMAND} -E copy_if_different
       ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}.lua
@@ -551,7 +537,7 @@ foreach(product ${products})
         build.products.${product}.stubs=c)
   target_sources(
     datalua_${product}
-    PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}_stubs.cpp)
+    PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}_stubs.c)
   if(MSVC)
     target_compile_options(datalua_${product} PRIVATE /Gy-)
   endif()
@@ -601,17 +587,6 @@ target_link_libraries(tactless PRIVATE OpenSSL::Crypto CURL::libcurl ZLIB::ZLIB)
 lua2c(toolstactless tactless=c)
 target_sources(toolstactless PRIVATE tools/tactless.c)
 target_link_libraries(toolstactless PRIVATE tactless)
-
-find_package(CascLib CONFIG REQUIRED)
-lua2c(toolscasclib tools.casclib=c)
-target_sources(toolscasclib
-               PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tools/casclib.cpp)
-if(TARGET CascLib::casc_static)
-  target_link_libraries(toolscasclib PRIVATE CascLib::casc_static)
-else()
-  target_link_libraries(toolscasclib PRIVATE CascLib::casc)
-endif()
-add_lua_executable(casc ${CMAKE_CURRENT_SOURCE_DIR}/tools/casc.lua toolscasclib)
 
 lua2c(wowlesstoc wowless.toc=${CMAKE_CURRENT_SOURCE_DIR}/wowless/toc.lua)
 
@@ -999,7 +974,7 @@ target_sources(
           wowless/modules/encodingutil.c
           wowless/modules/security.c
           wowless/secure.c
-          wowless/stubs.cpp
+          wowless/stubs.c
           wowless/uiobject.c)
 
 add_lua_executable(
