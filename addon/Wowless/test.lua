@@ -981,7 +981,7 @@ G.testsuite.repeatload = function()
 end
 
 G.testsuite.tocprecedence = function()
-  -- Highest precedence first; must stay in sync with tools/gentoc.lua.
+  -- Highest precedence first; must stay in sync with tools/toctests.lua.
   -- Each per-product WowlessToc<A><B> addon holds only that product's tocs
   -- for adjacent categories A and B; transitivity covers the rest.
   local precedence = {
@@ -1017,7 +1017,7 @@ end
 G.testsuite.tocnonpositive = function()
   -- WowlessTocNonPositive holds a bare toc plus tocs suffixed with every
   -- gametype token that is not a toc suffix for this product; see
-  -- tools/gentoc.lua.
+  -- tools/toctests.lua.
   assertEquals('Bare', _G.C_AddOns.GetAddOnMetadata('WowlessTocNonPositive', 'X-TocCategory'))
 end
 

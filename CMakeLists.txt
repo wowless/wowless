@@ -624,103 +624,39 @@ lua2c(wowlessblp vstruct=p
 lua2c(wowlessrender
       wowless.render=${CMAKE_CURRENT_SOURCE_DIR}/wowless/render.lua)
 
+lua2c(toolstocinfo tools.tocinfo=${CMAKE_CURRENT_SOURCE_DIR}/tools/tocinfo.lua)
+
+lua2c(toolstoctests
+      tools.toctests=${CMAKE_CURRENT_SOURCE_DIR}/tools/toctests.lua)
+
 add_lua_executable(
   gentest
   ${CMAKE_CURRENT_SOURCE_DIR}/tools/gentest.lua
   argparse
   penlight
   toolsenum
+  toolstocinfo
+  toolstoctests
   toolsutil
   toolsxmlcontainment
   wowlessxmlutil
   wowlessyaml)
 
-# A generated WowlessBatchN LoadOnDemand addon is capacity for one gentest.lua
-# warning batch (see warningBatchSize/warningBatchItems there); this is the one
-# place that declares how many of them exist. gentest.lua fails the build if a
-# real item list ever needs more batches than this provides, so raising it here
-# is always safe.
-set(warningbatchcount 4)
-
-# gentoc reads every product's build.yaml (interface versions) and config.yaml
-# (toc record).
-set(builddeps)
 foreach(product ${products})
-  list(APPEND builddeps data/products/${product}/build.yaml
-       data/products/${product}/config.yaml)
-endforeach()
-
-foreach(product ${products})
-  set(d ${CMAKE_CURRENT_BINARY_DIR}/products/${product}/WowlessData)
-  set(staging ${CMAKE_CURRENT_BINARY_DIR}/products/${product}/gentest-staging)
-  file(MAKE_DIRECTORY ${d} ${staging})
-  set(outs)
-  macro(gentestto destdir file name)
-    set(staged ${staging}/${file})
-    set(out ${destdir}/${file})
-    list(APPEND outs ${out})
-    add_custom_command(
-      OUTPUT ${staged}
-      COMMAND gentest ${product} ${name} ${staged} ${ARGN}
-      WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-      DEPFILE ${staged}.d
-      DEPENDS gentest)
-    add_custom_command(
-      OUTPUT ${out}
-      COMMAND ${CMAKE_COMMAND} -DSRC=${staged} -DDST_DIR=${destdir} -P
-              ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-      DEPENDS ${staged})
-  endmacro()
-  macro(gentest file name)
-    gentestto(${d} ${file} ${name})
-  endmacro()
-  gentest(WowlessData.toc toc)
-  gentest(build.lua build)
-  gentest(config.lua config)
-  gentest(containment.lua containment)
-  gentest(cvars.lua cvars)
-  gentest(events.lua events)
-  gentest(expectedgametypes.lua expectedgametypes)
-  gentest(GameTypesComboAllowAllExclusions.lua allowAllExclusions)
-  gentest(GameTypesComboAllowAllExclusionsPlusNonsense.lua
-          allowAllExclusionsPlusNonsense)
-  gentest(GameTypesComboAllowAllKnown.lua allowAllKnown)
-  gentest(GameTypesComboExcludeAllExclusions.lua excludeAllExclusions)
-  gentest(GameTypesComboExcludeAllExclusionsPlusNonsense.lua
-          excludeAllExclusionsPlusNonsense)
-  gentest(GameTypesComboExcludeAllKnown.lua excludeAllKnown)
-  gentest(globalapis.lua globalapis)
-  gentest(globals.lua globals)
-  gentest(impltests.lua impltests)
-  gentest(luaobjects.lua luaobjects)
-  gentest(namespaceapis.lua namespaceapis)
-  gentest(product.lua product)
-  gentest(scripttypes.lua scripttypes)
-  gentest(templates.lua templates)
-  gentest(templates.xml templatexml)
-  gentest(uiobjectapis.lua uiobjectapis)
-  gentest(warningbatchsize.lua warningbatchsize)
-  gentest(xml.lua xml)
-  foreach(i RANGE 1 ${warningbatchcount})
-    set(bd ${CMAKE_CURRENT_BINARY_DIR}/products/${product}/WowlessBatch${i})
-    file(MAKE_DIRECTORY ${bd})
-    gentestto(${bd} WowlessBatch${i}.toc warningbatchtoc --batch=${i}
-              --batchcount=${warningbatchcount})
-    gentestto(${bd} WowlessBatch${i}.xml warningbatchxml --batch=${i}
-              --batchcount=${warningbatchcount})
-  endforeach()
-  set(out ${CMAKE_CURRENT_BINARY_DIR}/products/${product}/toctests.txt)
-  list(APPEND outs ${out})
+  set(staging ${CMAKE_CURRENT_BINARY_DIR}/staging/products/${product})
+  set(stamp ${CMAKE_CURRENT_BINARY_DIR}/${product}_addon.txt)
   add_custom_command(
-    OUTPUT ${out}
-    COMMAND gentoc ${product} ${CMAKE_CURRENT_BINARY_DIR}/products/${product}
-            ${out}
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-    DEPENDS gentoc data/products.yaml ${builddeps})
-  add_custom_command(
+    COMMENT "Generating ${product} test addons"
     OUTPUT ${product}_addon.txt
-    COMMAND ${CMAKE_COMMAND} -E touch ${product}_addon.txt
-    DEPENDS ${outs})
+    COMMAND gentest ${product} ${staging} ${stamp}
+    COMMAND
+      ${CMAKE_COMMAND} -DSRC=${staging}
+      -DDST=${CMAKE_CURRENT_BINARY_DIR}/products/${product} -P
+      ${CMAKE_CURRENT_SOURCE_DIR}/cmake/sync_addons.cmake
+    COMMAND ${CMAKE_COMMAND} -E touch ${stamp}
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    DEPFILE ${product}_addon.txt.d
+    DEPENDS gentest cmake/sync_addons.cmake)
   list(APPEND addons ${product}_addon.txt)
 endforeach()
 add_custom_command(
@@ -748,17 +684,6 @@ add_custom_target(
   bump-all
   COMMAND bump
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-
-lua2c(toolstocinfo tools.tocinfo=${CMAKE_CURRENT_SOURCE_DIR}/tools/tocinfo.lua)
-
-add_lua_executable(
-  gentoc
-  ${CMAKE_CURRENT_SOURCE_DIR}/tools/gentoc.lua
-  argparse
-  luapath
-  penlight
-  toolstocinfo
-  wowlessyaml)
 
 yaml2lua(addons)
 yaml2lua(impl)
@@ -1102,14 +1027,14 @@ add_lua_executable(
 add_custom_command(
   COMMENT "Generating test addons"
   OUTPUT testaddon.txt
-  COMMAND genaddons ${CMAKE_CURRENT_BINARY_DIR}/staging
+  COMMAND genaddons ${CMAKE_CURRENT_BINARY_DIR}/staging/addons
           ${CMAKE_CURRENT_BINARY_DIR}/testaddon.txt
   COMMAND
-    ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_BINARY_DIR}/staging/addon
+    ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_BINARY_DIR}/staging/addons/addon
     -DDST=${CMAKE_CURRENT_BINARY_DIR}/addon -P
     ${CMAKE_CURRENT_SOURCE_DIR}/cmake/sync_addons.cmake
   COMMAND
-    ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_BINARY_DIR}/staging/eluneaddon
+    ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_BINARY_DIR}/staging/addons/eluneaddon
     -DDST=${CMAKE_CURRENT_BINARY_DIR}/eluneaddon -P
     ${CMAKE_CURRENT_SOURCE_DIR}/cmake/sync_addons.cmake
   COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/testaddon.txt
