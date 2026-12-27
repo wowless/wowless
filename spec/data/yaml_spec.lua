@@ -8,6 +8,7 @@ do
 end
 
 local globalschemas = {
+  ['data/addons'] = 'addons',
   ['data/impl'] = 'impl',
   ['data/modules'] = 'modules',
   ['data/products'] = 'products',

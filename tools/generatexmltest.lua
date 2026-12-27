@@ -1,40 +1,4 @@
-local deps = {}
-
-local function readfile(f)
-  deps[f] = true
-  return assert((require('pl.file').read(f)))
-end
-
-local function readyaml(f)
-  return require('wowapi.yaml').parse(readfile(f))
-end
-
-local args = (function()
-  local parser = require('argparse')()
-  parser:argument('output')
-  return parser:parse()
-end)()
-
 local sorted = require('pl.tablex').sort
--- scripttypes.yaml is per-product (some products dropped script hooks
--- deprecated on other versions -- issue #864); this file isn't, so it
--- unions the full universe across products for maximum coverage, and
--- generatedxml.xml's own comparison logic checks each product's own
--- ScriptTypes data at runtime to expect the right warning either way.
--- Names listed in any product's docs.yaml lies.extra_scripttypes (declared
--- by UI.xsd but not in scripttypes.yaml) are included too, so real-client
--- runs check them.
-local scripttypes = {}
-for _, p in ipairs(readyaml('data/products.yaml')) do
-  for name in pairs(readyaml(('data/products/%s/scripttypes.yaml'):format(p))) do
-    scripttypes[name] = true
-  end
-  local lies = readyaml(('data/products/%s/docs.yaml'):format(p)).lies or {}
-  for name in pairs(lies.extra_scripttypes or {}) do
-    scripttypes[name] = true
-  end
-end
-local stringenums = readyaml('data/products/wow/stringenums.yaml')
 
 local function hack(s)
   return 'end,(function()' .. s .. ' end)()--'
@@ -46,132 +10,6 @@ local function luaLiteral(v)
   end
   return tostring(v)
 end
-
-local content = {
-  tag = 'Ui',
-  {
-    tag = 'Script',
-    text = 'WowlessLog = {}',
-  },
-  {
-    tag = 'Actor',
-    name = 'WowlessActorTemplate',
-    virtual = true,
-    (function()
-      local scripts = { tag = 'Scripts' }
-      for name in sorted(scripttypes) do
-        table.insert(scripts, {
-          tag = name,
-          text = hack(('table.insert(WowlessLog, %q)'):format(name)),
-        })
-      end
-      return scripts
-    end)(),
-  },
-  {
-    tag = 'Script',
-    text = (function()
-      local names = {}
-      for name in sorted(scripttypes) do
-        table.insert(names, luaLiteral(name))
-      end
-      -- Iterates the full cross-product name universe (not
-      -- UIObjectApis.Actor.scripts, which only has this product's own
-      -- valid names -- issue #864) so a name invalid here still gets
-      -- classified, not silently skipped.
-      -- The template's unrecognized elements are reported when this
-      -- document is parsed, before the CreateActor call below binds its
-      -- scripts, so they are expected first.
-      return ([[
-        CreateFrame('ModelScene'):CreateActor(nil, 'WowlessActorTemplate')
-        local allNames = {%s}
-        local expected = {}
-        local unknownScripts = {}
-        for _, k in ipairs(allNames) do
-          local v = _G.WowlessData.UIObjectApis.Actor.scripts[k]
-          if v then
-            table.insert(expected, k)
-          elseif _G.WowlessData.ScriptTypes[k] then
-            local prefix = _G.WowlessData.Config.runtime.bareScriptWarning and '' or 'Frame '
-            local fmt = prefix .. 'ModelSceneActor: Unknown script element %%s'
-            table.insert(unknownScripts, fmt:format(k))
-          else
-            _G.Wowless.ExpectStartupError('Unrecognized XML: ' .. k)
-          end
-        end
-        for _, msg in ipairs(unknownScripts) do
-          _G.Wowless.ExpectRuntimeError(msg)
-        end
-        assertEquals(table.concat(expected, ','), table.concat(WowlessLog, ','))
-      ]]):format(table.concat(names, ','))
-    end)(),
-  },
-  {
-    tag = 'Frame',
-    {
-      tag = 'Layers',
-      (function()
-        local function fontString(justify, point)
-          return {
-            tag = 'FontString',
-            justifyH = justify,
-            {
-              tag = 'Scripts',
-              {
-                tag = 'OnLoad',
-                text = ([[
-                  Wowless.check1(1, self:GetNumPoints())
-                  Wowless.check5('%s', self:GetParent(), '%s', 0, 0, self:GetPoint(1))
-                ]]):format(point, point),
-              },
-            },
-          }
-        end
-        local layer = { tag = 'Layer', fontString(nil, 'CENTER') }
-        for name in sorted(stringenums.JustifyHorizontal) do
-          table.insert(layer, fontString(name, name))
-          table.insert(layer, fontString(name:lower(), name))
-        end
-        return layer
-      end)(),
-    },
-  },
-  (function()
-    -- KeyValue/attribute type coercion cases, one row per key: the raw XML
-    -- value/type attrs and the value they should coerce to (see
-    -- parseTypedValue in wowless/modules/loader.lua). The 'global' type is
-    -- covered elsewhere.
-    local kvCases = {
-      { key = 'knilstr', value = 'str', expected = 'str' },
-      { key = 'knilnum', value = '42', expected = '42' },
-      { key = 'knilbool', value = 'true', expected = 'true' },
-      { key = 'kstrstr', value = 'str', type = 'string', expected = 'str' },
-      { key = 'kstrnum', value = '42', type = 'string', expected = '42' },
-      { key = 'kstrbool', value = 'true', type = 'string', expected = 'true' },
-      { key = 'knumstr', value = 'str', type = 'number', expected = 0 },
-      { key = 'knumnum', value = '42', type = 'number', expected = 42 },
-      { key = 'knumbool', value = 'true', type = 'number', expected = 0 },
-      { key = 'kjunkstr', value = 'str', type = 'wat', expected = 'str' },
-      { key = 'kjunknum', value = '42', type = 'wat', expected = '42' },
-      { key = 'kjunkbool', value = 'true', type = 'wat', expected = 'true' },
-      { key = 'kboolstr', value = 'str', type = 'boolean', expected = false },
-      { key = 'kboolnum', value = '42', type = 'boolean', expected = true },
-      { key = 'kboolbool', value = 'true', type = 'boolean', expected = true },
-      { key = 'kboolzero', value = '0', type = 'boolean', expected = false },
-    }
-    local keyvalues = { tag = 'KeyValues' }
-    local lines = {}
-    for _, c in ipairs(kvCases) do
-      table.insert(keyvalues, { tag = 'KeyValue', key = c.key, value = c.value, type = c.type })
-      table.insert(lines, ('assertEquals(%s, self.%s)'):format(luaLiteral(c.expected), c.key))
-    end
-    return {
-      tag = 'Frame',
-      keyvalues,
-      { tag = 'Scripts', { tag = 'OnLoad', text = table.concat(lines, '\n') } },
-    }
-  end)(),
-}
 
 local renderXml
 do
@@ -208,5 +46,151 @@ do
   end
 end
 
-require('pl.file').write(args.output, renderXml(content))
-require('tools.util').writedeps(args.output, deps)
+-- Returns the content of the Wowless addon's generatedxml.xml.
+return function(readyaml)
+  -- scripttypes.yaml is per-product (some products dropped script hooks
+  -- deprecated on other versions -- issue #864); this file isn't, so it
+  -- unions the full universe across products for maximum coverage, and
+  -- generatedxml.xml's own comparison logic checks each product's own
+  -- ScriptTypes data at runtime to expect the right warning either way.
+  -- Names listed in any product's docs.yaml lies.extra_scripttypes (declared
+  -- by UI.xsd but not in scripttypes.yaml) are included too, so real-client
+  -- runs check them.
+  local scripttypes = {}
+  for _, p in ipairs(readyaml('data/products.yaml')) do
+    for name in pairs(readyaml(('data/products/%s/scripttypes.yaml'):format(p))) do
+      scripttypes[name] = true
+    end
+    local lies = readyaml(('data/products/%s/docs.yaml'):format(p)).lies or {}
+    for name in pairs(lies.extra_scripttypes or {}) do
+      scripttypes[name] = true
+    end
+  end
+  local stringenums = readyaml('data/products/wow/stringenums.yaml')
+
+  return renderXml({
+    tag = 'Ui',
+    {
+      tag = 'Script',
+      text = 'WowlessLog = {}',
+    },
+    {
+      tag = 'Actor',
+      name = 'WowlessActorTemplate',
+      virtual = true,
+      (function()
+        local scripts = { tag = 'Scripts' }
+        for name in sorted(scripttypes) do
+          table.insert(scripts, {
+            tag = name,
+            text = hack(('table.insert(WowlessLog, %q)'):format(name)),
+          })
+        end
+        return scripts
+      end)(),
+    },
+    {
+      tag = 'Script',
+      text = (function()
+        local names = {}
+        for name in sorted(scripttypes) do
+          table.insert(names, luaLiteral(name))
+        end
+        -- Iterates the full cross-product name universe (not
+        -- UIObjectApis.Actor.scripts, which only has this product's own
+        -- valid names -- issue #864) so a name invalid here still gets
+        -- classified, not silently skipped.
+        -- The template's unrecognized elements are reported when this
+        -- document is parsed, before the CreateActor call below binds its
+        -- scripts, so they are expected first.
+        return ([[
+        CreateFrame('ModelScene'):CreateActor(nil, 'WowlessActorTemplate')
+        local allNames = {%s}
+        local expected = {}
+        local unknownScripts = {}
+        for _, k in ipairs(allNames) do
+          local v = _G.WowlessData.UIObjectApis.Actor.scripts[k]
+          if v then
+            table.insert(expected, k)
+          elseif _G.WowlessData.ScriptTypes[k] then
+            local prefix = _G.WowlessData.Config.runtime.bareScriptWarning and '' or 'Frame '
+            local fmt = prefix .. 'ModelSceneActor: Unknown script element %%s'
+            table.insert(unknownScripts, fmt:format(k))
+          else
+            _G.Wowless.ExpectStartupError('Unrecognized XML: ' .. k)
+          end
+        end
+        for _, msg in ipairs(unknownScripts) do
+          _G.Wowless.ExpectRuntimeError(msg)
+        end
+        assertEquals(table.concat(expected, ','), table.concat(WowlessLog, ','))
+      ]]):format(table.concat(names, ','))
+      end)(),
+    },
+    {
+      tag = 'Frame',
+      {
+        tag = 'Layers',
+        (function()
+          local function fontString(justify, point)
+            return {
+              tag = 'FontString',
+              justifyH = justify,
+              {
+                tag = 'Scripts',
+                {
+                  tag = 'OnLoad',
+                  text = ([[
+                  Wowless.check1(1, self:GetNumPoints())
+                  Wowless.check5('%s', self:GetParent(), '%s', 0, 0, self:GetPoint(1))
+                ]]):format(point, point),
+                },
+              },
+            }
+          end
+          local layer = { tag = 'Layer', fontString(nil, 'CENTER') }
+          for name in sorted(stringenums.JustifyHorizontal) do
+            table.insert(layer, fontString(name, name))
+            table.insert(layer, fontString(name:lower(), name))
+          end
+          return layer
+        end)(),
+      },
+    },
+    (function()
+      -- KeyValue/attribute type coercion cases, one row per key: the raw XML
+      -- value/type attrs and the value they should coerce to (see
+      -- parseTypedValue in wowless/modules/loader.lua). The 'global' type is
+      -- covered elsewhere.
+      local kvCases = {
+        { key = 'knilstr', value = 'str', expected = 'str' },
+        { key = 'knilnum', value = '42', expected = '42' },
+        { key = 'knilbool', value = 'true', expected = 'true' },
+        { key = 'kstrstr', value = 'str', type = 'string', expected = 'str' },
+        { key = 'kstrnum', value = '42', type = 'string', expected = '42' },
+        { key = 'kstrbool', value = 'true', type = 'string', expected = 'true' },
+        { key = 'knumstr', value = 'str', type = 'number', expected = 0 },
+        { key = 'knumnum', value = '42', type = 'number', expected = 42 },
+        { key = 'knumbool', value = 'true', type = 'number', expected = 0 },
+        { key = 'kjunkstr', value = 'str', type = 'wat', expected = 'str' },
+        { key = 'kjunknum', value = '42', type = 'wat', expected = '42' },
+        { key = 'kjunkbool', value = 'true', type = 'wat', expected = 'true' },
+        { key = 'kboolstr', value = 'str', type = 'boolean', expected = false },
+        { key = 'kboolnum', value = '42', type = 'boolean', expected = true },
+        { key = 'kboolbool', value = 'true', type = 'boolean', expected = true },
+        { key = 'kboolzero', value = '0', type = 'boolean', expected = false },
+      }
+      local keyvalues = { tag = 'KeyValues' }
+      local lines = {}
+      for _, c in ipairs(kvCases) do
+        table.insert(keyvalues, { tag = 'KeyValue', key = c.key, value = c.value, type = c.type })
+        table.insert(lines, ('assertEquals(%s, self.%s)'):format(luaLiteral(c.expected), c.key))
+      end
+      return {
+        tag = 'Frame',
+        keyvalues,
+        { tag = 'Scripts', { tag = 'OnLoad', text = table.concat(lines, '\n') } },
+      }
+    end)(),
+  })
+end

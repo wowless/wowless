@@ -590,7 +590,7 @@ local function gameTypeUniverse()
 end
 
 -- Gametype names that every product's client is asserted to treat as
--- unknown. Must stay in sync with tools/gentoc.lua.
+-- unknown. Must stay in sync with tools/tocinfo.lua.
 local unknownGameTypes = { 'nonsensegametype', 'wowlabs' }
 
 local function expectedGameTypes(p)
