@@ -7,9 +7,22 @@ local function readfile(f)
   return assert((require('pl.file').read(f)))
 end
 
-local function readyaml(f)
+local function parseyaml(f)
   return require('wowapi.yaml').parse(readfile(f))
 end
+
+-- Parsed files are shared, so callers must not modify them.
+local yamls = {}
+local function readyaml(f)
+  local t = yamls[f]
+  if not t then
+    t = parseyaml(f)
+    yamls[f] = t
+  end
+  return t
+end
+
+local interfaces, gametypes = require('tools.tocinfo')(readyaml)
 
 local function perproduct(p, f)
   return readyaml(('data/products/%s/%s.yaml'):format(p, f))
@@ -167,8 +180,13 @@ end
 -- Per-type field/method data (fields, their init defaults, and which
 -- methods getter/set them), flattened across the inherits chain. Shared by
 -- the uiobjectapis ptablemap entry and discoverCases below.
+local uiobjectApisByProduct = {}
 local function computeUiobjectApis(p)
-  local uiobjects = perproduct(p, 'uiobjects')
+  if uiobjectApisByProduct[p] then
+    return uiobjectApisByProduct[p]
+  end
+  -- Not perproduct, because this modifies it.
+  local uiobjects = parseyaml(('data/products/%s/uiobjects.yaml'):format(p))
   local allscripts = {}
   for _, product in ipairs(readyaml('data/products.yaml')) do
     for scripttype in pairs(perproduct(product, 'scripttypes')) do
@@ -277,6 +295,7 @@ local function computeUiobjectApis(p)
       end
     end
   end
+  uiobjectApisByProduct[p] = t
   return t
 end
 
@@ -572,39 +591,13 @@ local function positiveGameTypes(toccfg)
   return positives
 end
 
-local function gameTypeUniverse()
-  local universe = {}
-  for _, product in ipairs(readyaml('data/products.yaml')) do
-    local toccfg = perproduct(product, 'config').toc
-    for name in pairs(positiveGameTypes(toccfg)) do
-      universe[name] = true
-    end
-    for name in pairs(toccfg.excludedgametypes) do
-      universe[name] = true
-    end
-    if toccfg.tocsuffixalias then
-      universe[toccfg.tocsuffixalias] = true
-    end
-  end
-  return universe
-end
-
--- Gametype names that every product's client is asserted to treat as
--- unknown. Must stay in sync with tools/tocinfo.lua.
-local unknownGameTypes = { 'nonsensegametype', 'wowlabs' }
-
 local function expectedGameTypes(p)
   local excluded = perproduct(p, 'config').toc.excludedgametypes
-  local universe = gameTypeUniverse()
   local expected = {}
-  for name in pairs(universe) do
+  for name in pairs(gametypes) do
     if not excluded[name] then
       expected[name] = true
     end
-  end
-  for _, name in ipairs(unknownGameTypes) do
-    assert(not universe[name], ('%s is supposed to be unknown but some product declares it'):format(name))
-    expected[name] = true
   end
   return expected
 end
@@ -635,16 +628,13 @@ local function comboTokenLists(p)
   end
   table.sort(allKnown)
 
-  -- Nonsense is every token this product treats as unknown: the universe
-  -- tokens it neither matches nor excludes, plus the always-unknown ones.
+  -- Nonsense is every token this product treats as unknown, i.e. neither
+  -- matches nor excludes.
   local nonsense = {}
-  for k in pairs(gameTypeUniverse()) do
+  for k in pairs(gametypes) do
     if not knownSet[k] then
       table.insert(nonsense, k)
     end
-  end
-  for _, t in ipairs(unknownGameTypes) do
-    table.insert(nonsense, t)
   end
   table.sort(nonsense)
 
@@ -661,13 +651,6 @@ local function comboTokenLists(p)
     AllExclusions = allExclusions,
     AllExclusionsPlusNonsense = allExclusionsPlusNonsense,
   }
-end
-
-local comboFileNames = {}
-for _, combo in ipairs(combos) do
-  for _, directive in ipairs(directives) do
-    comboFileNames[directive:lower() .. combo] = { combo = combo, directive = directive }
-  end
 end
 
 local ptablemap = {
@@ -733,7 +716,10 @@ local ptablemap = {
     return 'GlobalApis', t
   end,
   globals = function(p)
-    local t = perproduct(p, 'globals')
+    local t = {}
+    for k, v in pairs(perproduct(p, 'globals')) do
+      t[k] = v
+    end
     local enums = {}
     local metafix = perproduct(p, 'config').runtime.enummetafix
     for name, enum in pairs(perproduct(p, 'enums')) do
@@ -941,67 +927,73 @@ local ptablemap = {
 
 local args = (function()
   local parser = require('argparse')()
-  parser:argument('product')
-  parser:argument('file')
-  parser:argument('output')
-  parser:option('--batch'):convert(tonumber)
-  parser:option('--batchcount'):convert(tonumber)
+  parser:argument('product', 'product to write addons for')
+  parser:argument('output', 'directory to write addons into, replacing its contents')
+  parser:argument('stamp', 'stamp file to write a depfile for')
   return parser:parse()
 end)()
-local function doit(k, p)
-  if ptablemap[k] then
-    local nn, tt = ptablemap[k](p)
-    return '_G.WowlessData.' .. nn .. ' = ' .. require('tools.prettywrite')(tt) .. '\n'
-  elseif k == 'product' then
-    return ('_G.WowlessData = { product = %q }'):format(p)
-  elseif k == 'templatexml' then
-    return buildTemplatesXml(p, computeUiobjectApis(p))
-  elseif k == 'warningbatchtoc' then
-    return table.concat({
-      '## Interface: ' .. perproduct(p, 'build').tocversion,
-      '## LoadOnDemand: 1',
-      ('WowlessBatch%d.xml'):format(args.batch),
-      '',
-    }, '\n')
-  elseif k == 'warningbatchxml' then
-    local items = warningBatchItems(p)
-    assert(
-      #items <= args.batchcount * warningBatchSize,
-      (
-        'warning batch capacity %d x %d cannot hold %d real items on %s -- bump warningbatchcount in '
-        .. 'CMakeLists.txt'
-      ):format(args.batchcount, warningBatchSize, #items, p)
-    )
+
+local files = {}
+local function addfile(f, content)
+  assert(files[f] == nil, 'multiple sources for ' .. f)
+  files[f] = content
+end
+
+local product = args.product
+local interface = '## Interface: ' .. perproduct(product, 'build').tocversion
+
+do
+  local function adddata(f, content)
+    addfile('WowlessData/' .. f, content)
+  end
+  local datafiles = { 'templates.xml' }
+  adddata('templates.xml', buildTemplatesXml(product, computeUiobjectApis(product)))
+  for k, fn in sorted(ptablemap) do
+    local name, t = fn(product)
+    local fname = k .. '.lua'
+    adddata(fname, '_G.WowlessData.' .. name .. ' = ' .. require('tools.prettywrite')(t) .. '\n')
+    table.insert(datafiles, fname)
+  end
+  table.sort(datafiles)
+  adddata('product.lua', ('_G.WowlessData = { product = %q }'):format(product))
+  local lines = { interface, 'product.lua' }
+  for _, fname in ipairs(datafiles) do
+    table.insert(lines, fname)
+  end
+  local lists = comboTokenLists(product)
+  for _, combo in ipairs(combos) do
+    for _, directive in ipairs(directives) do
+      local fname = ('GameTypesCombo%s%s.lua'):format(directive, combo)
+      adddata(
+        fname,
+        '_G.WowlessData.GameTypeCombos = _G.WowlessData.GameTypeCombos or {}\n'
+          .. ('_G.WowlessData.GameTypeCombos[%q] = true\n'):format(directive:lower() .. combo)
+      )
+      table.insert(lines, ('%s [%sLoadGameType %s]'):format(fname, directive, table.concat(lists[combo], ', ')))
+    end
+  end
+  table.insert(lines, '')
+  adddata('WowlessData.toc', table.concat(lines, '\n'))
+end
+
+do
+  local items = warningBatchItems(product)
+  for i = 1, math.ceil(#items / warningBatchSize) do
+    local name = 'WowlessBatch' .. i
     local ui = { tag = 'Ui' }
-    for _, item in ipairs(batchSlice(items, args.batch, warningBatchSize)) do
+    for _, item in ipairs(batchSlice(items, i, warningBatchSize)) do
       table.insert(ui, item)
     end
-    return renderXml(ui)
-  elseif comboFileNames[k] then
-    local decl = '_G.WowlessData.GameTypeCombos = _G.WowlessData.GameTypeCombos or {}\n'
-    return decl .. ('_G.WowlessData.GameTypeCombos[%q] = true\n'):format(k)
-  elseif k == 'toc' then
-    local tt = {}
-    for kk in pairs(ptablemap) do
-      table.insert(tt, kk .. '.lua')
-    end
-    table.insert(tt, 'templates.xml')
-    table.sort(tt)
-    local lists = comboTokenLists(p)
-    for _, combo in ipairs(combos) do
-      for _, directive in ipairs(directives) do
-        local fname = ('GameTypesCombo%s%s.lua'):format(directive, combo)
-        table.insert(tt, ('%s [%sLoadGameType %s]'):format(fname, directive, table.concat(lists[combo], ', ')))
-      end
-    end
-    table.insert(tt, 1, 'product.lua')
-    table.insert(tt, 1, '## Interface: ' .. perproduct(p, 'build').tocversion)
-    table.insert(tt, '')
-    return table.concat(tt, '\n')
-  else
-    error('invalid file type ' .. k)
+    addfile(('%s/%s.xml'):format(name, name), renderXml(ui))
+    addfile(
+      ('%s/%s.toc'):format(name, name),
+      table.concat({ interface, '## LoadOnDemand: 1', name .. '.xml', '' }, '\n')
+    )
   end
 end
-local content = doit(args.file, args.product)
-require('pl.file').write(args.output, content)
-require('tools.util').writedeps(args.output, deps)
+
+require('tools.toctests')(perproduct(product, 'config').toc, interfaces, gametypes, addfile)
+
+local util = require('tools.util')
+util.writetree(args.output, files)
+util.writedeps(args.stamp, deps)

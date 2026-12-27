@@ -23,8 +23,23 @@ local function writedeps(f, deps)
   require('pl.file').write(f .. '.d', table.concat(t))
 end
 
+-- Replaces dir with the given files, a map from relative path to content.
+local function writetree(dir, files)
+  local pldir = require('pl.dir')
+  local plpath = require('pl.path')
+  if plpath.isdir(dir) then
+    assert(pldir.rmtree(dir))
+  end
+  for f, content in pairs(files) do
+    local out = dir .. '/' .. f
+    assert(pldir.makepath(plpath.dirname(out)))
+    assert(require('pl.file').write(out, content, true))
+  end
+end
+
 return {
   returntable = returntable,
   writedeps = writedeps,
   writeifchanged = writeifchanged,
+  writetree = writetree,
 }

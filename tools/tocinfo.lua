@@ -1,7 +1,8 @@
 local sorted = require('pl.tablex').sort
 
 -- Reads every product's toc configuration. Returns the Interface value naming
--- every product, and the set of gametype tokens known to any of them.
+-- every product, and the set of gametype tokens known to any of them, plus some
+-- known to none.
 return function(readyaml)
   local interfaces = {}
   local gametypes = {}
@@ -21,9 +22,9 @@ return function(readyaml)
       gametypes[toccfg.tocsuffixalias] = true
     end
   end
-  -- gametype names every product is asserted to treat as unknown; must stay
-  -- in sync with tools/gentest.lua
+  -- gametype names that every product's client is asserted to treat as unknown
   for _, k in ipairs({ 'nonsensegametype', 'wowlabs' }) do
+    assert(not gametypes[k], ('%s is supposed to be unknown but some product declares it'):format(k))
     gametypes[k] = true
   end
   local interfacestrs = {}

@@ -1,6 +1,5 @@
 -- Builds the test addons described by data/addons.yaml.
 local lfs = require('lfs')
-local pldir = require('pl.dir')
 local plfile = require('pl.file')
 local plpath = require('pl.path')
 local sorted = require('pl.tablex').sort
@@ -113,17 +112,15 @@ local function build(name, spec)
   return files
 end
 
-if plpath.isdir(args.output) then
-  assert(pldir.rmtree(args.output))
-end
+local tree = {}
 for name, spec in pairs(readyaml('data/addons.yaml')) do
   -- The loader finds every addon beside the ones it is given, so an isolated
   -- addon needs a parent directory of its own.
   local parent = spec.isolated and 'eluneaddon' or 'addon'
   for f, content in pairs(build(name, spec)) do
-    local out = table.concat({ args.output, parent, name, f }, '/')
-    assert(pldir.makepath(plpath.dirname(out)))
-    assert(plfile.write(out, content, true))
+    tree[table.concat({ parent, name, f }, '/')] = content
   end
 end
-require('tools.util').writedeps(args.stamp, deps)
+local util = require('tools.util')
+util.writetree(args.output, tree)
+util.writedeps(args.stamp, deps)
