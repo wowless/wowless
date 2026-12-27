@@ -51,6 +51,10 @@ type:
                     Nilable:
                       required: true
                       type: boolean
+                    SecretCaps:
+                      type: table
+                    SecretCapsPolicy:
+                      type: string
                     SecretValue:
                       type: flag
                     StrideIndex:
@@ -118,6 +122,8 @@ type:
                         sequenceof: string
                     InnerType:
                       type: string
+                    KeyType:
+                      type: string
                     Mixin:
                       type: string
                     Name:
@@ -132,6 +138,8 @@ type:
                       type: boolean
                     NilableContents:
                       type: flag
+                    SecretRequiredCaps:
+                      type: table
                     StrideIndex:
                       type: number
                     Type:
@@ -160,6 +168,7 @@ type:
             Environment:
               type:
                 taggedunion:
+                  All: tag
                   SecureOnly: tag
             HasRestrictions:
               type: flag
@@ -287,6 +296,10 @@ type:
                       type: boolean
                     NilableContents:
                       type: flag
+                    SecretCaps:
+                      type: table
+                    SecretCapsPolicy:
+                      type: string
                     SecretTags:
                       type: table
                     SecretValue:
@@ -306,6 +319,8 @@ type:
                   AllowedWhenUntainted: tag
                   NotAllowed: tag
             SecretArgumentsAddAspect:
+              type: table
+            SecretArgumentsRequiredCaps:
               type: table
             SecretArgumentsRequiredTags:
               type: table
@@ -494,6 +509,10 @@ type:
                       type: flag
                     Nilable:
                       type: boolean
+                    SecretCaps:
+                      type: table
+                    SecretCapsPolicy:
+                      type: string
                     SecretValue:
                       type: flag
                     Type:

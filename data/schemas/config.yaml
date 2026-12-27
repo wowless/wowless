@@ -34,6 +34,8 @@ type:
                 ref:
                   negative: true
                   schema: enums
+          getsourcelocationcaller:
+            type: flag
           hooked_globals:
             type:
               setof: string

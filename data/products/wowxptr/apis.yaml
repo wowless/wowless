@@ -3728,6 +3728,9 @@ C_BattleNet.BNCheckTitleFriendInviteToUnit:
   - name: unit
     type: unit
   outputs:
+C_BattleNet.CancelTitleFriendUpgradeInvite:
+  inputs:
+  outputs:
 C_BattleNet.CanToggleHighResTexturesWithoutClientReload:
   inputs:
   outputs:
@@ -3905,6 +3908,9 @@ C_BattleNet.SendTitleFriendInviteByName:
   inputs:
   - name: name
     type: string
+  outputs:
+C_BattleNet.SendTitleFriendUpgradeInvite:
+  inputs:
   outputs:
 C_BattleNet.SendVerifiedBattleNetFriendInvite:
   inputs:
@@ -5184,6 +5190,7 @@ C_ChallengeMode.StartChallengeMode:
   - name: success
     type: boolean
 C_CharacterServices.ArePaidCharacterTransfersBetweenBnetAccountsEnabled:
+C_CharacterServices.AssignDatacenterLocalityMigration:
 C_CharacterServices.AssignFCMDistribution:
 C_CharacterServices.AssignHCTDistribution:
 C_CharacterServices.AssignNameChangeDistribution:
@@ -15553,6 +15560,11 @@ C_HousingDecor.SetPlacedDecorEntrySelected:
   - name: selected
     type: boolean
   outputs:
+C_HousingDecor.SubmitDyedDecorCopyResponse:
+  inputs:
+  - name: proceedWithCopy
+    type: boolean
+  outputs:
 C_HousingDecor.ToggleGroupSelectedDecor:
   inputs:
   outputs:
@@ -16117,15 +16129,20 @@ C_HousingShowcase.LeaveShowcase:
 C_HousingShowcase.RequestActiveShowcaseEvents:
   inputs:
   outputs:
+C_HousingShowcase.RequestAdditionalShowcaseEntries:
+  inputs:
+  - name: currentlyShown
+    type: number
+  outputs:
 C_HousingShowcase.RequestCheckShowcaseRewards:
   inputs:
   outputs:
-C_HousingShowcase.RequestPlayerShowcaseSubmission:
+C_HousingShowcase.RequestInitialShowcaseEntries:
   inputs:
   - name: showcaseEventID
     type: number
   outputs:
-C_HousingShowcase.RequestShowcaseEntries:
+C_HousingShowcase.RequestPlayerShowcaseSubmission:
   inputs:
   - name: showcaseEventID
     type: number
@@ -16160,6 +16177,9 @@ C_HousingShowcase.SubmitToShowcase:
   - name: styleTagIDs
     type:
       arrayof: number
+  outputs:
+C_HousingShowcase.VisitRandomShowcaseEntry:
+  inputs:
   outputs:
 C_HousingShowcase.VisitShowcaseEntry:
   inputs:
@@ -17944,6 +17964,12 @@ C_KeyBindings.IsBindingContextActive:
   outputs:
   - name: isActive
     type: boolean
+C_KeyBindings.SetBindingNameMarkup:
+  inputs:
+  - name: markupByBindingName
+    type:
+      arrayof: string
+  outputs:
 C_KeyBindings.SetOverrideBindingSignal:
   inputs:
   - name: owner
@@ -20762,6 +20788,7 @@ C_Navigation.GetDistance:
   outputs:
   - name: distance
     type: number
+  secureonly: true
 C_Navigation.GetFrame:
   inputs:
   outputs:
@@ -20769,11 +20796,13 @@ C_Navigation.GetFrame:
     nilable: true
     type:
       uiobject: Region
+  secureonly: true
 C_Navigation.GetNearestPartyMemberToken:
   inputs:
   outputs:
   - name: unitToken
     type: string
+  secureonly: true
 C_Navigation.GetNextWaypointForMap:
   inputs:
   - name: uiMapID
@@ -20792,16 +20821,19 @@ C_Navigation.GetTargetState:
   - name: state
     type:
       enum: NavigationState
+  secureonly: true
 C_Navigation.HasValidScreenPosition:
   inputs:
   outputs:
   - name: hasValidScreenPosition
     type: boolean
+  secureonly: true
 C_Navigation.WasClampedToScreen:
   inputs:
   outputs:
   - name: wasClamped
     type: boolean
+  secureonly: true
 C_NeighborhoodInitiative.AddTrackedInitiativeTask:
   inputs:
   - name: initiativeTaskID
@@ -34969,6 +35001,11 @@ C_VoiceChat.ToggleMemberMuted:
 C_VoiceChat.ToggleMuted:
   inputs:
   outputs:
+C_VoiceChat.TryUseHeadsetIcon:
+  inputs:
+  outputs:
+  - name: canUse
+    type: boolean
 C_WarbandScene.GetRandomEntryID:
   inputs:
   outputs:
@@ -37362,6 +37399,12 @@ GetGameMessageInfo:
   - name: voiceID
     nilable: true
     type: number
+GetGamePadButtonBindingNames:
+  inputs:
+  outputs:
+  - name: bindingNames
+    type:
+      arrayof: string
 GetGameTime:
   inputs:
   outputs:
@@ -40374,6 +40417,26 @@ GuildNewsSort:
     type: number
   outputs:
 HandleAtlasMemberCommand:
+hasallsecretcaps:
+  inputs:
+  - name: value
+    type: any
+  - name: caps
+    type:
+      enum: SecretCapability
+  outputs:
+  - name: hasAllSecretCaps
+    type: boolean
+hasanysecretcaps:
+  inputs:
+  - name: value
+    type: any
+  - name: caps
+    type:
+      enum: SecretCapability
+  outputs:
+  - name: hasAnySecretCaps
+    type: boolean
 hasanysecretvalues:
   inputs:
   - name: values
@@ -40440,16 +40503,6 @@ HasNoReleaseAura:
     type: boolean
 HasPendingGlyphCast:
 HasPetUI:
-hassecrettag:
-  inputs:
-  - name: value
-    type: unknown
-  - name: secretTag
-    type:
-      enum: SecretTag
-  outputs:
-  - name: hasSecretTag
-    type: boolean
 HasSendMailItem:
   inputs:
   - name: index
@@ -41958,11 +42011,11 @@ secretwrap:
   - name: wrapped
     type: any
   outstride: 1
-secretwrapwithtag:
+secretwrapwithcaps:
   inputs:
-  - name: secretTag
+  - name: caps
     type:
-      enum: SecretTag
+      enum: SecretCapability
   - name: values
     type: unknown
   instride: 1

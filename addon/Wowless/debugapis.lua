@@ -29,7 +29,13 @@ G.testsuite.debugapis = function()
       return G.assertRecursivelyEqual({ base + 1, base + 1, base + 2 }, { nested, viapcall, viascript })
     end,
     GetSourceLocation = function()
-      local loc, stack = _G.GetSourceLocation(), _G.debugstack(1, 1, 0)
+      local function callee()
+        local loc, stack = _G.GetSourceLocation(), _G.debugstack(1, 1, 0)
+        return loc, stack
+      end
+      local callerstack, loc, calleestack = _G.debugstack(1, 1, 0), callee()
+      -- With the flag, GetSourceLocation reports where the function calling it was called.
+      local stack = _G.WowlessData.Config.addon.getsourcelocationcaller and callerstack or calleestack
       assertEquals('@Interface/AddOns/Wowless/debugapis.lua:' .. stack:match(':(%d+):'), loc)
     end,
     ['Region:GetSourceLocation from CreateFrame'] = function()

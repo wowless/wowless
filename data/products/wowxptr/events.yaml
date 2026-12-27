@@ -572,6 +572,10 @@ BARBER_SHOP_RESULT:
     type: boolean
 BATTLE_NET_FRIEND_TAG_ENABLED_STATUS_UPDATED:
   payload:
+BATTLE_NET_FRIEND_UPGRADE_PROMPT_SHOW:
+  payload:
+  - name: targetName
+    type: string
 BATTLE_NET_TITLE_FRIEND_CUSTOM_NAME_ENABLED_STATUS_UPDATED:
   payload:
 BATTLE_PET_CURSOR_CLEAR:
@@ -5797,13 +5801,9 @@ HOUSING_DECOR_PASTE_FAILURE:
       enum: HousingResult
 HOUSING_DECOR_PASTE_SUCCESS:
   payload:
-  - name: wasMultipleTargets
-    type: boolean
-  - name: consumedDyeItemCounts
+  - name: resultInfo
     type:
-      arrayof: number
-  - name: numSkippedDyes
-    type: number
+      structure: C_HousingDecor.HousingDecorPasteResultInfo
 HOUSING_DECOR_PLACE_FAILURE:
   payload:
   - name: housingResult
@@ -6803,11 +6803,6 @@ NAVIGATION_DESTINATION_REACHED:
     type: boolean
 NAVIGATION_FRAME_CREATED:
   payload:
-  - name: region
-    type:
-      uiobject: Region
-NAVIGATION_FRAME_DESTROYED:
-  payload:
 NEIGHBORHOOD_GUILD_SIZE_VALIDATED:
   payload:
   - name: approved
@@ -6922,12 +6917,18 @@ OBJECT_LEFT_AOI:
     type: string
 OBLITERUM_FORGE_PENDING_ITEM_CHANGED:
   payload:
+ON_GUESTBOOK_ENTRIES_CHANGED:
+  payload:
 ON_GUESTBOOK_ENTRIES_RETRIEVED:
   payload:
   - name: entries
     type:
       arrayof:
         structure: C_HousingGuestbook.HousingGuestbookEntry
+ON_GUESTBOOK_ENTRY_REPORTED:
+  payload:
+  - name: messageID
+    type: number
 ON_PLAYER_SHOWCASE_SUBMISSION_RECIEVED:
   payload:
   - name: playerEntry
@@ -8261,6 +8262,8 @@ SHIPMENT_UPDATE:
     type: boolean
 SHOW_DELVES_COMPANION_CONFIGURATION_UI:
   payload:
+SHOW_DYED_DECOR_COPY_CONFIRMATION:
+  payload:
 SHOW_END_OF_MATCH_UI:
   payload:
 SHOW_FACTION_SELECT_UI:
@@ -8379,6 +8382,12 @@ SHOW_SUBTITLE:
   - name: sender
     nilable: true
     type: string
+SHOWCASE_APPEND_ENTRIES:
+  payload:
+  - name: entries
+    type:
+      arrayof:
+        structure: C_HousingShowcase.HousingShowcaseEntry
 SHOWCASE_DELETE_RESPONSE:
   payload:
   - name: response

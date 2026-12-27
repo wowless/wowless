@@ -264,10 +264,6 @@ blockchannelinvites:
 blocktrades:
   character: true
   default: '0'
-bloomenable:
-  default: '0'
-bloomusermult:
-  default: '1.000000'
 bodyquota:
   default: '100'
 breakuplargenumbers:
@@ -2270,7 +2266,7 @@ gamepadtouchtaprightclick:
 gamepadturnwithcamera:
   default: '1'
 gamepadusepartytargeting:
-  default: '1'
+  default: '0'
 gamepadvibrationstrength:
   default: '1'
 gameplaycontext:
@@ -2686,8 +2682,6 @@ lfgselectedroles:
   character: true
   default: '0'
   locked: true
-linear:
-  default: '0'
 loaddeprecationfallbacks:
   default: '1'
   secure: true
@@ -2695,6 +2689,8 @@ locale:
   default: ''
 locateviewermaxjobs:
   default: '32'
+locatevieweruseportalside:
+  default: '1'
 lockactionbars:
   account: true
   default: '1'
@@ -3142,6 +3138,8 @@ outlineselectionfadeduration:
   default: '0.32'
 outlinesoftinteractfadeduration:
   default: '0.3'
+overridearchive:
+  default: '0'
 overridescreenflash:
   account: true
   default: '0'
@@ -3164,6 +3162,12 @@ pendinginviteinfoshown:
   account: true
   default: '0'
 performeddeathtutorial:
+  account: true
+  default: '0'
+performedrepairtutorial:
+  account: true
+  default: '0'
+performedspellbooktutorial:
   account: true
   default: '0'
 performedvendortutorial:
@@ -3609,6 +3613,9 @@ seenasiacharacterupgradepopup:
   account: true
   default: '0'
   secure: true
+seencampaignheaders:
+  character: true
+  default: ''
 seencharacterupgradepopup:
   default: '6'
 seenconfigurationwarnings:
@@ -4088,6 +4095,9 @@ spellbookhidepassives:
   default: '0'
 spellbookminimize:
   account: true
+  default: '0'
+spellbooktutorialtrainerspellcount:
+  character: true
   default: '0'
 spellclutter:
   default: '4'

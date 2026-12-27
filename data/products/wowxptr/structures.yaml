@@ -1462,9 +1462,13 @@ C_CampaignInfo.CampaignInfo:
   fields:
     description:
       type: string
+    expansionID:
+      type: number
     hideFutureChapters:
       type: boolean
     isContainerCampaign:
+      type: boolean
+    isCurrent:
       type: boolean
     isWarCampaign:
       type: boolean
@@ -4369,6 +4373,9 @@ C_GossipInfo.GossipOptionUIInfo:
       type: number
     name:
       type: string
+    npcOptionType:
+      type:
+        enum: GossipNpcOption
     orderIndex:
       type: number
     overrideIconID:
@@ -4777,6 +4784,17 @@ C_HousingDecor.HousingDecorInstanceListEntry:
       type: number
     roomGUID:
       type: string
+C_HousingDecor.HousingDecorPasteResultInfo:
+  fields:
+    consumedDyeItemCounts:
+      type:
+        arrayof: number
+    numMissingDecor:
+      type: number
+    numMissingDyes:
+      type: number
+    numPlacedDecor:
+      type: number
 C_HousingDecor.HousingDecorPlacementInfo:
   fields:
     decorGUID:
@@ -12643,6 +12661,9 @@ HouseExteriorTypeOptionsInfo:
       type: number
 HouseInfo:
   fields:
+    canViewGuestbook:
+      nilable: true
+      type: boolean
     houseGUID:
       nilable: true
       type: string

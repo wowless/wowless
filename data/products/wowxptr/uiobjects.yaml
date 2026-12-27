@@ -9364,7 +9364,7 @@ TextureBase:
       inputs:
       - name: textureAsset
         nilable: true
-        type: string
+        type: FileAsset
       - default: CLAMP
         name: wrapModeHorizontal
         permissive: true

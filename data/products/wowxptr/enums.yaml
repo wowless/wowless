@@ -4289,10 +4289,10 @@ HousingCustomizeModeTargetType:
 HousingDecorActionFlags:
   values:
     Add: 1
+    AlterGroups: 4096
     ClickTarget: 16
-    CopyPaste: 8192
+    CopyPaste: 16384
     DragMove: 4
-    Group: 4096
     HoverTarget: 32
     IncludeTargetChildren: 256
     Multiselect: 2048
@@ -4300,6 +4300,7 @@ HousingDecorActionFlags:
     PrecisionMove: 8
     PreviewDecor: 1024
     Remove: 2
+    TargetGroups: 8192
     TargetHouseExterior: 128
     TargetRoomComponents: 64
     UsePlacedDecorList: 512
@@ -4557,26 +4558,27 @@ HousingResult:
     RoomUpdateFailed: 101
     RpcFailure: 102
     ServiceNotAvailable: 103
-    ShowcaseEntryNotFound: 105
-    ShowcaseEventNotActive: 106
-    ShowcaseHouseExistsAlready: 107
-    ShowcaseNotEnoughDecor: 104
+    ShowcaseEntryNotFound: 104
+    ShowcaseEventNotActive: 105
+    ShowcaseHouseExistsAlready: 106
+    ShowcaseInvalidCode: 107
+    ShowcaseNotEnoughDecor: 109
     ShowcaseRewardLocked: 108
-    ShowcaseVoteDuplicate: 109
-    ShowcaseVoteLimit: 110
-    StaticDataNotFound: 111
+    ShowcaseVoteDuplicate: 110
+    ShowcaseVoteLimit: 111
+    StaticDataNotFound: 112
     Success: 0
-    TimeoutLimit: 112
-    TimerunningNotAllowed: 113
-    TokenRequired: 114
-    TooManyRequests: 115
-    TransactionFailure: 116
-    UncollectedExteriorFixture: 117
-    UncollectedHouseType: 118
-    UncollectedRoom: 119
-    UncollectedRoomMaterial: 120
-    UncollectedRoomTheme: 121
-    UnlockOperationFailed: 122
+    TimeoutLimit: 113
+    TimerunningNotAllowed: 114
+    TokenRequired: 115
+    TooManyRequests: 116
+    TransactionFailure: 117
+    UncollectedExteriorFixture: 118
+    UncollectedHouseType: 119
+    UncollectedRoom: 120
+    UncollectedRoomMaterial: 121
+    UncollectedRoomTheme: 122
+    UnlockOperationFailed: 123
 HousingRoomComponentCeilingType:
   values:
     Flat: 0
@@ -7473,9 +7475,14 @@ SecretAspect:
     TooltipTexture: 1048576
     Toplevel: 4
     VertexColor: 2048
-SecretTag:
+SecretCapability:
   values:
-    Quantity: 0
+    Asset: 64
+    Color: 32
+    Format: 8
+    Index: 4
+    Scalar: 2
+    Toggle: 16
 SelectionConstraint:
   values:
     None: 0
