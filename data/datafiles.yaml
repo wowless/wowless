@@ -1,3 +1,4 @@
+addons: global
 apis: product
 build: product
 config: product

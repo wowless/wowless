@@ -738,8 +738,8 @@ foreach(product ${products})
   list(APPEND outs ${out})
   add_custom_command(
     OUTPUT ${out}
-    COMMAND gentoc ${out} --product ${product} --toctests
-            ${CMAKE_CURRENT_BINARY_DIR}/products/${product}
+    COMMAND gentoc ${product} ${CMAKE_CURRENT_BINARY_DIR}/products/${product}
+            ${out}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     DEPENDS gentoc data/products.yaml ${builddeps})
   add_custom_command(
@@ -774,15 +774,18 @@ add_custom_target(
   COMMAND bump
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
+lua2c(toolstocinfo tools.tocinfo=${CMAKE_CURRENT_SOURCE_DIR}/tools/tocinfo.lua)
+
 add_lua_executable(
   gentoc
   ${CMAKE_CURRENT_SOURCE_DIR}/tools/gentoc.lua
   argparse
   luapath
   penlight
-  runtimeproducts
+  toolstocinfo
   wowlessyaml)
 
+yaml2lua(addons)
 yaml2lua(impl)
 yaml2lua(sql)
 yaml2lua(test)
@@ -816,6 +819,7 @@ endforeach()
 list(
   APPEND
   schemas
+  addons
   apis
   build
   config
@@ -851,6 +855,7 @@ endforeach()
 
 lua2c(
   wowapischema
+  build.data.addons=runtime/addons.lua
   build.data.datafiles=runtime/datafiles.lua
   build.data.impl=runtime/impl.lua
   build.data.modules=runtime/modules.lua
@@ -1104,350 +1109,38 @@ add_lua_executable(
   wowlessxmlutil
   wowlessyaml)
 
+lua2c(
+  toolsgeneratexmltest
+  tools.generatexmltest=${CMAKE_CURRENT_SOURCE_DIR}/tools/generatexmltest.lua)
+
 add_lua_executable(
-  generatexmltest ${CMAKE_CURRENT_SOURCE_DIR}/tools/generatexmltest.lua
-  argparse penlight toolsutil wowlessyaml)
+  genaddons
+  ${CMAKE_CURRENT_SOURCE_DIR}/tools/genaddons.lua
+  argparse
+  penlight
+  toolsgeneratexmltest
+  toolstocinfo
+  toolsutil
+  wowlessyaml)
 
-set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/Wowless)
-file(MAKE_DIRECTORY ${d} ${CMAKE_CURRENT_BINARY_DIR}/staging/addon/Wowless)
-set(testaddon_outs)
-foreach(
-  f
-  apitemplates.xml
-  arraydiff.lua
-  asynctests.lua
-  debugapis.lua
-  errors.lua
-  evenmoreintrinsic.xml
-  evenmoreintrinsic2.xml
-  framework.lua
-  framexml.lua
-  funtainer.lua
-  generated.lua
-  import.lua
-  importtests.lua
-  init.lua
-  lateimport.lua
-  luaobjects.lua
-  statemachine.lua
-  templates.lua
-  test.lua
-  test.xml
-  uiobjects.lua
-  util.lua)
-  set(out ${d}/${f})
-  list(APPEND testaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND
-      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/Wowless/${f}
-      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-    DEPENDS addon/Wowless/${f})
-endforeach()
-set(out ${d}/Wowless.toc)
-list(APPEND testaddon_outs ${out})
-set(tocdeps)
-foreach(product ${products})
-  list(APPEND tocdeps data/products/${product}/build.yaml
-       data/products/${product}/config.yaml)
-endforeach()
+# Builds every addon in data/addons.yaml. The depfile covers their sources.
 add_custom_command(
-  OUTPUT ${out}
-  COMMAND gentoc ${out}
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DEPENDS gentoc data/products.yaml ${tocdeps})
-set(out ${d}/generatedxml.xml)
-set(staged ${CMAKE_CURRENT_BINARY_DIR}/staging/addon/Wowless/generatedxml.xml)
-list(APPEND testaddon_outs ${out})
-add_custom_command(
-  OUTPUT ${staged}
-  COMMAND generatexmltest ${staged}
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DEPFILE ${staged}.d
-  DEPENDS generatexmltest)
-add_custom_command(
-  OUTPUT ${out}
-  COMMAND ${CMAKE_COMMAND} -DSRC=${staged} -DDST_DIR=${d} -P
-          ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-  DEPENDS ${staged})
-# A purpose-built test addon: files copied from addon/${name}, listed in a
-# generated toc in the order given. deps is its Dependencies value, or "".
-macro(simpleaddon name deps)
-  set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${name})
-  foreach(f ${ARGN})
-    get_filename_component(sub ${f} DIRECTORY)
-    file(MAKE_DIRECTORY ${d}/${sub})
-    set(out ${d}/${f})
-    list(APPEND testaddon_outs ${out})
-    add_custom_command(
-      OUTPUT ${out}
-      COMMAND
-        ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${name}/${f}
-        -DDST_DIR=${d}/${sub} -P
-        ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-      DEPENDS addon/${name}/${f})
-  endforeach()
-  set(depargs)
-  if(NOT "${deps}" STREQUAL "")
-    set(depargs --dependencies=${deps})
-  endif()
-  set(out ${d}/${name}.toc)
-  list(APPEND testaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND gentoc ${depargs} ${out} ${ARGN}
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-    DEPENDS gentoc data/products.yaml ${tocdeps})
-endmacro()
-simpleaddon(WowlessLoadOrderA "" WowlessLoadOrderA.lua)
-simpleaddon(WowlessLoadOrderC "" WowlessLoadOrderC.lua)
-simpleaddon(WowlessLoadOrderb "" WowlessLoadOrderb.lua)
-simpleaddon(WowlessImportDep WowlessImportTransitive sub/inner.lua
-            sub/outer.lua module.lua)
-simpleaddon(WowlessImportNonDep "" module.lua)
-simpleaddon(WowlessImportOptional "" Init.lua module.lua)
-simpleaddon(WowlessImportTransitive "" module.lua)
-simpleaddon(WowlessTaintedValue "" WowlessTaintedValue.lua)
-# WowlessBindings declares bindings with and without bodies, including CLICK
-# ones, to test how the client lists them. Bindings.xml is loaded by name, not
-# from the toc.
-set(a WowlessBindings)
-set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
-file(MAKE_DIRECTORY ${d})
-foreach(f Bindings.xml ${a}.lua)
-  set(out ${d}/${f})
-  list(APPEND testaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND
-      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
-      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-    DEPENDS addon/${a}/${f})
-endforeach()
-set(out ${d}/${a}.toc)
-list(APPEND testaddon_outs ${out})
-add_custom_command(
-  OUTPUT ${out}
-  COMMAND gentoc ${out} ${a}.lua
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DEPENDS gentoc data/products.yaml ${tocdeps})
-# WowlessLoadErrors errors deliberately as it loads. It is LoadOnDemand, so a
-# test can load it under its own error handler. Its syntax errors are copied
-# from .txt files, which are deliberately not valid Lua.
-set(a WowlessLoadErrors)
-set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
-file(MAKE_DIRECTORY ${d})
-foreach(f last.lua rt.lua rtx.lua x.xml)
-  set(out ${d}/${f})
-  list(APPEND testaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND
-      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
-      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-    DEPENDS addon/${a}/${f})
-endforeach()
-foreach(f syn synx)
-  set(out ${d}/${f}.lua)
-  list(APPEND testaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND ${CMAKE_COMMAND} -E copy
-            ${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}.txt ${out}
-    DEPENDS addon/${a}/${f}.txt)
-endforeach()
-set(out ${d}/${a}.toc)
-list(APPEND testaddon_outs ${out})
-add_custom_command(
-  OUTPUT ${out}
-  COMMAND gentoc --loadondemand ${out} rt.lua syn.lua x.xml last.lua
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DEPENDS gentoc data/products.yaml ${tocdeps})
-# WowlessErrorQueue errors deliberately as it loads, to test which queue its
-# messages use. It is LoadOnDemand, so a test can load it with Lua running.
-# bad.lua is copied from a .txt file, which is deliberately not valid Lua.
-set(a WowlessErrorQueue)
-set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
-file(MAKE_DIRECTORY ${d})
-foreach(f lua.lua x.xml)
-  set(out ${d}/${f})
-  list(APPEND testaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND
-      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
-      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-    DEPENDS addon/${a}/${f})
-endforeach()
-set(out ${d}/bad.lua)
-list(APPEND testaddon_outs ${out})
-add_custom_command(
-  OUTPUT ${out}
-  COMMAND ${CMAKE_COMMAND} -E copy
-          ${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/bad.txt ${out}
-  DEPENDS addon/${a}/bad.txt)
-set(out ${d}/${a}.toc)
-list(APPEND testaddon_outs ${out})
-add_custom_command(
-  OUTPUT ${out}
-  COMMAND gentoc --loadondemand ${out} bad.lua x.xml lua.lua
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DEPENDS gentoc data/products.yaml ${tocdeps})
-# WowlessBrokenScripts binds script handlers whose text does not compile. It is
-# LoadOnDemand, so a test can load it with Lua running.
-set(a WowlessBrokenScripts)
-set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
-file(MAKE_DIRECTORY ${d})
-set(out ${d}/x.xml)
-list(APPEND testaddon_outs ${out})
-add_custom_command(
-  OUTPUT ${out}
-  COMMAND
-    ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/x.xml
-    -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-  DEPENDS addon/${a}/x.xml)
-set(out ${d}/${a}.toc)
-list(APPEND testaddon_outs ${out})
-add_custom_command(
-  OUTPUT ${out}
-  COMMAND gentoc --loadondemand ${out} x.xml
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DEPENDS gentoc data/products.yaml ${tocdeps})
-# WowlessXmlOperations raises messages as it loads, from its XML elements and
-# from CreateFrame calls with its templates, some nested in OnLoads, to test
-# when each operation reports them. It is LoadOnDemand, so a test can load it.
-set(a WowlessXmlOperations)
-set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
-file(MAKE_DIRECTORY ${d})
-foreach(f lua.lua x.xml)
-  set(out ${d}/${f})
-  list(APPEND testaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND
-      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
-      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-    DEPENDS addon/${a}/${f})
-endforeach()
-set(out ${d}/${a}.toc)
-list(APPEND testaddon_outs ${out})
-add_custom_command(
-  OUTPUT ${out}
-  COMMAND gentoc --loadondemand ${out} x.xml lua.lua
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DEPENDS gentoc data/products.yaml ${tocdeps})
-set(a WowlessChunkNames)
-set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
-foreach(
-  f
-  Case.lua
-  RootOnly.lua
-  Sub/Back.lua
-  Sub/Dots.lua
-  Sub/Fwd.lua
-  Sub/Inc.xml
-  WowlessChunkNames.lua
-  Xml.xml
-  XmlCase.lua
-  XmlDots.lua
-  XmlScript.lua)
-  get_filename_component(fdir ${d}/${f} DIRECTORY)
-  file(MAKE_DIRECTORY ${fdir})
-  set(out ${d}/${f})
-  list(APPEND testaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND
-      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
-      -DDST_DIR=${fdir} -P
-      ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-    DEPENDS addon/${a}/${f})
-endforeach()
-set(out ${d}/${a}.toc)
-list(APPEND testaddon_outs ${out})
-# TOC entries deliberately vary separators, case, and .. relative to the files
-# on disk; the addon records the chunkname each one is loaded under.
-add_custom_command(
-  OUTPUT ${out}
-  COMMAND gentoc ${out} WowlessChunkNames.lua Sub\\Back.lua Sub/Fwd.lua
-          Sub\\..\\Sub\\Dots.lua CASE.LUA Xml.xml
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DEPENDS gentoc data/products.yaml ${tocdeps}
-  VERBATIM)
-set(a WowlessRepeatLoad)
-set(d ${CMAKE_CURRENT_BINARY_DIR}/addon/${a})
-foreach(
-  f
-  Again.lua
-  Case.lua
-  Dot.lua
-  Dup.lua
-  First.xml
-  Late.lua
-  Slash.lua
-  Sub/Mid.lua
-  Sub/Sep.lua
-  Xml.xml)
-  get_filename_component(fdir ${d}/${f} DIRECTORY)
-  file(MAKE_DIRECTORY ${fdir})
-  set(out ${d}/${f})
-  list(APPEND testaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND
-      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/${a}/${f}
-      -DDST_DIR=${fdir} -P
-      ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-    DEPENDS addon/${a}/${f})
-endforeach()
-set(out ${d}/${a}.toc)
-list(APPEND testaddon_outs ${out})
-# A comment line and two blank lines precede the file entries. Dup.lua is listed
-# three times; Case.lua, Sub/Sep.lua, Dot.lua, Slash.lua, and Sub/Mid.lua are
-# each listed twice under different spellings. Xml.xml loads Dup.lua and
-# Again.lua yet again. First.xml loads Late.lua before the TOC lists it.
-add_custom_command(
-  OUTPUT ${out}
-  COMMAND
-    gentoc ${out} "# comment" "" "" Again.lua Dup.lua Dup.lua Dup.lua Case.lua
-    CASE.lua Sub/Sep.lua Sub\\Sep.lua Dot.lua Sub/../Dot.lua Xml.xml First.xml
-    Late.lua Slash.lua ./Slash.lua Sub/Mid.lua Sub/./Mid.lua
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DEPENDS gentoc data/products.yaml ${tocdeps}
-  VERBATIM)
-add_custom_command(
+  COMMENT "Generating test addons"
   OUTPUT testaddon.txt
-  COMMAND ${CMAKE_COMMAND} -E touch testaddon.txt
-  DEPENDS ${testaddon_outs})
-
-# Built outside of addon/ so it isn't swept up by other tests' otherAddonDirs
-# parent-directory addon discovery (see wowless/modules/loader.lua).
-set(d ${CMAKE_CURRENT_BINARY_DIR}/eluneaddon/EluneTest)
-file(MAKE_DIRECTORY ${d})
-set(eluneaddon_outs)
-foreach(f case.lua check.lua EluneTest.toc)
-  set(out ${d}/${f})
-  list(APPEND eluneaddon_outs ${out})
-  add_custom_command(
-    OUTPUT ${out}
-    COMMAND
-      ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/addon/EluneTest/${f}
-      -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-    DEPENDS addon/EluneTest/${f})
-endforeach()
-set(out ${d}/luatest_scriptcases.lua)
-list(APPEND eluneaddon_outs ${out})
-add_custom_command(
-  OUTPUT ${out}
+  COMMAND genaddons ${CMAKE_CURRENT_BINARY_DIR}/staging
+          ${CMAKE_CURRENT_BINARY_DIR}/testaddon.txt
   COMMAND
-    ${CMAKE_COMMAND}
-    -DSRC=${CMAKE_CURRENT_SOURCE_DIR}/elune/tests/luatest_scriptcases.lua
-    -DDST_DIR=${d} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_executable.cmake
-  DEPENDS elune/tests/luatest_scriptcases.lua)
-add_custom_command(
-  OUTPUT eluneaddon.txt
-  COMMAND ${CMAKE_COMMAND} -E touch eluneaddon.txt
-  DEPENDS ${eluneaddon_outs})
+    ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_BINARY_DIR}/staging/addon
+    -DDST=${CMAKE_CURRENT_BINARY_DIR}/addon -P
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/sync_addons.cmake
+  COMMAND
+    ${CMAKE_COMMAND} -DSRC=${CMAKE_CURRENT_BINARY_DIR}/staging/eluneaddon
+    -DDST=${CMAKE_CURRENT_BINARY_DIR}/eluneaddon -P
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/sync_addons.cmake
+  COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/testaddon.txt
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  DEPFILE testaddon.txt.d
+  DEPENDS genaddons cmake/sync_addons.cmake)
 
 add_executable(luatest elune/tests/luatest.c)
 target_include_directories(luatest PRIVATE vendor/acutest/include)
@@ -1470,6 +1163,7 @@ set(specs
     spec/addon/framework_spec.lua
     spec/addon/statemachine_spec.lua
     spec/addon/util_spec.lua
+    spec/data/addons_spec.lua
     spec/data/apis_spec.lua
     spec/data/config_spec.lua
     spec/data/docs_spec.lua
@@ -1511,13 +1205,8 @@ add_custom_command(
   COMMENT "Running tests"
   OUTPUT test.out
   COMMAND runtests -o ${CMAKE_CURRENT_BINARY_DIR}/test.out ${specs}
-  DEPENDS runtests
-          addons.txt
-          ${schemadbs}
-          ${specs}
-          spec/wowless/temp.blp
+  DEPENDS runtests addons.txt ${schemadbs} ${specs} spec/wowless/temp.blp
           testaddon.txt
-          eluneaddon.txt
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 add_custom_target(test DEPENDS test.out luatest.out)
 

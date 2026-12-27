@@ -1,0 +1,31 @@
+name: addons
+type:
+  mapof:
+    key: string
+    value:
+      record:
+        attributes:
+          type:
+            mapof:
+              key: string
+              value: string
+        copies:
+          type:
+            mapof:
+              key: string
+              value: string
+        description:
+          required: true
+          type: string
+        generated:
+          type:
+            setof:
+              taggedunion:
+                gametypes: tag
+                xmltest: tag
+        isolated:
+          type: flag
+        toc:
+          required: true
+          type:
+            sequenceof: string

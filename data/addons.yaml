@@ -1,0 +1,164 @@
+EluneTest:
+  copies:
+    luatest_scriptcases.lua: elune/tests/luatest_scriptcases.lua
+  description: Runs elune's script cases inside wowless. It is isolated so that runs
+    of the other test addons do not load it.
+  isolated: true
+  toc:
+  - case.lua
+  - luatest_scriptcases.lua
+  - check.lua
+Wowless:
+  attributes:
+    Dependencies: WowlessData, WowlessImportDep
+    Notes: WoW client unit tests
+    OptionalDeps: WowlessImportOptional
+    SavedVariables: WowlessLastTestFailures
+    Title: Wowless
+    X-Family: '[Family]'
+    X-GameType: '[Game]'
+  description: The main test addon.
+  generated:
+    gametypes:
+    xmltest:
+  toc:
+  - util.lua
+  - init.lua
+  - errors.lua
+  - framework.lua
+  - statemachine.lua
+  - arraydiff.lua
+  - funtainer.lua
+  - luaobjects.lua
+  - debugapis.lua
+  - test.xml
+  - import.lua
+  - importtests.lua
+  - generated.lua
+  - uiobjects.lua
+  - templates.lua
+  - framexml.lua
+  - asynctests.lua
+  - test.lua
+  - lateimport.lua
+WowlessBindings:
+  description: Declares bindings with and without bodies, including CLICK ones, to
+    test how the client lists them. Bindings.xml is loaded by name, not from the toc.
+  toc:
+  - WowlessBindings.lua
+WowlessBrokenScripts:
+  attributes:
+    LoadOnDemand: '1'
+  description: Binds script handlers whose text does not compile. It is LoadOnDemand,
+    so a test can load it with Lua running.
+  toc:
+  - x.xml
+WowlessChunkNames:
+  description: Records the chunkname each file is loaded under. Its toc entries deliberately
+    vary separators, case, and .. relative to the files on disk.
+  toc:
+  - WowlessChunkNames.lua
+  - Sub\Back.lua
+  - Sub/Fwd.lua
+  - Sub\..\Sub\Dots.lua
+  - CASE.LUA
+  - Xml.xml
+WowlessErrorQueue:
+  attributes:
+    LoadOnDemand: '1'
+  copies:
+    bad.lua: addon/WowlessErrorQueue/bad.txt
+  description: Errors deliberately as it loads, to test which queue its messages use.
+    It is LoadOnDemand, so a test can load it with Lua running. bad.lua is copied
+    from a .txt file, which is deliberately not valid Lua.
+  toc:
+  - bad.lua
+  - x.xml
+  - lua.lua
+WowlessImportDep:
+  attributes:
+    Dependencies: WowlessImportTransitive
+  description: A dependency of Wowless, for testing import.
+  toc:
+  - sub/inner.lua
+  - sub/outer.lua
+  - module.lua
+WowlessImportNonDep:
+  description: An addon Wowless does not depend on, for testing import.
+  toc:
+  - module.lua
+WowlessImportOptional:
+  description: An optional dependency of Wowless, for testing import.
+  toc:
+  - Init.lua
+  - module.lua
+WowlessImportTransitive:
+  description: A dependency of WowlessImportDep, for testing import.
+  toc:
+  - module.lua
+WowlessLoadErrors:
+  attributes:
+    LoadOnDemand: '1'
+  copies:
+    syn.lua: addon/WowlessLoadErrors/syn.txt
+    synx.lua: addon/WowlessLoadErrors/synx.txt
+  description: Errors deliberately as it loads. It is LoadOnDemand, so a test can
+    load it under its own error handler. Its syntax errors are copied from .txt files,
+    which are deliberately not valid Lua.
+  toc:
+  - rt.lua
+  - syn.lua
+  - x.xml
+  - last.lua
+WowlessLoadOrderA:
+  description: Tests addon load order, with WowlessLoadOrderb and WowlessLoadOrderC.
+  toc:
+  - WowlessLoadOrderA.lua
+WowlessLoadOrderb:
+  description: Tests addon load order, with WowlessLoadOrderA and WowlessLoadOrderC.
+  toc:
+  - WowlessLoadOrderb.lua
+WowlessLoadOrderC:
+  description: Tests addon load order, with WowlessLoadOrderA and WowlessLoadOrderb.
+  toc:
+  - WowlessLoadOrderC.lua
+WowlessRepeatLoad:
+  description: Lists files repeatedly. A comment line and two blank lines precede
+    the file entries. Dup.lua is listed three times; Case.lua, Sub/Sep.lua, Dot.lua,
+    Slash.lua, and Sub/Mid.lua are each listed twice under different spellings. Xml.xml
+    loads Dup.lua and Again.lua yet again. First.xml loads Late.lua before the toc
+    lists it.
+  toc:
+  - '# comment'
+  - ''
+  - ''
+  - Again.lua
+  - Dup.lua
+  - Dup.lua
+  - Dup.lua
+  - Case.lua
+  - CASE.lua
+  - Sub/Sep.lua
+  - Sub\Sep.lua
+  - Dot.lua
+  - Sub/../Dot.lua
+  - Xml.xml
+  - First.xml
+  - Late.lua
+  - Slash.lua
+  - ./Slash.lua
+  - Sub/Mid.lua
+  - Sub/./Mid.lua
+WowlessTaintedValue:
+  description: Provides a tainted value to tests.
+  toc:
+  - WowlessTaintedValue.lua
+WowlessXmlOperations:
+  attributes:
+    LoadOnDemand: '1'
+  description: Raises messages as it loads, from its XML elements and from CreateFrame
+    calls with its templates, some nested in OnLoads, to test when each operation
+    reports them. It is LoadOnDemand, so a test can load it.
+  toc:
+  - x.xml
+  - lua.lua
