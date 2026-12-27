@@ -661,22 +661,21 @@ return function(
       LoadFile(ctx.addonName, ctx.addonEnv, ctx.addonRoot, ctx.useSecureEnv, ctx.taint, ctx.dir, v, ctx.addonRoot)
     elseif attr.impl.scope then
       return { [attr.impl.scope] = v }
-    elseif attr.impl.method then
-      local fn = assert(obj[attr.impl.method], attr.impl.method)
-      if type(v) == 'table' then -- stringlist
-        fn(obj, unpack(v))
-      else
-        fn(obj, v)
-      end
-    elseif attr.impl.field then
-      obj[attr.impl.field] = v
     else
       error('invalid attribute impl for ' .. attr.name)
     end
   end
 
+  -- method= and field= attributes are applied by generated code, before
+  -- the rest.
+  local generatedattrs = xmlcode.attrs
+
   local function processAttrs(ctx, e, obj, phase)
     local objty = obj.type
+    local gen = generatedattrs[objty] and generatedattrs[objty][phase]
+    if gen then
+      gen(obj, e.attr)
+    end
     local attrs = xmlimpls[objty].attrs
     for k, v in pairs(e.attr) do
       local attr = attrs[k]
@@ -838,6 +837,10 @@ return function(
         end
       elseif impl == 'transparent' or impl == 'loadstring' then
         local ctxmix = mixin({}, ctx)
+        local gen = generatedattrs[e.type]
+        if gen then
+          gen.middle(parent, e.attr)
+        end
         for k, v in pairs(e.attr) do
           local attr = xmlimpls[e.type].attrs[k]
           if attr then

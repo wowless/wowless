@@ -369,7 +369,8 @@ local xmlimpls = (function()
     end
     local aimpls = {}
     for n, a in pairs(attrs) do
-      if a.impl then
+      -- tools/xmlcode.lua generates code for method= and field= impls.
+      if a.impl and not (type(a.impl) == 'table' and (a.impl.method or a.impl.field)) then
         aimpls[n] = {
           impl = a.impl,
           name = n,
