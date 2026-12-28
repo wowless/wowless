@@ -100,6 +100,22 @@ LUA_API int lua_checkstack(lua_State *L, int size) {
   return res;
 }
 
+/*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
+ * Makes room for size more values, like lua_checkstack, but without its limit
+ * of LUAI_MAXCSTACK values per C function. For engine calls that copy their
+ * arguments, which the client allows to be larger than that.
+ */
+LUA_API void lua_growstack(lua_State *L, int size) {
+  lua_lock(L);
+  luaD_checkstack(L, size);
+  if (L->ci->top < L->top + size) {
+    L->ci->top = L->top + size;
+  }
+  lua_unlock(L);
+}
+
 LUA_API void lua_xmove(lua_State *from, lua_State *to, int n) {
   int i;
   if (from == to) {

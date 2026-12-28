@@ -297,6 +297,76 @@ static void test_taintstackfrom(void) {
   }
 }
 
+/* Pushes the numbers from 1 to n. */
+static void pushrange(lua_State *L, int n) {
+  lua_growstack(L, n);
+  for (int i = 1; i <= n; ++i) {
+    lua_pushinteger(L, i);
+  }
+}
+
+static int isrange(lua_State *L, int n) {
+  if (lua_gettop(L) != n) {
+    return 0;
+  }
+  for (int i = 1; i <= n; ++i) {
+    if (lua_tointeger(L, i) != i) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+/* Upvalues: a table to count good calls in, expected arguments, results. */
+static int f_manyvalues(lua_State *L) {
+  int nresults = (int)lua_tointeger(L, lua_upvalueindex(3));
+  if (isrange(L, (int)lua_tointeger(L, lua_upvalueindex(2)))) {
+    lua_pushinteger(L, (int)lua_objlen(L, lua_upvalueindex(1)) + 1);
+    lua_pushboolean(L, 1);
+    lua_rawset(L, lua_upvalueindex(1));
+  }
+  pushrange(L, nresults);
+  return nresults;
+}
+
+/*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
+ * Upstream's hooks write past the end of the stack when their values don't fit
+ * in LUAI_MAXCSTACK. The client's pass every value on.
+ */
+static void test_securehook_many_values(void) {
+  static const struct {
+    int nargs;
+    int nresults;
+  } cases[] = {
+      {4000,  0    },
+      {5000,  7990 },
+      {20000, 20000},
+  };
+  for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
+    lua_State *L = luatest_newstate();
+    lua_newtable(L);
+    lua_setglobal(L, "calls");
+    for (int hook = 0; hook <= 1; ++hook) {
+      lua_getglobal(L, "calls");
+      lua_pushinteger(L, cases[i].nargs);
+      lua_pushinteger(L, hook ? 0 : cases[i].nresults);
+      lua_pushcclosure(L, f_manyvalues, 3);
+    }
+    luaL_createsecurehook(L);
+    pushrange(L, cases[i].nargs);
+    TEST_CHECK((lua_pcall(L, cases[i].nargs, LUA_MULTRET, 0) == LUA_OK));
+    TEST_CHECK((isrange(L, cases[i].nresults)));
+    TEST_MSG("case %d: %d results", (int)i, lua_gettop(L));
+    lua_settop(L, 0);
+    lua_getglobal(L, "calls");
+    TEST_CHECK((lua_objlen(L, 1) == 2));
+    TEST_MSG("case %d: %d good calls", (int)i, (int)lua_objlen(L, 1));
+    lua_close(L);
+  }
+}
+
 static int f_freezetable(lua_State *L) {
   lua_freezetable(L, 1);
   return 0;
@@ -754,6 +824,8 @@ TEST_LIST = {
     {"taint: hooksecurefunc calls functions with their own taint",
      test_taint_hooksecurefunc                                                                        },
     {"lua_taintstackfrom",                                                  test_taintstackfrom       },
+    {"hooks: every argument and result is passed on",
+     test_securehook_many_values                                                                      },
     {"scripted test cases",                                                 test_scriptcases          },
     {"coroutine script tests",                                              test_coroutinescriptcases },
     /* clang-format off */
