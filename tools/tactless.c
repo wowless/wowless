@@ -21,13 +21,17 @@ static int tactcall(lua_State *L) {
   lua_Number fdid = lua_tonumber(L, 2);
   unsigned char *s;
   size_t size;
+  int status;
   if (fdid) {
-    s = tactless_get_fdid(*u, fdid, &size);
+    status = tactless_get_fdid(*u, fdid, &s, &size);
   } else {
-    s = tactless_get_name(*u, luaL_checkstring(L, 2), &size);
+    status = tactless_get_name(*u, luaL_checkstring(L, 2), &s, &size);
   }
-  if (!s) {
+  if (status == 0) {
     return 0;
+  }
+  if (status != 1) {
+    return luaL_error(L, "tactless: failed to fetch %s", lua_tostring(L, 2));
   }
   lua_pushlstring(L, s, size);
   free(s);
