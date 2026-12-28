@@ -499,6 +499,7 @@ foreach(product ${products})
 endforeach()
 
 lua2c(toolsenum tools.enum=${CMAKE_CURRENT_SOURCE_DIR}/tools/enum.lua)
+lua2c(toolsxmlcode tools.xmlcode=${CMAKE_CURRENT_SOURCE_DIR}/tools/xmlcode.lua)
 lua2c(toolsxmlcontainment
       tools.xmlcontainment=${CMAKE_CURRENT_SOURCE_DIR}/tools/xmlcontainment.lua)
 
@@ -509,6 +510,7 @@ add_lua_executable(
   penlight
   toolsenum
   toolsutil
+  toolsxmlcode
   wowlessutil
   wowlessxmlutil
   wowlessyaml)
@@ -516,15 +518,21 @@ add_lua_executable(
 foreach(product ${products})
   add_custom_command(
     OUTPUT stamp/${product}.txt
-    BYPRODUCTS runtime/${product}.lua generated/${product}_stubs.c
+    BYPRODUCTS runtime/${product}.lua runtime/${product}_xmlcode.lua
+               generated/${product}_stubs.c
     COMMAND
       prep ${product} --sqls ${CMAKE_CURRENT_BINARY_DIR}/runtime/sqls.yaml
       --output ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}.lua --coutput
-      ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}_stubs.c
+      ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}_stubs.c --xmlcode
+      ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}_xmlcode.lua
     COMMAND
       ${CMAKE_COMMAND} -E copy_if_different
       ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}.lua
       ${CMAKE_CURRENT_BINARY_DIR}/runtime/${product}.lua
+    COMMAND
+      ${CMAKE_COMMAND} -E copy_if_different
+      ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}_xmlcode.lua
+      ${CMAKE_CURRENT_BINARY_DIR}/runtime/${product}_xmlcode.lua
     COMMAND ${CMAKE_COMMAND} -E touch
             ${CMAKE_CURRENT_BINARY_DIR}/stamp/${product}.txt
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -532,9 +540,10 @@ foreach(product ${products})
     DEPENDS prep runtime/sqls.yaml)
   add_custom_target(datalua_${product}_lua DEPENDS stamp/${product}.txt)
   add_dependencies(datalua_${product}_lua stamp_sqls)
-  lua2c(datalua_${product}
-        build.products.${product}.data=runtime/${product}.lua
-        build.products.${product}.stubs=c)
+  lua2c(
+    datalua_${product} build.products.${product}.data=runtime/${product}.lua
+    build.products.${product}.stubs=c
+    build.products.${product}.xmlcode=runtime/${product}_xmlcode.lua)
   target_sources(
     datalua_${product}
     PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated/${product}_stubs.c)
@@ -884,6 +893,7 @@ lua2c(
   wowless.modules.visibility=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/visibility.lua
   wowless.modules.warningqueue=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/warningqueue.lua
   wowless.modules.xml=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/xml.lua
+  wowless.modules.xmlcode=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/xmlcode.lua
   wowless.modules.xmleval=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/xmleval.lua
   wowless.profiler=${CMAKE_CURRENT_SOURCE_DIR}/wowless/profiler.lua
   wowless.runner=${CMAKE_CURRENT_SOURCE_DIR}/wowless/runner.lua
@@ -997,6 +1007,7 @@ add_lua_executable(
   runtimeproducts
   toolsenum
   toolstedit
+  toolsxmlcode
   toolsxmlcontainment
   tsort
   wowapischema
@@ -1084,6 +1095,7 @@ set(specs
     spec/tools/enum_spec.lua
     spec/tools/prettywrite_spec.lua
     spec/tools/tedit_spec.lua
+    spec/tools/xmlcode_spec.lua
     spec/tools/xmlcontainment_spec.lua
     spec/wowapi/schema_spec.lua
     spec/wowapi/yaml_spec.lua

@@ -558,6 +558,7 @@ ForbiddenAspects:
   contents:
     tags:
       ForbiddenAspect:
+  impl: ignore
 Frame:
   attributes:
     clampedtoscreen:
@@ -910,6 +911,7 @@ ModifiedClick:
       type: string
     default:
       type: string
+  impl: ignore
 MovieFrame:
   extends: Frame
   impl:

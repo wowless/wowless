@@ -874,6 +874,7 @@ ModifiedClick:
       type: string
     default:
       type: string
+  impl: ignore
 MovieFrame:
   extends: Frame
   impl:
