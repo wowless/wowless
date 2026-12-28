@@ -660,7 +660,17 @@ return function(
     if attr.impl == 'internal' then
       xmlattrlang[attr.name](ctx, obj, v)
     elseif attr.impl == 'loadfile' then
-      LoadFile(ctx.addonName, ctx.addonEnv, ctx.addonRoot, ctx.useSecureEnv, ctx.taint, ctx.dir, v, ctx.addonRoot)
+      LoadFile(
+        ctx.addonName,
+        ctx.addonEnv,
+        ctx.addonRoot,
+        ctx.useSecureEnv,
+        ctx.taint,
+        ctx.dir,
+        v,
+        ctx.addonRoot,
+        ctx.scriptsOnly
+      )
     elseif attr.impl.scope then
       return { [attr.impl.scope] = v }
     elseif attr.impl.method then
@@ -906,7 +916,9 @@ return function(
     end
   end
 
-  local function loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, filename, xmlstr)
+  -- With scriptsOnly, the file has already been loaded normally: evaluate only
+  -- its top-level Script and Include elements, and do not repeat its messages.
+  local function loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, filename, xmlstr, scriptsOnly)
     local dir = filename:match('^(.*)/') or ''
     security.CallSafely(function()
       local ctx = {
@@ -917,11 +929,20 @@ return function(
         filename = filename,
         ignoreVirtual = false,
         intrinsic = false,
+        scriptsOnly = scriptsOnly,
         taint = taint,
         useAddonEnv = false,
         useSecureEnv = useSecureEnv,
       }
       local root, warnings, messages = parseXml(xmlstr)
+      if scriptsOnly then
+        for _, kid in ipairs(root.kids) do
+          if kid.type == 'script' or kid.type == 'include' then
+            loadElement(ctx, kid)
+          end
+        end
+        return
+      end
       if loglevel >= 3 then
         for _, warning in ipairs(warnings) do
           log(3, filename .. ': ' .. warning)
@@ -936,7 +957,7 @@ return function(
 
   -- Loads the file at relpath relative to the vpath base, falling back to
   -- fallbackbase if there is none there.
-  function LoadFile(addonName, addonEnv, addonRoot, useSecureEnv, taint, base, relpath, fallbackbase)
+  function LoadFile(addonName, addonEnv, addonRoot, useSecureEnv, taint, base, relpath, fallbackbase, scriptsOnly)
     security.CallSafely(function()
       local content, vpath = vfs.Read(base, relpath)
       if not content and fallbackbase then
@@ -949,7 +970,7 @@ return function(
       elseif not content then
         log(1, 'skipping missing file %s', vpath) -- issue #923
       elseif ext == '.xml' then
-        loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, vpath, content)
+        loadXml(addonName, addonEnv, addonRoot, useSecureEnv, taint, vpath, content, scriptsOnly)
       else
         local fn, err = compile('@' .. vpath, content, useSecureEnv, taint)
         if not fn then

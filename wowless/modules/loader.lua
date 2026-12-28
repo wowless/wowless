@@ -12,11 +12,21 @@ return function(addons, datalua, envmodule, events, loadercfg, log, vfs, xmleval
 
   -- Loads a file named by a path relative to the addon's directory, as
   -- written in its toc.
-  local function forAddon(addon, addonEnv, useSecureEnv)
+  local function forAddon(addon, addonEnv, useSecureEnv, scriptsOnly)
     -- Unsigned addon code loads tainted with the addon's name.
     local taint = not addon.signed and addon.name or nil
     return function(relpath)
-      return xmleval.LoadFile(addon.name, addonEnv, addon.dir, useSecureEnv, taint, addon.dir, relpath)
+      return xmleval.LoadFile(
+        addon.name,
+        addonEnv,
+        addon.dir,
+        useSecureEnv,
+        taint,
+        addon.dir,
+        relpath,
+        nil,
+        scriptsOnly
+      )
     end
   end
 
@@ -247,7 +257,7 @@ return function(addons, datalua, envmodule, events, loadercfg, log, vfs, xmleval
     end
     local kindstr = forceSecure and ' (secure dependency)' or useSecureEnv and ' (secure)' or ''
     log(1, 'loading addon files for %s%s', addonName, kindstr)
-    local loadAddonFile = forAddon(addon, addon.env, useSecureEnv)
+    local loadAddonFile = forAddon(addon, addon.env, useSecureEnv, forceSecure)
     local firstlines = {}
     for _, file in ipairs(addon.files) do
       -- Separators and .. segments are normalized; case is not.
@@ -262,15 +272,13 @@ return function(addons, datalua, envmodule, events, loadercfg, log, vfs, xmleval
           ('Duplicate File Load Detected. [%s] first loaded at [UnknownFile:%d]'):format(fname, firstline)
         )
       end
-      if forceSecure and file.name:lower():sub(-4) == '.xml' then
-        log(1, 'skipping insecure xml %s during forceSecure', file.name)
-      elseif useSecureEnv and file.AllowLoadEnvironment == 'global' then
+      if useSecureEnv and file.AllowLoadEnvironment == 'global' then
         log(1, 'skipping %s because LoadEnvironment="secure" and AllowLoadEnvironment="global"', file.name)
       elseif addon.bootstrapped and file.Bootstrap then
         log(1, 'skipping %s because it was bootstrapped', file.name)
       elseif useSecureEnv and file.LoadIntoEnvironment == 'global' then
         log(1, 'loading secure %s in global env', file.name)
-        forAddon(addon, addon.env, false)(file.name)
+        forAddon(addon, addon.env, false, forceSecure)(file.name)
       elseif not useSecureEnv and file.LoadIntoEnvironment == 'secure' then
         log(1, 'loading insecure %s in secureenv', file.name)
         forAddon(addon, addon.env, true)(file.name)
@@ -279,7 +287,7 @@ return function(addons, datalua, envmodule, events, loadercfg, log, vfs, xmleval
       end
     end
     if addon.bindings then
-      loadAddonFile(addon.bindings)
+      forAddon(addon, addon.env, useSecureEnv)(addon.bindings)
       SendEvent('UPDATE_BINDINGS')
     end
     xmleval.LoadSavedVariables(
