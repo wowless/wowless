@@ -997,6 +997,7 @@ add_lua_executable(
   runtimeproducts
   toolsenum
   toolstedit
+  toolsutil
   toolsxmlcontainment
   tsort
   wowapischema
@@ -1084,6 +1085,7 @@ set(specs
     spec/tools/enum_spec.lua
     spec/tools/prettywrite_spec.lua
     spec/tools/tedit_spec.lua
+    spec/tools/util_spec.lua
     spec/tools/xmlcontainment_spec.lua
     spec/wowapi/schema_spec.lua
     spec/wowapi/yaml_spec.lua
