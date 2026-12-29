@@ -21,10 +21,8 @@ AbsValue:
 Actor:
   attributes:
     mixin:
-      after:
-        name:
-      before:
-        rest:
+      after: name
+      before: rest
       impl: internal
       type: stringlist
     name:
@@ -113,10 +111,8 @@ AnimationGroup:
         stringenum: LoopType
       warnsoninvalid: true
     mixin:
-      after:
-        name:
-      before:
-        rest:
+      after: name
+      before: rest
       impl: internal
       type: stringlist
     name:
@@ -217,10 +213,11 @@ Button:
       type: stringlist
     text:
       after:
-        ButtonText:
-        Frames:
-        HighlightTexture:
-        Layers:
+        tags:
+          ButtonText:
+          Frames:
+          HighlightTexture:
+          Layers:
       impl:
         method: SetText
       type: string
@@ -244,8 +241,7 @@ ButtonFont:
   sealed: true
   virtual: true
 ButtonText:
-  after:
-    rest:
+  after: rest
   extends: FontString
   impl:
     call:
@@ -604,8 +600,7 @@ Frame:
         field: movable
       type: boolean
     parent:
-      before:
-        name:
+      before: name
       impl: internal
       type: string
     propagatehyperlinkstoparent:
@@ -619,8 +614,7 @@ Frame:
         field: resizable
       type: boolean
     securemixin:
-      before:
-        scripts:
+      before: scripts
       impl: internal
       type: stringlist
     toplevel:
@@ -641,8 +635,7 @@ Frame:
   impl:
     uiobject: Frame
 Frames:
-  after:
-    rest:
+  after: rest
   contents:
     tags:
       Frame:
@@ -669,8 +662,7 @@ HighlightFont:
       parentmethod: SetHighlightFontObject
       parenttype: Button
 HighlightTexture:
-  after:
-    rest:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -713,8 +705,7 @@ KeyValue:
       required: true
       type: string
 KeyValues:
-  before:
-    scripts:
+  before: scripts
   contents:
     tags:
       KeyValue:
@@ -737,8 +728,7 @@ Layer:
       Texture:
   impl: transparent
 Layers:
-  after:
-    rest:
+  after: rest
   contents:
     tags:
       Layer:
@@ -763,10 +753,8 @@ LayoutFrame:
     inherits:
       type: stringlist
     mixin:
-      after:
-        name:
-      before:
-        rest:
+      after: name
+      before: rest
       impl: internal
       type: stringlist
     name:
@@ -1375,8 +1363,7 @@ Script:
   contents: text
   impl: loadstring
 Scripts:
-  before:
-    scripts:
+  before: scripts
   contents:
     tags:
       ScriptType:

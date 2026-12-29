@@ -5,11 +5,10 @@
 --   name     resolve $parent in the object's name and assign its global
 --   scripts  attach the handlers that <Scripts> compiled
 --
--- Attributes and tags in xml.yaml say with before and after which steps, on
--- any of the elements, they have to precede or follow. They name name, scripts,
--- a tag, or rest, which is every step not itself declared, directly or through
--- others, to be on the other side of it.
-local builtins = { name = true, rest = true, scripts = true }
+-- Attributes and tags in xml.yaml say with before and after which step, or
+-- which tags, on any of the elements, they have to precede or follow. rest is
+-- every step not itself declared, directly or through others, to be on the
+-- other side of it.
 
 -- Turns the declarations in a product's xml.yaml into a rank for each step
 -- that has or is named in one, and for rest. Attributes are written
@@ -22,7 +21,7 @@ local function ranks(tree)
     befores[step] = befores[step] or {}
     afters[step] = afters[step] or {}
   end
-  for step in pairs(builtins) do
+  for _, step in ipairs({ 'name', 'rest', 'scripts' }) do
     add(step)
   end
   local function edge(a, b)
@@ -32,13 +31,15 @@ local function ranks(tree)
     afters[a][b] = true
   end
   local function declare(step, decl)
-    for other in pairs(decl.after or {}) do
-      assert(builtins[other] or tree[other], step .. ' is after unknown step ' .. other)
-      edge(other, step)
+    if type(decl.after) == 'table' then
+      for tag in pairs(decl.after.tags) do
+        edge(tag, step)
+      end
+    elseif decl.after then
+      edge(decl.after, step)
     end
-    for other in pairs(decl.before or {}) do
-      assert(builtins[other] or tree[other], step .. ' is before unknown step ' .. other)
-      edge(step, other)
+    if decl.before then
+      edge(step, decl.before)
     end
   end
   for tag, v in pairs(tree) do

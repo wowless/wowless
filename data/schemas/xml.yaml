@@ -4,7 +4,8 @@ type:
     fields:
       after:
         type:
-          setof: string
+          taggedunion:
+            rest: tag
       attributes:
         type:
           mapof:
@@ -13,10 +14,18 @@ type:
               record:
                 after:
                   type:
-                    setof: string
+                    taggedunion:
+                      name: tag
+                      tags:
+                        setof:
+                          ref:
+                            schema: xml
                 before:
                   type:
-                    setof: string
+                    taggedunion:
+                      name: tag
+                      rest: tag
+                      scripts: tag
                 impl:
                   type:
                     taggedunion:
@@ -45,7 +54,8 @@ type:
                   type: flag
       before:
         type:
-          setof: string
+          taggedunion:
+            scripts: tag
       containmentwarnings:
         type: flag
       contents:
