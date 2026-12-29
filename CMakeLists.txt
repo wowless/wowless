@@ -501,10 +501,13 @@ endforeach()
 lua2c(toolsenum tools.enum=${CMAKE_CURRENT_SOURCE_DIR}/tools/enum.lua)
 lua2c(toolsxmlcontainment
       tools.xmlcontainment=${CMAKE_CURRENT_SOURCE_DIR}/tools/xmlcontainment.lua)
+lua2c(toolsxmlorder
+      tools.xmlorder=${CMAKE_CURRENT_SOURCE_DIR}/tools/xmlorder.lua)
 
 add_lua_executable(
   prep
   ${CMAKE_CURRENT_SOURCE_DIR}/tools/prep.lua
+  toolsxmlorder
   argparse
   penlight
   toolsenum
@@ -987,6 +990,7 @@ add_dependencies(pngs ${outdeps})
 add_lua_executable(
   runtests
   ${CMAKE_CURRENT_SOURCE_DIR}/tools/runtests.lua
+  toolsxmlorder
   argparse
   ${dataluas}
   date
@@ -1087,6 +1091,7 @@ set(specs
     spec/tools/tedit_spec.lua
     spec/tools/util_spec.lua
     spec/tools/xmlcontainment_spec.lua
+    spec/tools/xmlorder_spec.lua
     spec/wowapi/schema_spec.lua
     spec/wowapi/yaml_spec.lua
     spec/wowless/addon_spec.lua
