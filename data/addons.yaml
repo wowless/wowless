@@ -160,6 +160,15 @@ WowlessSuppressLocalTable:
   - toc.lua
   - x.xml
   - y.xml
+WowlessSuppressLocalTableMixin:
+  attributes:
+    LoadOnDemand: '1'
+    SuppressLocalTableRef: '1'
+  description: Uses Mixins with source="local". It is separate from WowlessSuppressLocalTable
+    because only some products have the Mixin element.
+  toc:
+  - lua.lua
+  - x.xml
 WowlessTaintedValue:
   description: Provides a tainted value to tests.
   toc:

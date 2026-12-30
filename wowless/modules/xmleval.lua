@@ -538,6 +538,15 @@ return function(
             end)
           end
         end
+      elseif e.attr.source == 'local' then
+        assert(not e.attr.targetpartition, 'unsupported: mixin source local with a target partition')
+        assert(ctx.addonEnv, 'unsupported: mixin source local without a local table')
+        local m = ctx.addonEnv[e.attr.key]
+        if m == nil then
+          reportBadMixin(parent, e.attr.key)
+        else
+          mixin(parent.luarep, m)
+        end
       else
         error('unexpected mixin source ' .. e.attr.source)
       end

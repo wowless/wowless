@@ -1,0 +1,15 @@
+<Ui>
+  <Frame name="WowlessSuppressLocalTableMixinA">
+    <Mixins>
+      <Mixin key="WowlessSuppressLocalTableMixinGlobal" source="local"/>
+    </Mixins>
+    <Scripts>
+      <OnLoad>self.loaded = true</OnLoad>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessSuppressLocalTableMixinB">
+    <Mixins>
+      <Mixin key="WowlessSuppressLocalTableMixinLocal" source="local"/>
+    </Mixins>
+  </Frame>
+</Ui>

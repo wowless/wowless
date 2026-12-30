@@ -578,6 +578,33 @@ G.asynctests = {
       end)
     end)
   end,
+  ['Mixin source local'] = function(done)
+    if not _G.WowlessData.Xml.Mixin then
+      done(function() end)
+      return
+    end
+    local loaded = _G.C_AddOns.LoadAddOn('WowlessSuppressLocalTableMixin')
+    G.ExpectRuntimeError('WowlessSuppressLocalTableMixinA: Has bad mixin: WowlessSuppressLocalTableMixinGlobal')
+    _G.C_Timer.After(0, function()
+      done(function()
+        local frame = _G.WowlessSuppressLocalTableMixinA
+        return {
+          globalmixin = function()
+            assertEquals(nil, frame.cow)
+          end,
+          loaded = function()
+            assertEquals(true, loaded)
+          end,
+          localmixin = function()
+            assertEquals('local', _G.WowlessSuppressLocalTableMixinB.cow)
+          end,
+          onload = function()
+            assertEquals(true, frame.loaded)
+          end,
+        }
+      end)
+    end)
+  end,
   ['heartbeat clears region dirty bits'] = function(done)
     local f = CreateFrame('Frame')
     f:SetSize(100, 100)
