@@ -511,6 +511,7 @@ G.asynctests = {
   end,
   ['SuppressLocalTableRef does nothing in an insecure addon'] = function(done)
     local loaded = _G.C_AddOns.LoadAddOn('WowlessSuppressLocalTable')
+    G.ExpectRuntimeError('WowlessSuppressLocalTableScopedGlobal: Has bad mixin: WowlessSuppressLocalTableGlobal')
     _G.C_Timer.After(0, function()
       done(function()
         local name = 'WowlessSuppressLocalTable'
@@ -547,8 +548,14 @@ G.asynctests = {
           scopedfunction = function()
             G.check1(name, scoped:GetScript('OnShow')())
           end,
+          scopedglobalmixin = function()
+            assertEquals(nil, _G.WowlessSuppressLocalTableScopedGlobal.cow)
+          end,
           scopedinlineargs = function()
             G.check0(unpack(args.scopedinline, 1, args.scopedinline.n))
+          end,
+          scopedlocalmixin = function()
+            assertEquals('local', _G.WowlessSuppressLocalTableScopedLocal.cow)
           end,
           scopedscriptargs = function()
             G.check2(name, env, unpack(args.scopedscript, 1, args.scopedscript.n))

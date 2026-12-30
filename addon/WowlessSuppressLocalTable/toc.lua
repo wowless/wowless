@@ -11,3 +11,5 @@ end
 env.WowlessSuppressLocalTableFunction = function()
   return name
 end
+_G.WowlessSuppressLocalTableGlobal = { cow = 'global' }
+env.WowlessSuppressLocalTableLocal = { cow = 'local' }

@@ -16,5 +16,7 @@
         <OnShow function="WowlessSuppressLocalTableFunction"/>
       </Scripts>
     </Frame>
+    <Frame name="WowlessSuppressLocalTableScopedGlobal" mixin="WowlessSuppressLocalTableGlobal"/>
+    <Frame name="WowlessSuppressLocalTableScopedLocal" mixin="WowlessSuppressLocalTableLocal"/>
   </ScopedModifier>
 </Ui>

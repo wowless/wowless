@@ -79,6 +79,11 @@ return function(
     reportOperationError(QueueLuaError, msg)
   end
 
+  -- The client reports a missing mixin and carries on.
+  local function reportBadMixin(obj, key)
+    QueueOperationError(('%s: Has bad mixin: %s'):format(uiobjects.GetDebugName(obj), key))
+  end
+
   local brokenScript = scripts.brokenScript
   local parseXml = xml
   local securemixins = {}
@@ -611,7 +616,11 @@ return function(
     mixin = function(ctx, obj, value)
       local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
       for _, m in ipairs(value) do
-        mixin(obj.luarep, env[m])
+        if env[m] == nil then
+          reportBadMixin(obj, m)
+        else
+          mixin(obj.luarep, env[m])
+        end
       end
     end,
     parentarray = function(_, obj, value)
