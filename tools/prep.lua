@@ -356,25 +356,24 @@ do
 end
 
 local xmlraw = parseYaml('data/products/' .. product .. '/xml.yaml')
+local xmlranks = require('tools.xmlorder').ranks(xmlraw)
 local xmlimpls = (function()
   local tree = xmlraw
   local newtree = {}
   for k, v in pairs(tree) do
-    local attrs = Mixin({}, v.attributes or {})
-    local t = v
-    while t.extends do
-      t = tree[t.extends]
-      Mixin(attrs, t.attributes or {})
-    end
     local aimpls = {}
-    for n, a in pairs(attrs) do
-      if a.impl then
-        aimpls[n] = {
-          impl = a.impl,
-          name = n,
-          phase = a.phase or 'middle',
-        }
+    local t = k
+    while t do
+      for n, a in pairs(tree[t].attributes or {}) do
+        if a.impl then
+          aimpls[n] = {
+            impl = a.impl,
+            name = n,
+            rank = xmlranks[t .. '.' .. n] or xmlranks.rest,
+          }
+        end
       end
+      t = tree[t].extends
     end
     local tag = v.impl
     if type(tag) == 'table' and tag.call and tag.call.argument == 'self' then
@@ -386,7 +385,7 @@ local xmlimpls = (function()
     end
     newtree[k:lower()] = {
       attrs = aimpls,
-      phase = v.phase or 'middle',
+      rank = xmlranks[k] or xmlranks.rest,
       tag = tag,
     }
   end
@@ -536,6 +535,10 @@ local data = {
   uiobjects = uiobjects,
   xmlflat = xmlflat,
   xmlimpls = xmlimpls,
+  xmlranks = {
+    last = math.max(unpack(require('pl.tablex').values(xmlranks))),
+    scripts = xmlranks.scripts,
+  },
 }
 
 local function cstring(s)

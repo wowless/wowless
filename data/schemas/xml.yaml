@@ -2,12 +2,28 @@ name: xml
 type:
   hierarchy:
     fields:
+      after:
+        type:
+          taggedunion:
+            rest: tag
       attributes:
         type:
           mapof:
             key: string
             value:
               record:
+                after:
+                  type:
+                    taggedunion:
+                      tags:
+                        setof:
+                          ref:
+                            schema: xml
+                before:
+                  type:
+                    taggedunion:
+                      rest: tag
+                      scripts: tag
                 impl:
                   type:
                     taggedunion:
@@ -16,11 +32,6 @@ type:
                       loadfile: tag
                       method: string
                       scope: string
-                phase:
-                  type:
-                    taggedunion:
-                      early: tag
-                      late: tag
                 required:
                   type: flag
                 type:
@@ -39,6 +50,10 @@ type:
                       stringlist: tag
                 warnsoninvalid:
                   type: flag
+      before:
+        type:
+          taggedunion:
+            scripts: tag
       containmentwarnings:
         type: flag
       contents:
@@ -82,10 +97,6 @@ type:
               ref:
                 schema: uiobjects
             unknowntype: tag
-      phase:
-        type:
-          taggedunion:
-            late: tag
       root:
         type: flag
       sealed:

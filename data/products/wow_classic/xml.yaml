@@ -21,8 +21,8 @@ AbsValue:
 Actor:
   attributes:
     mixin:
+      before: rest
       impl: internal
-      phase: early
       type: stringlist
     name:
       type: string
@@ -110,8 +110,8 @@ AnimationGroup:
         stringenum: LoopType
       warnsoninvalid: true
     mixin:
+      before: rest
       impl: internal
-      phase: early
       type: stringlist
     name:
       type: string
@@ -211,9 +211,14 @@ Button:
         method: RegisterForClicks
       type: stringlist
     text:
+      after:
+        tags:
+          ButtonText:
+          Frames:
+          HighlightTexture:
+          Layers:
       impl:
         method: SetText
-      phase: late
       type: string
   contents:
     tags:
@@ -235,13 +240,13 @@ ButtonFont:
   sealed: true
   virtual: true
 ButtonText:
+  after: rest
   extends: FontString
   impl:
     call:
       argument: self
       parentmethod: SetFontString
       parenttype: Button
-  phase: late
   sealed: true
 CheckButton:
   attributes:
@@ -599,8 +604,6 @@ Frame:
         field: movable
       type: boolean
     parent:
-      impl: internal
-      phase: early
       type: string
     propagatehyperlinkstoparent:
       type: boolean
@@ -613,6 +616,7 @@ Frame:
         field: resizable
       type: boolean
     securemixin:
+      before: scripts
       impl: internal
       type: stringlist
     toplevel:
@@ -633,11 +637,11 @@ Frame:
   impl:
     uiobject: Frame
 Frames:
+  after: rest
   contents:
     tags:
       Frame:
   impl: transparent
-  phase: late
 GameTooltip:
   extends: Frame
   impl:
@@ -660,13 +664,13 @@ HighlightFont:
       parentmethod: SetHighlightFontObject
       parenttype: Button
 HighlightTexture:
+  after: rest
   extends: Texture
   impl:
     call:
       argument: self
       parentmethod: SetHighlightTexture
       parenttype: Button
-  phase: late
   sealed: true
 HitRectInsets:
   extends: Insets
@@ -703,6 +707,7 @@ KeyValue:
       required: true
       type: string
 KeyValues:
+  before: scripts
   contents:
     tags:
       KeyValue:
@@ -725,11 +730,11 @@ Layer:
       Texture:
   impl: transparent
 Layers:
+  after: rest
   contents:
     tags:
       Layer:
   impl: transparent
-  phase: late
 LayoutFrame:
   attributes:
     alpha:
@@ -750,8 +755,8 @@ LayoutFrame:
     inherits:
       type: stringlist
     mixin:
+      before: rest
       impl: internal
-      phase: early
       type: stringlist
     name:
       type: string
@@ -1365,6 +1370,7 @@ Script:
   contents: text
   impl: loadstring
 Scripts:
+  before: scripts
   contents:
     tags:
       ScriptType:

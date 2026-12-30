@@ -83,9 +83,9 @@ return function(
   local parseXml = xml
   local securemixins = {}
   local xmlimpls = datalua.xmlimpls
+  local xmlranks = datalua.xmlranks
 
   local ParentSub = uiobjects.ParentSub
-  local SetParent = uiobjects.SetParent
   local DoSetParent = uiobjects.DoSetParent
   local GetDebugName = uiobjects.GetDebugName
   local userdata = uiobjects.userdata
@@ -102,12 +102,41 @@ return function(
     end
   end)()
 
-  -- Assigned below, once the phase functions they run exist; forward-declared
-  -- here since CreateUIObject needs to call them and is defined first.
-  local initEarlyAttrs, initAttrs, initScriptBindings, initKids
+  -- Assigned below; forward-declared here since CreateUIObject needs it.
+  local evalTemplates
+
+  -- Lists template after the templates it inherits.
+  local function addTemplates(list, template)
+    for _, inh in ipairs(template.inherits or {}) do
+      addTemplates(list, templates.GetTemplateOrThrow(inh))
+    end
+    table.insert(list, template)
+  end
+
+  local function flattenTemplates(tmpls)
+    local list = {}
+    for _, template in ipairs(tmpls) do
+      addTemplates(list, template)
+    end
+    return list
+  end
+
+  -- The parent that the last parent= in tmpls names, or else default.
+  local function resolveParent(tmpls, default)
+    for i = #tmpls, 1, -1 do
+      local ctx, value = tmpls[i].ctx, tmpls[i].elem.attr.parent
+      if value then
+        local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
+        local parent = env[value]
+        return parent and uiobjects.UserData(parent)
+      end
+    end
+    return default
+  end
 
   local function CreateUIObject(typename, objnamearg, parent, addonEnv, tmplsarg, id, layer, sublevel)
     local objtype = uiobjecttypes.GetOrThrow(typename)
+    local tmpls = flattenTemplates(tmplsarg or {})
     local regid = nextid()
     local objp = new(regid, objtype.ctype)
     local obj = setmetatable({ [0] = objp }, objtype.sandboxMT)
@@ -118,27 +147,17 @@ return function(
     ud.type = typename
     userdata[regid] = ud
     setmetatable(ud, objtype.hostMT)
-    DoSetParent(ud, parent)
     if InheritsFrom(typename, 'frame') then
+      parent = resolveParent(tmpls, parent)
       frames:insert(ud)
     end
-    local tmpls = {}
-    if tmplsarg then
-      for _, tmpl in ipairs(tmplsarg) do
-        table.insert(tmpls, tmpl)
-      end
-    end
-    for _, template in ipairs(tmpls) do
-      initEarlyAttrs(template, ud)
-    end
+    DoSetParent(ud, parent)
     if (layer or sublevel) and ud.SetDrawLayer then
       ud:SetDrawLayer(layer or ud.layer, sublevel or ud.sublevel)
     end
-    -- Resolved against the object's final parent, since an early `parent=`
-    -- attr (processed above) can reassign it before $parent substitution runs.
     local objname
     if type(objnamearg) == 'string' then
-      objname = ParentSub(objnamearg, ud.parent)
+      objname = ParentSub(objnamearg, parent)
     elseif type(objnamearg) == 'number' then
       objname = tostring(objnamearg)
     end
@@ -154,15 +173,7 @@ return function(
         addonEnv[objname] = obj
       end
     end
-    for _, template in ipairs(tmpls) do
-      initAttrs(template, ud)
-    end
-    for _, template in ipairs(tmpls) do
-      initScriptBindings(template, ud)
-    end
-    for _, template in ipairs(tmpls) do
-      initKids(template, ud)
-    end
+    evalTemplates(tmpls, ud)
     if id then
       ud:SetID(id)
     end
@@ -603,11 +614,6 @@ return function(
         mixin(obj.luarep, env[m])
       end
     end,
-    parent = function(ctx, obj, value)
-      local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
-      local parent = env[value]
-      SetParent(obj, parent and uiobjects.UserData(parent))
-    end,
     parentarray = function(_, obj, value)
       local p = obj.parent
       if p then
@@ -687,17 +693,6 @@ return function(
     end
   end
 
-  local function processAttrs(ctx, e, obj, phase)
-    local objty = obj.type
-    local attrs = xmlimpls[objty].attrs
-    for k, v in pairs(e.attr) do
-      local attr = attrs[k]
-      if attr and phase == attr.phase then
-        processAttr(ctx, attr, obj, v)
-      end
-    end
-  end
-
   local function implUiobjectType(e)
     local entry = xmlimpls[e.type] and xmlimpls[e.type].tag
     return type(entry) == 'table' and entry.uiobject and string.lower(entry.uiobject) or nil
@@ -713,65 +708,76 @@ return function(
     end
   end
 
-  local function processKids(ctx, e, obj, phase)
-    ctx = ctx.ignoreVirtual and ctx or mixin({}, ctx, { ignoreVirtual = true })
-    for _, kid in ipairs(e.kids) do
-      if xmlimpls[string.lower(kid.type)].phase == phase then
-        loadElement(ctx, kid, obj)
-      end
-    end
-  end
-
-  -- A template is data (ctx + elem); these are the shared, stateless
-  -- functions that interpret it against a concrete object at creation time,
-  -- walking the inherits= chain first. Same four function values are used
-  -- by every template, so building a template never allocates a closure.
-  local function makePhaseRunner(phase)
-    local runner
-    runner = function(template, obj)
-      for _, inh in ipairs(template.inherits or {}) do
-        runner(templates.GetTemplateOrThrow(inh), obj)
-      end
-      phase(template.ctx, template.elem, obj)
-    end
-    return runner
-  end
-
-  initEarlyAttrs = makePhaseRunner(function(ctx, e, obj)
-    processAttrs(ctx, e, obj, 'early')
-  end)
-
-  initAttrs = makePhaseRunner(function(ctx, e, obj)
-    processAttrs(ctx, e, obj, 'middle')
-    processKids(ctx, e, obj, 'middle')
-  end)
-
-  -- Runs after every template in the inherits= chain has finished Attrs, so
-  -- method= resolves against fully-composed fields.
-  initScriptBindings = makePhaseRunner(function(ctx, e, obj)
+  local function bindScripts(ctx, e, obj)
     local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
+    for _, script in ipairs(e.kids) do
+      bindScript(script, obj, env, ctx.intrinsic)
+    end
+  end
+
+  -- The steps of evaluating an element against a type of object, by rank and
+  -- then in document order: attributes by name and then children as written.
+  -- A step is either an attribute's xmlimpls entry or a child element.
+  local function getSteps(e, objtype)
+    local steps = {}
+    local function add(rank, step)
+      steps[rank] = steps[rank] or {}
+      table.insert(steps[rank], step)
+    end
+    local attrs = xmlimpls[objtype].attrs
+    local names = {}
+    for k in pairs(e.attr) do
+      if attrs[k] then
+        table.insert(names, k)
+      end
+    end
+    table.sort(names)
+    for _, k in ipairs(names) do
+      add(attrs[k].rank, attrs[k])
+    end
     for _, kid in ipairs(e.kids) do
-      if string.lower(kid.type) == 'scripts' then
-        for _, script in ipairs(kid.kids) do
-          bindScript(script, obj, env, ctx.intrinsic)
+      local kidtype = string.lower(kid.type)
+      add(xmlimpls[kidtype].rank, kid)
+      if kidtype == 'scripts' then
+        add(xmlranks.scripts, kid)
+      end
+    end
+    return steps
+  end
+
+  -- Takes the result of flattenTemplates.
+  function evalTemplates(tmpls, obj)
+    local steps = {}
+    for i, template in ipairs(tmpls) do
+      steps[i] = getSteps(template.elem, obj.type)
+    end
+    for rank = 0, xmlranks.last do
+      for i, template in ipairs(tmpls) do
+        local ctx, e = template.ctx, template.elem
+        for _, step in ipairs(steps[i][rank] or {}) do
+          if step.impl then
+            processAttr(ctx, step, obj, e.attr[step.name])
+          elseif rank == xmlranks.scripts then
+            bindScripts(ctx, step, obj)
+          else
+            local kidctx = ctx.ignoreVirtual and ctx or mixin({}, ctx, { ignoreVirtual = true })
+            loadElement(kidctx, step, obj)
+          end
         end
       end
     end
-  end)
-
-  initKids = makePhaseRunner(function(ctx, e, obj)
-    processKids(ctx, e, obj, 'late')
-    processAttrs(ctx, e, obj, 'late')
-    -- Implicit setpoint hack for fontstrings.
-    if obj:IsObjectType('fontstring') and obj:GetNumPoints() == 0 then
-      -- Conveniently the JustifyHorizontal names match FramePoint.
-      points.SetPointInternal(obj, obj.justifyh, obj.parent, obj.justifyh, 0, 0)
+    if #tmpls > 0 then
+      -- Implicit setpoint hack for fontstrings.
+      if obj:IsObjectType('fontstring') and obj:GetNumPoints() == 0 then
+        -- Conveniently the JustifyHorizontal names match FramePoint.
+        points.SetPointInternal(obj, obj.justifyh, obj.parent, obj.justifyh, 0, 0)
+      end
+      -- Implicit setallpoints hack for textures.
+      if obj:IsObjectType('texture') and obj:GetNumPoints() == 0 then
+        points.SetAllPointsInternal(obj, obj.parent)
+      end
     end
-    -- Implicit setallpoints hack for textures.
-    if obj:IsObjectType('texture') and obj:GetNumPoints() == 0 then
-      points.SetAllPointsInternal(obj, obj.parent)
-    end
-  end)
+  end
 
   function loadElement(ctx, e, parent)
     local ltype = string.lower(e.type)
