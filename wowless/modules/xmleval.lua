@@ -715,13 +715,10 @@ return function(
     end
   end
 
-  -- The steps of evaluating an element against each type of object, by rank
-  -- and then in document order: attributes by name and then children as
-  -- written. Elements are evaluated many times but never change. A step is
-  -- either an attribute's xmlimpls entry or a child element.
-  local elementSteps = setmetatable({}, { __mode = 'k' })
-
-  local function makeSteps(e, objtype)
+  -- The steps of evaluating an element against a type of object, by rank and
+  -- then in document order: attributes by name and then children as written.
+  -- A step is either an attribute's xmlimpls entry or a child element.
+  local function getSteps(e, objtype)
     local steps = {}
     local function add(rank, step)
       steps[rank] = steps[rank] or {}
@@ -748,26 +745,16 @@ return function(
     return steps
   end
 
-  local function getSteps(e, objtype)
-    local bytype = elementSteps[e]
-    if not bytype then
-      bytype = {}
-      elementSteps[e] = bytype
-    end
-    local steps = bytype[objtype]
-    if not steps then
-      steps = makeSteps(e, objtype)
-      bytype[objtype] = steps
-    end
-    return steps
-  end
-
   -- Takes the result of flattenTemplates.
   function evalTemplates(tmpls, obj)
+    local steps = {}
+    for i, template in ipairs(tmpls) do
+      steps[i] = getSteps(template.elem, obj.type)
+    end
     for rank = 0, xmlranks.last do
-      for _, template in ipairs(tmpls) do
+      for i, template in ipairs(tmpls) do
         local ctx, e = template.ctx, template.elem
-        for _, step in ipairs(getSteps(e, obj.type)[rank] or {}) do
+        for _, step in ipairs(steps[i][rank] or {}) do
           if step.impl then
             processAttr(ctx, step, obj, e.attr[step.name])
           elseif rank == xmlranks.scripts then
