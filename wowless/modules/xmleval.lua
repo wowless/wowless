@@ -86,7 +86,6 @@ return function(
   local xmlranks = datalua.xmlranks
 
   local ParentSub = uiobjects.ParentSub
-  local SetParent = uiobjects.SetParent
   local DoSetParent = uiobjects.DoSetParent
   local GetDebugName = uiobjects.GetDebugName
   local userdata = uiobjects.userdata
@@ -106,8 +105,38 @@ return function(
   -- Assigned below; forward-declared here since CreateUIObject needs it.
   local evalTemplates
 
+  -- Lists template after the templates it inherits.
+  local function addTemplates(list, template)
+    for _, inh in ipairs(template.inherits or {}) do
+      addTemplates(list, templates.GetTemplateOrThrow(inh))
+    end
+    table.insert(list, template)
+  end
+
+  local function flattenTemplates(tmpls)
+    local list = {}
+    for _, template in ipairs(tmpls) do
+      addTemplates(list, template)
+    end
+    return list
+  end
+
+  -- The parent that the last parent= in tmpls names, or else default.
+  local function resolveParent(tmpls, default)
+    for i = #tmpls, 1, -1 do
+      local ctx, value = tmpls[i].ctx, tmpls[i].elem.attr.parent
+      if value then
+        local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
+        local parent = env[value]
+        return parent and uiobjects.UserData(parent)
+      end
+    end
+    return default
+  end
+
   local function CreateUIObject(typename, objnamearg, parent, addonEnv, tmplsarg, id, layer, sublevel)
     local objtype = uiobjecttypes.GetOrThrow(typename)
+    local tmpls = flattenTemplates(tmplsarg or {})
     local regid = nextid()
     local objp = new(regid, objtype.ctype)
     local obj = setmetatable({ [0] = objp }, objtype.sandboxMT)
@@ -118,33 +147,33 @@ return function(
     ud.type = typename
     userdata[regid] = ud
     setmetatable(ud, objtype.hostMT)
-    DoSetParent(ud, parent)
     if InheritsFrom(typename, 'frame') then
+      parent = resolveParent(tmpls, parent)
       frames:insert(ud)
     end
+    DoSetParent(ud, parent)
     if (layer or sublevel) and ud.SetDrawLayer then
       ud:SetDrawLayer(layer or ud.layer, sublevel or ud.sublevel)
     end
-    evalTemplates(tmplsarg or {}, ud, function()
-      local objname
-      if type(objnamearg) == 'string' then
-        objname = ParentSub(objnamearg, ud.parent)
-      elseif type(objnamearg) == 'number' then
-        objname = tostring(objnamearg)
+    local objname
+    if type(objnamearg) == 'string' then
+      objname = ParentSub(objnamearg, parent)
+    elseif type(objnamearg) == 'number' then
+      objname = tostring(objnamearg)
+    end
+    log(3, 'creating %s%s', objtype.name, objname and (' named ' .. objname) or '')
+    if objname then
+      ud.name = objname
+      if genv[objname] then
+        log(3, 'overwriting global ' .. objname)
       end
-      log(3, 'creating %s%s', objtype.name, objname and (' named ' .. objname) or '')
-      if objname then
-        ud.name = objname
-        if genv[objname] then
-          log(3, 'overwriting global ' .. objname)
-        end
-        genv[objname] = obj
-        secureenv[objname] = obj
-        if addonEnv then
-          addonEnv[objname] = obj
-        end
+      genv[objname] = obj
+      secureenv[objname] = obj
+      if addonEnv then
+        addonEnv[objname] = obj
       end
-    end)
+    end
+    evalTemplates(tmpls, ud)
     if id then
       ud:SetID(id)
     end
@@ -585,11 +614,6 @@ return function(
         mixin(obj.luarep, env[m])
       end
     end,
-    parent = function(ctx, obj, value)
-      local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
-      local parent = env[value]
-      SetParent(obj, parent and uiobjects.UserData(parent))
-    end,
     parentarray = function(_, obj, value)
       local p = obj.parent
       if p then
@@ -738,24 +762,10 @@ return function(
     return steps
   end
 
-  -- Lists template after the templates it inherits.
-  local function addTemplates(list, template)
-    for _, inh in ipairs(template.inherits or {}) do
-      addTemplates(list, templates.GetTemplateOrThrow(inh))
-    end
-    table.insert(list, template)
-  end
-
-  function evalTemplates(tmpls, obj, setName)
-    local list = {}
-    for _, template in ipairs(tmpls) do
-      addTemplates(list, template)
-    end
+  -- Takes the result of flattenTemplates.
+  function evalTemplates(tmpls, obj)
     for rank = 0, xmlranks.last do
-      if rank == xmlranks.name then
-        setName()
-      end
-      for _, template in ipairs(list) do
+      for _, template in ipairs(tmpls) do
         local ctx, e = template.ctx, template.elem
         for _, step in ipairs(getSteps(e, obj.type)[rank] or {}) do
           if step.impl then

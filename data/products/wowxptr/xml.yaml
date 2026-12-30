@@ -31,7 +31,6 @@ AccessRestrictions:
 Actor:
   attributes:
     mixin:
-      after: name
       before: rest
       impl: internal
       type: stringlist
@@ -121,7 +120,6 @@ AnimationGroup:
         stringenum: LoopType
       warnsoninvalid: true
     mixin:
-      after: name
       before: rest
       impl: internal
       type: stringlist
@@ -626,8 +624,6 @@ Frame:
         field: movable
       type: boolean
     parent:
-      before: name
-      impl: internal
       type: string
     propagatehyperlinkstoparent:
       type: boolean
@@ -781,7 +777,6 @@ LayoutFrame:
     inherits:
       type: stringlist
     mixin:
-      after: name
       before: rest
       impl: internal
       type: stringlist

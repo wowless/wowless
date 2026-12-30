@@ -4,29 +4,29 @@ describe('xmlorder', function()
 
   local cases = {
     ['after a tag'] = {
-      expected = { A = 1, B = 2, name = 0, rest = 0, scripts = 0 },
+      expected = { A = 1, B = 2, rest = 0, scripts = 0 },
       tree = { A = { after = 'rest' }, B = { after = { tags = { A = true } } } },
     },
     ['after rest'] = {
-      expected = { A = 2, B = 0, name = 0, rest = 0, scripts = 1 },
+      expected = { A = 2, B = 0, rest = 0, scripts = 1 },
       tree = { A = { after = 'rest' }, B = { before = 'scripts' } },
     },
     ['attributes are per tag'] = {
-      expected = { ['A.x'] = 1, name = 0, rest = 0, scripts = 0 },
+      expected = { ['A.x'] = 1, rest = 0, scripts = 0 },
       tree = {
         A = { attributes = { x = { after = 'rest', impl = 'internal' } } },
         B = { attributes = { x = { impl = 'internal' } } },
       },
     },
     ['before rest'] = {
-      expected = { ['A.x'] = 1, B = 2, name = 0, rest = 2, scripts = 3 },
+      expected = { ['A.x'] = 0, B = 1, rest = 1, scripts = 2 },
       tree = {
-        A = { attributes = { x = { after = 'name', before = 'rest', impl = 'internal' } } },
+        A = { attributes = { x = { before = 'rest', impl = 'internal' } } },
         B = { before = 'scripts' },
       },
     },
     ['nothing'] = {
-      expected = { name = 0, rest = 0, scripts = 0 },
+      expected = { rest = 0, scripts = 0 },
       tree = { A = {} },
     },
   }
@@ -62,28 +62,25 @@ describe('xmlorder', function()
     it('ranks ' .. product, function()
       local tree = parseYaml('data/products/' .. product .. '/xml.yaml')
       assert.same({
-        -- $parent in the name is the parent that parent= sets.
-        ['Frame.parent'] = 0,
-        name = 1,
         -- Whatever else sets a field wins over a mixin.
-        ['Actor.mixin'] = 2,
-        ['AnimationGroup.mixin'] = 2,
-        ['LayoutFrame.mixin'] = 2,
+        ['Actor.mixin'] = 0,
+        ['AnimationGroup.mixin'] = 0,
+        ['LayoutFrame.mixin'] = 0,
         -- method= handlers are looked up in the object's final fields.
-        ['Frame.securemixin'] = 3,
-        KeyValues = 3,
-        Mixins = tree.Mixins and 3,
-        Scripts = 3,
-        rest = 3,
-        scripts = 4,
+        ['Frame.securemixin'] = 1,
+        KeyValues = 1,
+        Mixins = tree.Mixins and 1,
+        Scripts = 1,
+        rest = 1,
+        scripts = 2,
         -- Children's scripts can see everything about their parent...
-        ButtonText = 5,
-        Frames = 5,
+        ButtonText = 3,
+        Frames = 3,
         -- FrameXML anchors these to regions from <Layers> with relativeKey.
-        HighlightTexture = 5,
-        Layers = 5,
+        HighlightTexture = 3,
+        Layers = 3,
         -- ...except its text.
-        ['Button.text'] = 6,
+        ['Button.text'] = 4,
       }, ranks(tree))
     end)
   end

@@ -537,7 +537,6 @@ local data = {
   xmlimpls = xmlimpls,
   xmlranks = {
     last = math.max(unpack(require('pl.tablex').values(xmlranks))),
-    name = xmlranks.name,
     scripts = xmlranks.scripts,
   },
 }

@@ -1,9 +1,7 @@
 -- Creating an object from XML elements, its own and those of the templates it
--- inherits, takes a number of steps: each attribute with an impl, each child
--- element, and
---
---   name     resolve $parent in the object's name and assign its global
---   scripts  attach the handlers that <Scripts> compiled
+-- inherits, takes a number of steps once it has its parent and name: each
+-- attribute with an impl, each child element, and scripts, which attaches the
+-- handlers that <Scripts> compiled.
 --
 -- Attributes and tags in xml.yaml say with before and after which step, or
 -- which tags, on any of the elements, they have to precede or follow. rest is
@@ -21,7 +19,7 @@ local function ranks(tree)
     befores[step] = befores[step] or {}
     afters[step] = afters[step] or {}
   end
-  for _, step in ipairs({ 'name', 'rest', 'scripts' }) do
+  for _, step in ipairs({ 'rest', 'scripts' }) do
     add(step)
   end
   local function edge(a, b)

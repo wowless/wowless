@@ -15,7 +15,6 @@ type:
                 after:
                   type:
                     taggedunion:
-                      name: tag
                       tags:
                         setof:
                           ref:
@@ -23,7 +22,6 @@ type:
                 before:
                   type:
                     taggedunion:
-                      name: tag
                       rest: tag
                       scripts: tag
                 impl:
