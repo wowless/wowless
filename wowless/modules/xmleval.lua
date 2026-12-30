@@ -518,37 +518,37 @@ return function(
       end
     end,
     mixin = function(ctx, e, parent)
-      if not e.attr.source then
-        assert(not ctx.useForbiddenObjectTable)
+      local a = e.attr
+      local target = a.targetpartition or ctx.useForbiddenObjectTable and 'forbidden' or 'public'
+      local m
+      if not a.source then
+        assert(target == 'public', target)
         local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
-        local m = assert(env[e.attr.key], e.attr.key)
-        mixin(parent.luarep, m)
-      elseif e.attr.source == 'secure' then
+        m = assert(env[a.key], a.key)
+      elseif a.source == 'secure' then
         assert(ctx.useForbiddenObjectTable)
-        local f = parent.forbiddenrep
-        local m = assert(secureenv[e.attr.key], e.attr.key)
-        if not e.attr.securedelegates then
-          mixin(f, m)
-        else
-          assert(e.attr.targetpartition == 'public', e.attr.targetpartition)
-          assert(e.attr.inboundpartition == 'forbidden', e.attr.inboundpartition)
-          for k, v in pairs(m) do
-            parent.luarep[k] = debug.newsecurefunction(function(_, ...)
-              return v(f, ...)
-            end)
-          end
-        end
-      elseif e.attr.source == 'local' then
-        assert(not e.attr.targetpartition, 'unsupported: mixin source local with a target partition')
+        m = assert(secureenv[a.key], a.key)
+      elseif a.source == 'local' then
         assert(ctx.addonEnv, 'unsupported: mixin source local without a local table')
-        local m = ctx.addonEnv[e.attr.key]
+        m = ctx.addonEnv[a.key]
         if m == nil then
-          reportBadMixin(parent, e.attr.key)
-        else
-          mixin(parent.luarep, m)
+          reportBadMixin(parent, a.key)
+          return
         end
       else
-        error('unexpected mixin source ' .. e.attr.source)
+        error('unexpected mixin source ' .. a.source)
+      end
+      if a.securedelegates then
+        assert(target == 'public', target)
+        assert(a.inboundpartition == 'forbidden', a.inboundpartition)
+        local f = parent.forbiddenrep
+        for k, v in pairs(m) do
+          parent.luarep[k] = debug.newsecurefunction(function(_, ...)
+            return v(f, ...)
+          end)
+        end
+      else
+        mixin(target == 'forbidden' and parent.forbiddenrep or parent.luarep, m)
       end
     end,
     modifiedclick = function()

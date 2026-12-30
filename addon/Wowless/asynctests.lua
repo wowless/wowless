@@ -605,6 +605,35 @@ G.asynctests = {
       end)
     end)
   end,
+  ['XML partitions'] = function(done)
+    if not _G.WowlessData.Xml.Mixin then
+      done(function() end)
+      return
+    end
+    local loaded = _G.C_AddOns.LoadAddOn('WowlessPartitions')
+    _G.C_Timer.After(0, function()
+      done(function()
+        local forbidden = _G.WowlessPartitionsForbidden
+        return {
+          forbiddenmixin = function()
+            assertEquals(nil, forbidden.cow)
+          end,
+          forbiddenmixinmethod = function()
+            assertEquals(nil, forbidden.GetCow)
+          end,
+          inboundmixin = function()
+            G.check1('forbidden', forbidden:GetInboundCow())
+          end,
+          loaded = function()
+            assertEquals(true, loaded)
+          end,
+          publicmixin = function()
+            assertEquals('public', _G.WowlessPartitionsPublic.cow)
+          end,
+        }
+      end)
+    end)
+  end,
   ['heartbeat clears region dirty bits'] = function(done)
     local f = CreateFrame('Frame')
     f:SetSize(100, 100)

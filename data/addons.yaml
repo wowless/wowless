@@ -122,6 +122,14 @@ WowlessLoadOrderC:
   description: Tests addon load order, with WowlessLoadOrderA and WowlessLoadOrderb.
   toc:
   - WowlessLoadOrderC.lua
+WowlessPartitions:
+  attributes:
+    LoadOnDemand: '1'
+  description: Uses the attributes that choose between the public and forbidden sides
+    of a frame.
+  toc:
+  - lua.lua
+  - x.xml
 WowlessRepeatLoad:
   description: Lists files repeatedly. A comment line and two blank lines precede
     the file entries. Dup.lua is listed three times; Case.lua, Sub/Sep.lua, Dot.lua,
