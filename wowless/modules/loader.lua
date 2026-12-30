@@ -10,6 +10,11 @@ return function(addons, datalua, envmodule, events, loadercfg, log, vfs, xmleval
 
   local path = require('path')
 
+  -- The client ignores SuppressLocalTableRef in insecure addons.
+  local function newLocalTable(addon)
+    return not (addon.signed and addon.attrs.SuppressLocalTableRef == '1') and {} or nil
+  end
+
   -- Loads a file named by a path relative to the addon's directory, as
   -- written in its toc.
   local function forAddon(addon, addonEnv, useSecureEnv, scriptsOnly)
@@ -107,7 +112,7 @@ return function(addons, datalua, envmodule, events, loadercfg, log, vfs, xmleval
           addon.loadfirst = signed and (addon.onlysecure or addon.attrs.LoadFirst == '1')
           addon.loadondemand = addon.attrs.LoadOnDemand == '1'
           addon.loadable = isLoadable(addon)
-          addon.env = addon.attrs.SuppressLocalTableRef ~= '1' and {} or nil
+          addon.env = newLocalTable(addon)
           addonData[key] = addon
           table.insert(addonData, addon)
         end
@@ -338,8 +343,7 @@ return function(addons, datalua, envmodule, events, loadercfg, log, vfs, xmleval
       dolog('bootstrapping optional dependency %s', dep.name)
       doBootstrap(dep)
     end
-    local env = addon.attrs.SuppressLocalTableRef ~= '1' and {} or nil
-    local loadAddonFile = forAddon(addon, env)
+    local loadAddonFile = forAddon(addon, newLocalTable(addon))
     for _, file in ipairs(addon.files) do
       if file.Bootstrap then
         dolog('loading bootstrap file %s', file.name)

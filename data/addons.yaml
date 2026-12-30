@@ -149,6 +149,17 @@ WowlessRepeatLoad:
   - ./Slash.lua
   - Sub/Mid.lua
   - Sub/./Mid.lua
+WowlessSuppressLocalTable:
+  attributes:
+    LoadOnDemand: '1'
+    SuppressLocalTableRef: '1'
+  description: Records the arguments its files get, and creates frames in and out
+    of scriptsUseGivenEnv scopes, to test that SuppressLocalTableRef does nothing
+    in an insecure addon.
+  toc:
+  - toc.lua
+  - x.xml
+  - y.xml
 WowlessTaintedValue:
   description: Provides a tainted value to tests.
   toc:

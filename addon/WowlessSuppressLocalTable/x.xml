@@ -1,0 +1,20 @@
+<Ui>
+  <Script file="script.lua"/>
+  <Script>WowlessSuppressLocalTableRecord('inline', ...)</Script>
+  <Include file="included.xml"/>
+  <Frame name="WowlessSuppressLocalTablePlain">
+    <Scripts>
+      <OnEvent>self.event = true</OnEvent>
+    </Scripts>
+  </Frame>
+  <ScopedModifier scriptsUseGivenEnv="true">
+    <Script file="scopedscript.lua"/>
+    <Script>WowlessSuppressLocalTableRecord('scopedinline', ...)</Script>
+    <Frame name="WowlessSuppressLocalTableScoped">
+      <Scripts>
+        <OnEvent>WowlessSuppressLocalTableWritten = true</OnEvent>
+        <OnShow function="WowlessSuppressLocalTableFunction"/>
+      </Scripts>
+    </Frame>
+  </ScopedModifier>
+</Ui>

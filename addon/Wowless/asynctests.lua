@@ -509,6 +509,68 @@ G.asynctests = {
       end)
     end)
   end,
+  ['SuppressLocalTableRef does nothing in an insecure addon'] = function(done)
+    local loaded = _G.C_AddOns.LoadAddOn('WowlessSuppressLocalTable')
+    _G.C_Timer.After(0, function()
+      done(function()
+        local name = 'WowlessSuppressLocalTable'
+        local args = _G.WowlessSuppressLocalTableArgs
+        local env = args.toc[2]
+        local plain = _G.WowlessSuppressLocalTablePlain
+        local scoped = _G.WowlessSuppressLocalTableScoped
+        local scoped2 = _G.WowlessSuppressLocalTableScoped2
+        return {
+          envtype = function()
+            assertEquals('table', type(env))
+          end,
+          includedscriptargs = function()
+            G.check2(name, env, unpack(args.includedscript, 1, args.includedscript.n))
+          end,
+          inlineargs = function()
+            G.check0(unpack(args.inline, 1, args.inline.n))
+          end,
+          loaded = function()
+            assertEquals(true, loaded)
+          end,
+          plainenv = function()
+            assertEquals(_G, _G.getfenv(plain:GetScript('OnEvent')))
+          end,
+          scopedenv = function()
+            assertEquals(env, _G.getfenv(scoped:GetScript('OnEvent')))
+          end,
+          scopedenv2 = function()
+            assertEquals(env, _G.getfenv(scoped2:GetScript('OnEvent')))
+          end,
+          scopedframe = function()
+            assertEquals(scoped, env.WowlessSuppressLocalTableScoped)
+          end,
+          scopedfunction = function()
+            G.check1(name, scoped:GetScript('OnShow')())
+          end,
+          scopedinlineargs = function()
+            G.check0(unpack(args.scopedinline, 1, args.scopedinline.n))
+          end,
+          scopedscriptargs = function()
+            G.check2(name, env, unpack(args.scopedscript, 1, args.scopedscript.n))
+          end,
+          scopedscriptenv = function()
+            G.check1(_G, unpack(args.scopedscriptenv, 1, args.scopedscriptenv.n))
+          end,
+          scopedwrite = function()
+            scoped:GetScript('OnEvent')(scoped)
+            assertEquals(true, env.WowlessSuppressLocalTableWritten)
+            assertEquals(nil, _G.WowlessSuppressLocalTableWritten)
+          end,
+          scriptargs = function()
+            G.check2(name, env, unpack(args.script, 1, args.script.n))
+          end,
+          tocargs = function()
+            G.check2(name, env, unpack(args.toc, 1, args.toc.n))
+          end,
+        }
+      end)
+    end)
+  end,
   ['heartbeat clears region dirty bits'] = function(done)
     local f = CreateFrame('Frame')
     f:SetSize(100, 100)

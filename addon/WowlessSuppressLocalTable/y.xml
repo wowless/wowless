@@ -1,0 +1,9 @@
+<Ui>
+  <ScopedModifier scriptsUseGivenEnv="true">
+    <Frame name="WowlessSuppressLocalTableScoped2">
+      <Scripts>
+        <OnEvent>self.event = true</OnEvent>
+      </Scripts>
+    </Frame>
+  </ScopedModifier>
+</Ui>
