@@ -321,6 +321,8 @@ return function(
       QueueRuntimeError(fmt:format(uiobjecttypes.GetObjectType(obj), script.name))
       return
     end
+    local target = script.attr.targetpartition
+    assert(not target or script.attr.method, 'unsupported: script targetPartition without method')
     local fn
     if script.attr['function'] then
       local fnattr = script.attr['function']
@@ -330,8 +332,10 @@ return function(
       end
     elseif script.attr.method then
       local mattr = script.attr.method
-      fn = obj.luarep[mattr]
-      if not fn and obj.forbiddenrep[mattr] then
+      if target ~= 'forbidden' then
+        fn = obj.luarep[mattr]
+      end
+      if not fn and target ~= 'public' and obj.forbiddenrep[mattr] then
         local ffn = obj.forbiddenrep[mattr]
         fn = function(_, ...)
           return ffn(obj.forbiddenrep, ...)

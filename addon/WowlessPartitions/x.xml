@@ -24,4 +24,22 @@
       </Layer>
     </Layers>
   </Frame>
+  <Frame name="WowlessPartitionsForbiddenScripts">
+    <Mixins>
+      <Mixin key="Forbidden" source="local" targetPartition="forbidden"/>
+      <Mixin key="Public" source="local" targetPartition="public"/>
+    </Mixins>
+    <Scripts>
+      <OnLoad method="OnLoad" targetPartition="forbidden"/>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessPartitionsPublicScripts">
+    <Mixins>
+      <Mixin key="Forbidden" source="local" targetPartition="forbidden"/>
+      <Mixin key="Public" source="local" targetPartition="public"/>
+    </Mixins>
+    <Scripts>
+      <OnLoad method="OnLoad" targetPartition="public"/>
+    </Scripts>
+  </Frame>
 </Ui>

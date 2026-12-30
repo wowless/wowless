@@ -625,6 +625,12 @@ G.asynctests = {
           forbiddenmixinmethod = function()
             assertEquals(nil, forbidden.GetCow)
           end,
+          forbiddenscriptcow = function()
+            assertEquals('forbidden', _G.WowlessPartitionsForbiddenLoad.cow)
+          end,
+          forbiddenscriptself = function()
+            assertEquals(false, _G.WowlessPartitionsForbiddenLoad.public)
+          end,
           inboundmixin = function()
             G.check1('forbidden', forbidden:GetInboundCow())
           end,
@@ -636,6 +642,12 @@ G.asynctests = {
           end,
           publicmixin = function()
             assertEquals('public', _G.WowlessPartitionsPublic.cow)
+          end,
+          publicscriptcow = function()
+            assertEquals('public', _G.WowlessPartitionsPublicLoad.cow)
+          end,
+          publicscriptself = function()
+            assertEquals(true, _G.WowlessPartitionsPublicLoad.public)
           end,
           relativekey = function()
             G.check5('TOP', _G.WowlessPartitionsForbiddenChild, 'BOTTOM', 0, 0, _G.WowlessPartitionsSibling:GetPoint())
