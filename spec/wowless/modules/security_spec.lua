@@ -109,6 +109,19 @@ describe('security', function()
       end)
     end
 
+    it('passes on more arguments than fit in LUAI_MAXCSTACK', function()
+      safely(function()
+        local args = {}
+        for i = 1, 7900 do
+          args[i] = i
+        end
+        local fn = sandboxed(function(...)
+          return select('#', ...), (select(7900, ...))
+        end)
+        assert.same({ true, 7900, 7900 }, { security.CallSandboxWithArgTaint(nil, fn, unpack(args)) })
+      end)
+    end)
+
     it('passes arguments and results through', function()
       safely(function()
         local arg = tainted('arg')

@@ -93,7 +93,7 @@ static int call_sandbox_with_arg_taint(lua_State *L) {
   const char *taint = luaL_optstring(L, 1, NULL);
   int top = lua_gettop(L);
   enter_sandbox(L, 2, taint);
-  lua_checkstack(L, top - 1); /* issue #944 */
+  lua_growstack(L, top - 1); /* issue #944 */
   lua_pushvalue(L, 2);
   for (int i = 3; i <= top; ++i) {
     lua_pushvalue(L, i); /* the last tainted argument wins, as copies do */
