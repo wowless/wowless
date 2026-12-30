@@ -386,7 +386,7 @@ return function(
       if p:match(parentMatch) then
         obj = obj.parent
       else
-        local v = obj.luarep[p]
+        local v = obj.luarep[p] or obj.forbiddenrep[p]
         obj = v and uiobjects.UserData(v)
       end
       if not obj or obj == orig then
@@ -640,10 +640,11 @@ return function(
         table.insert(p[value], obj.luarep)
       end
     end,
-    parentkey = function(_, obj, value)
+    parentkey = function(_, obj, value, e)
       local p = obj.parent
       if p then
-        p.luarep[value] = obj.luarep
+        local rep = e.attr.parentpartition == 'forbidden' and p.forbiddenrep or p.luarep
+        rep[value] = obj.luarep
       end
     end,
     securemixin = function(ctx, obj, value)
@@ -680,9 +681,9 @@ return function(
   local loadElement
   local LoadFile
 
-  local function processAttr(ctx, attr, obj, v)
+  local function processAttr(ctx, attr, obj, v, e)
     if attr.impl == 'internal' then
-      xmlattrlang[attr.name](ctx, obj, v)
+      xmlattrlang[attr.name](ctx, obj, v, e)
     elseif attr.impl == 'loadfile' then
       LoadFile(
         ctx.addonName,
@@ -774,7 +775,7 @@ return function(
         local ctx, e = template.ctx, template.elem
         for _, step in ipairs(steps[i][rank] or {}) do
           if step.impl then
-            processAttr(ctx, step, obj, e.attr[step.name])
+            processAttr(ctx, step, obj, e.attr[step.name], e)
           elseif rank == xmlranks.scripts then
             bindScripts(ctx, step, obj)
           else
@@ -877,7 +878,7 @@ return function(
         for k, v in pairs(e.attr) do
           local attr = xmlimpls[e.type].attrs[k]
           if attr then
-            mixin(ctxmix, processAttr(ctx, attr, parent, v))
+            mixin(ctxmix, processAttr(ctx, attr, parent, v, e))
           end
         end
         loadElements(ctxmix, e.kids, parent)

@@ -10,4 +10,18 @@
       <Mixin key="Public" source="local" targetPartition="public"/>
     </Mixins>
   </Frame>
+  <Frame name="WowlessPartitionsParent">
+    <Size x="10" y="10"/>
+    <Layers>
+      <Layer>
+        <Texture name="WowlessPartitionsForbiddenChild" parentKey="ForbiddenChild" parentPartition="forbidden"/>
+        <Texture name="WowlessPartitionsPublicChild" parentKey="PublicChild" parentPartition="public"/>
+        <Texture name="WowlessPartitionsSibling">
+          <Anchors>
+            <Anchor point="TOP" relativeKey="$parent.ForbiddenChild" relativePoint="BOTTOM"/>
+          </Anchors>
+        </Texture>
+      </Layer>
+    </Layers>
+  </Frame>
 </Ui>

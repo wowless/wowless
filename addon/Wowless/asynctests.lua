@@ -614,7 +614,11 @@ G.asynctests = {
     _G.C_Timer.After(0, function()
       done(function()
         local forbidden = _G.WowlessPartitionsForbidden
+        local parent = _G.WowlessPartitionsParent
         return {
+          forbiddenchild = function()
+            assertEquals(nil, parent.ForbiddenChild)
+          end,
           forbiddenmixin = function()
             assertEquals(nil, forbidden.cow)
           end,
@@ -627,8 +631,14 @@ G.asynctests = {
           loaded = function()
             assertEquals(true, loaded)
           end,
+          publicchild = function()
+            assertEquals(_G.WowlessPartitionsPublicChild, parent.PublicChild)
+          end,
           publicmixin = function()
             assertEquals('public', _G.WowlessPartitionsPublic.cow)
+          end,
+          relativekey = function()
+            G.check5('TOP', _G.WowlessPartitionsForbiddenChild, 'BOTTOM', 0, 0, _G.WowlessPartitionsSibling:GetPoint())
           end,
         }
       end)

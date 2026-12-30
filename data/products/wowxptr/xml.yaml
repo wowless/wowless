@@ -788,6 +788,8 @@ LayoutFrame:
     parentkey:
       impl: internal
       type: string
+    parentpartition:
+      type: string
     scale:
       impl:
         method: SetScale
