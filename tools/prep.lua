@@ -291,9 +291,15 @@ local uiobjectimplmakers = {
     table.insert(t, ');if t then gencode.SetParent(t,self);if t:GetNumPoints()==0 then t:SetAllPoints()end t:SetShown(')
     table.insert(t, impl.shown or 'true')
     table.insert(t, ');')
-    if impl.extra then
-      table.insert(t, impl.extra)
-      table.insert(t, ';')
+    if impl.hidesreplaced then
+      table.insert(t, ('local old=self.%s;if old and old~=t then old:Hide();'):format(impl.field))
+      if impl.drawlayer then
+        table.insert(t, 'old:SetDrawLayer(\'ARTWORK\');')
+      end
+      table.insert(t, 'end ')
+    end
+    if impl.drawlayer then
+      table.insert(t, ('t:SetDrawLayer(%q);'):format(impl.drawlayer))
     end
     table.insert(t, 'end self.')
     table.insert(t, impl.field)

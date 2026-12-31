@@ -1444,8 +1444,9 @@ Button:
     SetHighlightTexture:
       impl:
         settexture:
-          extra: t:SetDrawLayer('HIGHLIGHT')
+          drawlayer: HIGHLIGHT
           field: highlightTexture
+          hidesreplaced: true
       inputs:
       - name: asset
         type: TextureAsset
@@ -1482,6 +1483,7 @@ Button:
       impl:
         settexture:
           field: normalTexture
+          hidesreplaced: true
           shown: self.buttonState == 'NORMAL'
       inputs:
       - name: asset
@@ -1582,6 +1584,7 @@ CheckButton:
     SetCheckedTexture:
       impl:
         settexture:
+          drawlayer: OVERLAY
           field: checkedTexture
           shown: self.checked
       inputs:
@@ -1591,7 +1594,9 @@ CheckButton:
     SetDisabledCheckedTexture:
       impl:
         settexture:
+          drawlayer: OVERLAY
           field: disabledCheckedTexture
+          shown: self.checked and self.buttonState == 'DISABLED'
       inputs:
       - name: asset
         type: TextureAsset
@@ -1923,6 +1928,7 @@ ColorSelect:
     SetColorValueThumbTexture:
       impl:
         settexture:
+          drawlayer: OVERLAY
           field: colorValueThumbTexture
       inputs:
       - name: texture
@@ -1940,6 +1946,7 @@ ColorSelect:
     SetColorWheelThumbTexture:
       impl:
         settexture:
+          drawlayer: OVERLAY
           field: colorWheelThumbTexture
       inputs:
       - name: texture
@@ -8189,6 +8196,7 @@ Slider:
     SetThumbTexture:
       impl:
         settexture:
+          drawlayer: OVERLAY
           field: thumbTexture
       inputs:
       - name: asset

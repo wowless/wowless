@@ -182,10 +182,10 @@ describe('uiobjects', function()
                         protocheck(mv, {
                           inputs = {
                             [1] = { type = 'TextureAsset' },
-                            [2] = c.extra and {
+                            [2] = c.field == 'highlightTexture' and {
                               nilable = true,
                               type = { stringenum = 'BlendMode' },
-                            },
+                            } or nil,
                           },
                           outputs = { c['return'] and { type = 'boolean' } },
                         })
