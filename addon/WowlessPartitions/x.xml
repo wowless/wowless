@@ -1,0 +1,13 @@
+<Ui>
+  <Frame name="WowlessPartitionsForbidden">
+    <Mixins>
+      <Mixin key="Inbound" source="local" targetPartition="public" inboundPartition="forbidden" secureDelegates="true"/>
+      <Mixin key="Forbidden" source="local" targetPartition="forbidden"/>
+    </Mixins>
+  </Frame>
+  <Frame name="WowlessPartitionsPublic">
+    <Mixins>
+      <Mixin key="Public" source="local" targetPartition="public"/>
+    </Mixins>
+  </Frame>
+</Ui>

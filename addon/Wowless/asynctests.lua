@@ -605,6 +605,52 @@ G.asynctests = {
       end)
     end)
   end,
+  ['Mixin targetPartition'] = function(done)
+    if not _G.WowlessData.Xml.Mixin then
+      done(function() end)
+      return
+    end
+    -- Tainted code can't use the forbidden partition.
+    local suffix = ' a table that cannot be accessed while tainted (execution tainted by \'WowlessPartitions\')'
+    G.ExpectRuntimeError(
+      'WowlessPartitionsForbidden: Lua error occurred while processing mixin \'Forbidden\':'
+        .. ' attempted to perform indexed assignment on'
+        .. suffix
+    )
+    local loaded = _G.C_AddOns.LoadAddOn('WowlessPartitions')
+    _G.C_Timer.After(0, function()
+      done(function()
+        local forbidden = _G.WowlessPartitionsForbidden
+        return {
+          forbiddenmixin = function()
+            assertEquals(nil, forbidden.cow)
+          end,
+          forbiddenmixinmethod = function()
+            assertEquals(nil, forbidden.GetCow)
+          end,
+          inboundget = function()
+            if not _G.__wowless then -- TODO reject tainted access to forbidden tables
+              local err = 'Interface/AddOns/WowlessPartitions/lua.lua:12: attempted to index' .. suffix
+              G.check2(false, err, pcall(forbidden.GetInboundCow, forbidden))
+            end
+          end,
+          inboundset = function()
+            if not _G.__wowless then -- TODO reject tainted access to forbidden tables
+              local err = 'Interface/AddOns/WowlessPartitions/lua.lua:15: attempted to perform indexed assignment on'
+                .. suffix
+              G.check2(false, err, pcall(forbidden.SetInboundCow, forbidden))
+            end
+          end,
+          loaded = function()
+            assertEquals(true, loaded)
+          end,
+          publicmixin = function()
+            assertEquals('public', _G.WowlessPartitionsPublic.cow)
+          end,
+        }
+      end)
+    end)
+  end,
   ['heartbeat clears region dirty bits'] = function(done)
     local f = CreateFrame('Frame')
     f:SetSize(100, 100)

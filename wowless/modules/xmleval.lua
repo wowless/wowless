@@ -518,37 +518,42 @@ return function(
       end
     end,
     mixin = function(ctx, e, parent)
-      if not e.attr.source then
-        assert(not ctx.useForbiddenObjectTable)
+      local a = e.attr
+      local target = a.targetpartition or ctx.useForbiddenObjectTable and 'FORBIDDEN' or 'PUBLIC'
+      local m
+      if not a.source then
+        assert(target == 'PUBLIC', target)
         local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
-        local m = assert(env[e.attr.key], e.attr.key)
-        mixin(parent.luarep, m)
-      elseif e.attr.source == 'SECURE' then
+        m = assert(env[a.key], a.key)
+      elseif a.source == 'SECURE' then
         assert(ctx.useForbiddenObjectTable)
-        local f = parent.forbiddenrep
-        local m = assert(secureenv[e.attr.key], e.attr.key)
-        if not e.attr.securedelegates then
-          mixin(f, m)
-        else
-          assert(e.attr.targetpartition == 'PUBLIC', e.attr.targetpartition)
-          assert(e.attr.inboundpartition == 'FORBIDDEN', e.attr.inboundpartition)
-          for k, v in pairs(m) do
-            parent.luarep[k] = debug.newsecurefunction(function(_, ...)
-              return v(f, ...)
-            end)
-          end
-        end
-      elseif e.attr.source == 'LOCAL' then
-        assert(not e.attr.targetpartition, 'unsupported: mixin source local with a target partition')
+        m = assert(secureenv[a.key], a.key)
+      elseif a.source == 'LOCAL' then
         assert(ctx.addonEnv, 'unsupported: mixin source local without a local table')
-        local m = ctx.addonEnv[e.attr.key]
+        m = ctx.addonEnv[a.key]
         if m == nil then
-          reportBadMixin(parent, e.attr.key)
-        else
-          mixin(parent.luarep, m)
+          reportBadMixin(parent, a.key)
+          return
         end
       else
-        error('unexpected mixin source ' .. e.attr.source)
+        error('unexpected mixin source ' .. a.source)
+      end
+      if a.securedelegates then
+        assert(target == 'PUBLIC', target)
+        assert(a.inboundpartition == 'FORBIDDEN', a.inboundpartition)
+        -- TODO reject access to the forbidden table from tainted delegates
+        local f = parent.forbiddenrep
+        for k, v in pairs(m) do
+          parent.luarep[k] = debug.newsecurefunction(function(_, ...)
+            return v(f, ...)
+          end)
+        end
+      elseif target == 'FORBIDDEN' and ctx.taint then
+        local fmt = '%s: Lua error occurred while processing mixin \'%s\': attempted to perform indexed assignment on'
+          .. ' a table that cannot be accessed while tainted (execution tainted by \'%s\')'
+        QueueOperationError(fmt:format(uiobjects.GetDebugName(parent), a.key, ctx.taint))
+      else
+        mixin(target == 'FORBIDDEN' and parent.forbiddenrep or parent.luarep, m)
       end
     end,
     modifiedclick = function()
