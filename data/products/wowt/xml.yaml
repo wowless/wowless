@@ -778,7 +778,8 @@ LayoutFrame:
       impl: internal
       type: string
     parentpartition:
-      type: string
+      type:
+        stringenum: ScriptObjectPartition
     scale:
       impl:
         method: SetScale
@@ -885,7 +886,8 @@ MinResize:
 Mixin:
   attributes:
     inboundpartition:
-      type: string
+      type:
+        stringenum: ScriptObjectPartition
     key:
       required: true
       type: string
@@ -894,7 +896,8 @@ Mixin:
     source:
       type: string
     targetpartition:
-      type: string
+      type:
+        stringenum: ScriptObjectPartition
 Mixins:
   before: scripts
   contents:
@@ -1433,7 +1436,8 @@ ScriptType:
     method:
       type: string
     targetpartition:
-      type: string
+      type:
+        stringenum: ScriptObjectPartition
   contents: text
   virtual: true
 ScrollChild:

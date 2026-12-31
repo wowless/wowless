@@ -340,7 +340,7 @@ return function(
     end
     local target = script.attr.targetpartition
     assert(not target or script.attr.method, 'unsupported: script targetPartition without method')
-    if target == 'forbidden' and taint then
+    if target == 'FORBIDDEN' and taint then
       local fmt = '%s: Cannot assign script handler for \'%s\' (execution tainted by %s)'
       QueueOperationError(fmt:format(GetDebugName(obj), script.type:lower(), taint))
       return
@@ -354,10 +354,10 @@ return function(
       end
     elseif script.attr.method then
       local mattr = script.attr.method
-      if target ~= 'forbidden' then
+      if target ~= 'FORBIDDEN' then
         fn = obj.luarep[mattr]
       end
-      if not fn and target ~= 'public' and obj.forbiddenrep[mattr] then
+      if not fn and target ~= 'PUBLIC' and obj.forbiddenrep[mattr] then
         local ffn = obj.forbiddenrep[mattr]
         fn = function(_, ...)
           return ffn(obj.forbiddenrep, ...)
@@ -545,10 +545,10 @@ return function(
     end,
     mixin = function(ctx, e, parent)
       local a = e.attr
-      local target = a.targetpartition or ctx.useForbiddenObjectTable and 'forbidden' or 'public'
+      local target = a.targetpartition or ctx.useForbiddenObjectTable and 'FORBIDDEN' or 'PUBLIC'
       local m
       if not a.source then
-        assert(target == 'public', target)
+        assert(target == 'PUBLIC', target)
         local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
         m = assert(env[a.key], a.key)
       elseif a.source == 'secure' then
@@ -565,20 +565,20 @@ return function(
         error('unexpected mixin source ' .. a.source)
       end
       if a.securedelegates then
-        assert(target == 'public', target)
-        assert(a.inboundpartition == 'forbidden', a.inboundpartition)
+        assert(target == 'PUBLIC', target)
+        assert(a.inboundpartition == 'FORBIDDEN', a.inboundpartition)
         local f = ctx.taint and newInaccessibleTable(ctx.taint) or parent.forbiddenrep
         for k, v in pairs(m) do
           parent.luarep[k] = debug.newsecurefunction(function(_, ...)
             return v(f, ...)
           end)
         end
-      elseif target == 'forbidden' and ctx.taint then
+      elseif target == 'FORBIDDEN' and ctx.taint then
         local err = taintedAccessError('perform indexed assignment on', ctx.taint)
         local fmt = '%s: Lua error occurred while processing mixin \'%s\': %s'
         QueueOperationError(fmt:format(GetDebugName(parent), a.key, err))
       else
-        mixin(target == 'forbidden' and parent.forbiddenrep or parent.luarep, m)
+        mixin(target == 'FORBIDDEN' and parent.forbiddenrep or parent.luarep, m)
       end
     end,
     modifiedclick = function()
@@ -673,7 +673,7 @@ return function(
     parentkey = function(ctx, obj, value, e)
       local p = obj.parent
       if p then
-        local forbidden = e.attr.parentpartition == 'forbidden'
+        local forbidden = e.attr.parentpartition == 'FORBIDDEN'
         if forbidden and ctx.taint then
           local fmt = '%s: Cannot assign to parent key \'%s\' (parent object table is inaccessible from this context)'
           QueueOperationError(fmt:format(GetDebugName(obj), value))
