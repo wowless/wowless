@@ -1044,17 +1044,24 @@ static int str_startswith(lua_State *L) {
 /*
  * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
  *
- * The client's strsplit returns at most 4,000 values, and raises this error
- * instead of returning more. Upstream stops at 3,999, with the message from
- * luaL_checkstack.
+ * The client's strsplit returns at most 4,000 values however many arguments it
+ * gets, and raises this error instead of returning more. Its strsplittable has
+ * no such limit. Upstream's strsplit stops at 3,999, with the message from
+ * luaL_checkstack, and its strsplittable collects strsplit's results, so it
+ * stops there too.
+ *
+ * Adds the string at the top of the stack to the table at tidx, or leaves it
+ * there as a result if tidx is 0.
  */
-static void checksplitcount(lua_State *L, int count) {
-  if (count >= LUAI_MAXCSTACK / 2 || !lua_checkstack(L, 1)) {
+static void addpiece(lua_State *L, int tidx, int count) {
+  if (tidx != 0) {
+    lua_rawseti(L, tidx, count);
+  } else if (count > LUAI_MAXCSTACK / 2 || !lua_checkstack(L, 1)) {
     luaL_error(L, "strsplit(): Stack overflow");
   }
 }
 
-static int str_split(lua_State *L) {
+static int aux_split(lua_State *L, int tidx) {
   const char *delim = luaL_checkstring(L, 1);
   const char *str = luaL_checklstring(L, 2, NULL);
   const char *end = str + strlen(str);
@@ -1063,16 +1070,19 @@ static int str_split(lua_State *L) {
 
   lua_settop(L, 2);
 
+  if (tidx != 0) {
+    lua_newtable(L);
+  }
+
   /* Note; use of "str <= end" below is intentional as we consider the null
    * terminator as part of the string. */
 
   if (!limit || limit > 1) {
     while (str <= end) {
       size_t len = strcspn(str, delim);
-      checksplitcount(L, count);
       lua_pushlstring(L, str, len);
+      addpiece(L, tidx, ++count);
       str += len + 1;
-      ++count;
 
       if (count == (limit - 1)) {
         break;
@@ -1082,25 +1092,17 @@ static int str_split(lua_State *L) {
 
   /* push remainder of string */
   if (str <= end) {
-    checksplitcount(L, count);
     lua_pushstring(L, str);
-    ++count;
+    addpiece(L, tidx, ++count);
   }
 
   return count;
 }
 
+static int str_split(lua_State *L) { return aux_split(L, 0); }
+
 static int str_splittable(lua_State *L) {
-  int nres = str_split(L);
-  int tidx = lua_absindex(L, -(nres + 1));
-
-  lua_createtable(L, nres, 0);
-  lua_replace(L, tidx);
-
-  for (; nres > 0; --nres) {
-    lua_rawseti(L, tidx, nres);
-  }
-
+  aux_split(L, 3);
   return 1;
 }
 

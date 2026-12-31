@@ -5,13 +5,30 @@ return {
     local function str(n)
       return (' '):rep(n - 1)
     end
-    return {
-      ['at the limit'] = function()
-        return T.match(1, 4000, select('#', strsplit(' ', str(4000))))
+    local cases = {
+      ['2 arguments'] = function(n)
+        return ' ', str(n)
       end,
-      ['over the limit'] = function()
-        return T.match(2, false, 'strsplit(): Stack overflow', pcall(strsplit, ' ', str(4001)))
+      ['5 arguments'] = function(n)
+        return ' ', str(n), nil, nil, nil
+      end,
+      ['with a limit'] = function(n)
+        return ' ', str(n + 1), n
       end,
     }
+    local tests = {}
+    for name, args in pairs(cases) do
+      tests[name] = function()
+        return {
+          ['at the limit'] = function()
+            return T.match(1, 4000, select('#', strsplit(args(4000))))
+          end,
+          ['over the limit'] = function()
+            return T.match(2, false, 'strsplit(): Stack overflow', pcall(strsplit, args(4001)))
+          end,
+        }
+      end
+    end
+    return tests
   end,
 }
