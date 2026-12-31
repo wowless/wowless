@@ -4,15 +4,18 @@ G.Forbidden = {
   GetCow = function(self)
     return self.cow
   end,
-  OnLoad = function(self)
-    _G.WowlessPartitionsForbiddenLoad = { cow = self.cow, public = self == _G.WowlessPartitionsForbiddenScripts }
+  OnLoad = function()
+    _G.WowlessPartitionsForbiddenLoad = true
   end,
   cow = 'forbidden',
 }
 
 G.Inbound = {
   GetInboundCow = function(self)
-    return self:GetCow()
+    return self.cow
+  end,
+  SetInboundCow = function(self)
+    self.cow = 'inbound'
   end,
 }
 

@@ -610,6 +610,24 @@ G.asynctests = {
       done(function() end)
       return
     end
+    -- Tainted code can't use the forbidden partition.
+    local suffix = ' a table that cannot be accessed while tainted (execution tainted by \'WowlessPartitions\')'
+    local function badmixin(name)
+      local fmt =
+        '%s: Lua error occurred while processing mixin \'Forbidden\': attempted to perform indexed assignment on'
+      G.ExpectRuntimeError(fmt:format(name) .. suffix)
+    end
+    badmixin('WowlessPartitionsForbidden')
+    G.ExpectRuntimeError(
+      'WowlessPartitionsForbiddenChild: Cannot assign to parent key \'ForbiddenChild\''
+        .. ' (parent object table is inaccessible from this context)'
+    )
+    badmixin('WowlessPartitionsForbiddenScripts')
+    G.ExpectRuntimeError(
+      'WowlessPartitionsForbiddenScripts: Cannot assign script handler for \'onload\''
+        .. ' (execution tainted by WowlessPartitions)'
+    )
+    badmixin('WowlessPartitionsPublicScripts')
     local loaded = _G.C_AddOns.LoadAddOn('WowlessPartitions')
     _G.C_Timer.After(0, function()
       done(function()
@@ -625,14 +643,17 @@ G.asynctests = {
           forbiddenmixinmethod = function()
             assertEquals(nil, forbidden.GetCow)
           end,
-          forbiddenscriptcow = function()
-            assertEquals('forbidden', _G.WowlessPartitionsForbiddenLoad.cow)
+          forbiddenscript = function()
+            assertEquals(nil, _G.WowlessPartitionsForbiddenLoad)
           end,
-          forbiddenscriptself = function()
-            assertEquals(false, _G.WowlessPartitionsForbiddenLoad.public)
+          inboundget = function()
+            local err = 'Interface/AddOns/WowlessPartitions/lua.lua:15: attempted to index' .. suffix
+            G.check2(false, err, pcall(forbidden.GetInboundCow, forbidden))
           end,
-          inboundmixin = function()
-            G.check1('forbidden', forbidden:GetInboundCow())
+          inboundset = function()
+            local err = 'Interface/AddOns/WowlessPartitions/lua.lua:18: attempted to perform indexed assignment on'
+              .. suffix
+            G.check2(false, err, pcall(forbidden.SetInboundCow, forbidden))
           end,
           loaded = function()
             assertEquals(true, loaded)
@@ -650,7 +671,7 @@ G.asynctests = {
             assertEquals(true, _G.WowlessPartitionsPublicLoad.public)
           end,
           relativekey = function()
-            G.check5('TOP', _G.WowlessPartitionsForbiddenChild, 'BOTTOM', 0, 0, _G.WowlessPartitionsSibling:GetPoint())
+            G.check5('TOP', parent, 'BOTTOM', 0, 0, _G.WowlessPartitionsSibling:GetPoint())
           end,
         }
       end)

@@ -84,6 +84,23 @@ return function(
     QueueOperationError(('%s: Has bad mixin: %s'):format(uiobjects.GetDebugName(obj), key))
   end
 
+  local function taintedAccessError(action, taint)
+    local fmt = 'attempted to %s a table that cannot be accessed while tainted (execution tainted by \'%s\')'
+    return fmt:format(action, taint)
+  end
+
+  -- What tainted code gets for an object's forbidden table.
+  local function newInaccessibleTable(taint)
+    return setmetatable({}, {
+      __index = function()
+        error(taintedAccessError('index', taint), 2)
+      end,
+      __newindex = function()
+        error(taintedAccessError('perform indexed assignment on', taint), 2)
+      end,
+    })
+  end
+
   local brokenScript = scripts.brokenScript
   local parseXml = xml
   local securemixins = {}
@@ -314,7 +331,7 @@ return function(
     scriptCache[env][script] = fn or false
   end
 
-  local function bindScript(script, obj, env, intrinsic)
+  local function bindScript(script, obj, env, intrinsic, taint)
     if not scripts.HasScript(obj, script.type) then
       local prefix = datalua.config.runtime.bareScriptWarning and '' or 'Frame '
       local fmt = prefix .. '%s: Unknown script element %s'
@@ -323,6 +340,11 @@ return function(
     end
     local target = script.attr.targetpartition
     assert(not target or script.attr.method, 'unsupported: script targetPartition without method')
+    if target == 'forbidden' and taint then
+      local fmt = '%s: Cannot assign script handler for \'%s\' (execution tainted by %s)'
+      QueueOperationError(fmt:format(GetDebugName(obj), script.type:lower(), taint))
+      return
+    end
     local fn
     if script.attr['function'] then
       local fnattr = script.attr['function']
@@ -545,12 +567,16 @@ return function(
       if a.securedelegates then
         assert(target == 'public', target)
         assert(a.inboundpartition == 'forbidden', a.inboundpartition)
-        local f = parent.forbiddenrep
+        local f = ctx.taint and newInaccessibleTable(ctx.taint) or parent.forbiddenrep
         for k, v in pairs(m) do
           parent.luarep[k] = debug.newsecurefunction(function(_, ...)
             return v(f, ...)
           end)
         end
+      elseif target == 'forbidden' and ctx.taint then
+        local err = taintedAccessError('perform indexed assignment on', ctx.taint)
+        local fmt = '%s: Lua error occurred while processing mixin \'%s\': %s'
+        QueueOperationError(fmt:format(GetDebugName(parent), a.key, err))
       else
         mixin(target == 'forbidden' and parent.forbiddenrep or parent.luarep, m)
       end
@@ -644,10 +670,16 @@ return function(
         table.insert(p[value], obj.luarep)
       end
     end,
-    parentkey = function(_, obj, value, e)
+    parentkey = function(ctx, obj, value, e)
       local p = obj.parent
       if p then
-        local rep = e.attr.parentpartition == 'forbidden' and p.forbiddenrep or p.luarep
+        local forbidden = e.attr.parentpartition == 'forbidden'
+        if forbidden and ctx.taint then
+          local fmt = '%s: Cannot assign to parent key \'%s\' (parent object table is inaccessible from this context)'
+          QueueOperationError(fmt:format(GetDebugName(obj), value))
+          return
+        end
+        local rep = forbidden and p.forbiddenrep or p.luarep
         rep[value] = obj.luarep
       end
     end,
@@ -734,7 +766,7 @@ return function(
   local function bindScripts(ctx, e, obj)
     local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
     for _, script in ipairs(e.kids) do
-      bindScript(script, obj, env, ctx.intrinsic)
+      bindScript(script, obj, env, ctx.intrinsic, ctx.taint)
     end
   end
 
