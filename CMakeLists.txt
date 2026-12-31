@@ -642,6 +642,7 @@ add_lua_executable(
   toolstoctests
   toolsutil
   toolsxmlcontainment
+  toolsxmlorder
   wowlessxmlutil
   wowlessyaml)
 

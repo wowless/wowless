@@ -165,8 +165,10 @@ Attributes:
       Attribute:
   impl: transparent
 BarColor:
+  after: rest
   extends: Color
 BarTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -272,6 +274,7 @@ CheckButton:
   impl:
     uiobject: CheckButton
 CheckedTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -303,6 +306,7 @@ Color:
     r:
       type: number
 ColorAlphaTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -311,6 +315,7 @@ ColorAlphaTexture:
       parenttype: ColorSelect
   sealed: true
 ColorAlphaThumbTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -331,6 +336,7 @@ ColorSelect:
   impl:
     uiobject: ColorSelect
 ColorValueTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -339,6 +345,7 @@ ColorValueTexture:
       parenttype: ColorSelect
   sealed: true
 ColorValueThumbTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -347,6 +354,7 @@ ColorValueThumbTexture:
       parenttype: ColorSelect
   sealed: true
 ColorWheelTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -355,6 +363,7 @@ ColorWheelTexture:
       parenttype: ColorSelect
   sealed: true
 ColorWheelThumbTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -398,6 +407,7 @@ Dimension:
       RelDimension:
   virtual: true
 DisabledCheckedTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -413,6 +423,7 @@ DisabledFont:
       parentmethod: SetDisabledFontObject
       parenttype: Button
 DisabledTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -951,6 +962,7 @@ NormalFont:
       parentmethod: SetNormalFontObject
       parenttype: Button
 NormalTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -1293,6 +1305,7 @@ PushedTextOffset:
   extends: Offset
   sealed: true
 PushedTexture:
+  after: rest
   extends: Texture
   impl:
     call:
@@ -1631,6 +1644,7 @@ TextureCoordTranslation:
   impl:
     uiobject: TextureCoord
 ThumbTexture:
+  after: rest
   extends: Texture
   impl:
     call:

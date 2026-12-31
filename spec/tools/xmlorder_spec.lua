@@ -74,11 +74,24 @@ describe('xmlorder', function()
         rest = 1,
         scripts = 2,
         -- Children's scripts can see everything about their parent...
+        BarColor = 3,
+        BarTexture = 3,
         ButtonText = 3,
+        CheckedTexture = 3,
+        ColorAlphaTexture = 3,
+        ColorAlphaThumbTexture = 3,
+        ColorValueTexture = 3,
+        ColorValueThumbTexture = 3,
+        ColorWheelTexture = 3,
+        ColorWheelThumbTexture = 3,
+        DisabledCheckedTexture = 3,
+        DisabledTexture = 3,
         Frames = 3,
-        -- FrameXML anchors these to regions from <Layers> with relativeKey.
         HighlightTexture = 3,
         Layers = 3,
+        NormalTexture = 3,
+        PushedTexture = 3,
+        ThumbTexture = 3,
         -- ...except its text.
         ['Button.text'] = 4,
       }, ranks(tree))
