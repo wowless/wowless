@@ -883,16 +883,19 @@ MinResize:
 Mixin:
   attributes:
     inboundpartition:
-      type: string
+      type:
+        stringenum: ScriptObjectPartition
     key:
       required: true
       type: string
     securedelegates:
       type: boolean
     source:
-      type: string
+      type:
+        stringenum: TableSource
     targetpartition:
-      type: string
+      type:
+        stringenum: ScriptObjectPartition
 Mixins:
   before: scripts
   contents:

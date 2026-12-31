@@ -37,6 +37,11 @@ describe('stringenums', function()
           reflist(m.outputs)
         end
       end
+      for _, v in pairs(require('build.data.products.' .. p .. '.xml')) do
+        for _, attr in pairs(v.attributes or {}) do
+          refty(attr.type)
+        end
+      end
       local actual = require('build.data.products.' .. p .. '.stringenums')
       for k in pairs(actual) do
         it(k, function()
