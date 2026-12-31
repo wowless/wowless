@@ -220,6 +220,10 @@ string.startswith:
   string.startswith:
 string.trim:
   string.trim:
+strsplit:
+  strsplit:
+strsplittable:
+  strsplittable:
 SwapToGlobalEnvironment:
   SwapToGlobalEnvironment:
 table.contains:

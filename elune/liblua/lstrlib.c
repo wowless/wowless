@@ -1041,7 +1041,22 @@ static int str_startswith(lua_State *L) {
   return 1;
 }
 
-static int str_split(lua_State *L) {
+/*
+ * WOWLESS DIVERGENCE FROM UPSTREAM ELUNE -- keep when merging upstream.
+ *
+ * The client's strsplit returns at most 4,000 values, and raises this error
+ * instead of returning more. Its strsplittable has no such limit. Upstream
+ * stops both at 3,999, with the message from luaL_checkstack.
+ */
+static void growsplit(lua_State *L, int count, int limited) {
+  if (!limited) {
+    lua_growstack(L, 1);
+  } else if (!lua_checkstack(L, count)) {
+    luaL_error(L, "strsplit(): Stack overflow");
+  }
+}
+
+static int aux_split(lua_State *L, int limited) {
   const char *delim = luaL_checkstring(L, 1);
   const char *str = luaL_checklstring(L, 2, NULL);
   const char *end = str + strlen(str);
@@ -1056,7 +1071,7 @@ static int str_split(lua_State *L) {
   if (!limit || limit > 1) {
     while (str <= end) {
       size_t len = strcspn(str, delim);
-      luaL_checkstack(L, count + 1, "strsplit()");
+      growsplit(L, count, limited);
       lua_pushlstring(L, str, len);
       str += len + 1;
       ++count;
@@ -1069,7 +1084,7 @@ static int str_split(lua_State *L) {
 
   /* push remainder of string */
   if (str <= end) {
-    luaL_checkstack(L, count + 1, "strsplit()");
+    growsplit(L, count, limited);
     lua_pushstring(L, str);
     ++count;
   }
@@ -1077,9 +1092,11 @@ static int str_split(lua_State *L) {
   return count;
 }
 
+static int str_split(lua_State *L) { return aux_split(L, 1); }
+
 static int str_splittable(lua_State *L) {
-  int nres = str_split(L);
-  int tidx = lua_absindex(L, -(nres + 1));
+  int nres = aux_split(L, 0);
+  int tidx = 2; /* the pieces start at 3 */
 
   lua_createtable(L, nres, 0);
   lua_replace(L, tidx);
