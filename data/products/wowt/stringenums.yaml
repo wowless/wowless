@@ -76,6 +76,11 @@ SmoothingType:
   NONE:
   OUT:
   OUT_IN:
+TableSource:
+  AUTO:
+  GLOBAL:
+  LOCAL:
+  SECURE:
 WrapMode:
   CLAMP:
   CLAMPTOBLACK:

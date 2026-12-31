@@ -905,7 +905,8 @@ Mixin:
     securedelegates:
       type: boolean
     source:
-      type: string
+      type:
+        stringenum: TableSource
     targetpartition:
       type:
         stringenum: ScriptObjectPartition

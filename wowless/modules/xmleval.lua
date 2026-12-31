@@ -551,10 +551,10 @@ return function(
         assert(target == 'PUBLIC', target)
         local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
         m = assert(env[a.key], a.key)
-      elseif a.source == 'secure' then
+      elseif a.source == 'SECURE' then
         assert(ctx.useForbiddenObjectTable)
         m = assert(secureenv[a.key], a.key)
-      elseif a.source == 'local' then
+      elseif a.source == 'LOCAL' then
         assert(ctx.addonEnv, 'unsupported: mixin source local without a local table')
         m = ctx.addonEnv[a.key]
         if m == nil then
