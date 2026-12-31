@@ -63,6 +63,9 @@ LoopType:
 Orientation:
   HORIZONTAL:
   VERTICAL:
+ScriptObjectPartition:
+  FORBIDDEN:
+  PUBLIC:
 SimpleButtonStateToken:
   DISABLED:
   NORMAL:
@@ -73,6 +76,11 @@ SmoothingType:
   NONE:
   OUT:
   OUT_IN:
+TableSource:
+  AUTO:
+  GLOBAL:
+  LOCAL:
+  SECURE:
 WrapMode:
   CLAMP:
   CLAMPTOBLACK:

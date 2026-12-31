@@ -523,22 +523,22 @@ return function(
         local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
         local m = assert(env[e.attr.key], e.attr.key)
         mixin(parent.luarep, m)
-      elseif e.attr.source == 'secure' then
+      elseif e.attr.source == 'SECURE' then
         assert(ctx.useForbiddenObjectTable)
         local f = parent.forbiddenrep
         local m = assert(secureenv[e.attr.key], e.attr.key)
         if not e.attr.securedelegates then
           mixin(f, m)
         else
-          assert(e.attr.targetpartition == 'public', e.attr.targetpartition)
-          assert(e.attr.inboundpartition == 'forbidden', e.attr.inboundpartition)
+          assert(e.attr.targetpartition == 'PUBLIC', e.attr.targetpartition)
+          assert(e.attr.inboundpartition == 'FORBIDDEN', e.attr.inboundpartition)
           for k, v in pairs(m) do
             parent.luarep[k] = debug.newsecurefunction(function(_, ...)
               return v(f, ...)
             end)
           end
         end
-      elseif e.attr.source == 'local' then
+      elseif e.attr.source == 'LOCAL' then
         assert(not e.attr.targetpartition, 'unsupported: mixin source local with a target partition')
         assert(ctx.addonEnv, 'unsupported: mixin source local without a local table')
         local m = ctx.addonEnv[e.attr.key]
