@@ -1135,8 +1135,9 @@ G.testsuite.tocnonpositive = function()
   assertEquals('Bare', _G.C_AddOns.GetAddOnMetadata('WowlessTocNonPositive', 'X-TocCategory'))
 end
 
-_G.WowlessTestFailures = {}
-_G.WowlessTestsDone = false
+-- Saved as is by a reload during the run, so an empty table always means a
+-- finished run without failures.
+_G.WowlessTestFailures = { unfinished = 'tests did not finish' }
 do
   local syncIter, syncState = G.tests(function()
     return G.testsuite
@@ -1187,7 +1188,7 @@ do
         local errorsKey, errorsDiff, handlerErrors = G.ReportErrors()
         _G.WowlessTestFailures[errorsKey] = errorsDiff
         _G.WowlessTestFailures.errorhandler = handlerErrors
-        _G.WowlessTestsDone = true
+        _G.WowlessTestFailures.unfinished = nil
         local print = DevTools_Dump and print or function() end
         print(('Wowless testing completed in %.1fs (%d frames).'):format(totalTime, numFrames))
         print(('Ran %d sync and %d async tests.'):format(numSyncTests, numAsyncTests))

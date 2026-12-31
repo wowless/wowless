@@ -256,7 +256,8 @@ The test addon runs inside the simulated WoW environment. Files load in
   `G.testsuite.uiobjects = function() ... end`)
 - `test.lua`: Runs all sync tests via `G.tests()` iterator on `OnUpdate`,
   budgeted per frame. Also defines async tests (timers, events) that use
-  a `done(check)` callback pattern. Results go to `_G.WowlessTestFailures`.
+  a `done(check)` callback pattern. Results go to `_G.WowlessTestFailures`,
+  which holds an `unfinished` entry until the run completes.
 
 #### Writing tests
 

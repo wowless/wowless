@@ -5,6 +5,7 @@ do
   local env = {}
   setfenv(loadfile(filename), env)()
   data = env.WowlessLastTestFailures
+  assert(not data.unfinished, data.unfinished)
 end
 
 local yaml = require('wowapi.yaml')
