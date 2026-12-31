@@ -204,6 +204,8 @@ secureexecuterange:
   secureexecuterange:
 secureget:
   secureget:
+string.byte:
+  string.byte:
 string.contains:
   string.contains:
 string.endswith:
@@ -249,3 +251,5 @@ table.wipe:
   table.wipe:
 UnitName:
   UnitName:
+unpack:
+  unpack:
