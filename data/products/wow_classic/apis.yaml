@@ -21738,7 +21738,8 @@ canaccesstable:
   impl: canaccesstable
   inputs:
   - name: table
-    type: table
+    nilable: true
+    type: any
   outputs:
   - name: canAccessTable
     type: boolean

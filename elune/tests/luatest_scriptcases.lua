@@ -2792,6 +2792,12 @@ do
         end
       end,
     },
+    ['getmetatable of a table it is the metatable of'] = {
+      '^' .. index,
+      function(t)
+        return getmetatable(setmetatable({}, t))
+      end,
+    },
     ['length'] = {
       ':%d+: ' .. length,
       function(t)
@@ -2865,6 +2871,12 @@ do
         table.wipe(t)
       end,
     },
+    ['tostring of a table it is the metatable of'] = {
+      '^' .. index,
+      function(t)
+        return tostring(setmetatable({}, t))
+      end,
+    },
     ['unpack'] = {
       '^' .. length,
       function(t)
@@ -2915,6 +2927,41 @@ case('settablesecurity: allows tainted operations on the table itself', function
   end)
   assert(accessible == false, 'expected tainted code not to have access')
   assert(kind == 'table' and equal and not frozen and iterated == t, 'expected operations to succeed')
+end)
+
+case('settablesecurity: allows tainted getmetatable, which respects __metatable', function()
+  local mt = {}
+  local plain = setmetatable({}, mt)
+  local protected = setmetatable({}, { __metatable = 'Forbidden' })
+  settablesecurity(plain, 0)
+  settablesecurity(protected, 0)
+  local plainmt, protectedmt, ok, err
+  securecall(function()
+    forceinsecure()
+    plainmt = getmetatable(plain)
+    protectedmt = getmetatable(protected)
+    ok, err = pcall(function()
+      setmetatable(protected, {})
+    end)
+  end)
+  assert(plainmt == mt, 'expected the metatable')
+  assert(protectedmt == 'Forbidden', 'expected the __metatable field')
+  assert(ok == false and string.find(err, 'cannot change a protected metatable'), err)
+end)
+
+case('settablesecurity: allows tainted use of a table with it as its metatable', function()
+  local mt = {}
+  settablesecurity(mt, 0)
+  local missing, length, new
+  securecall(function()
+    forceinsecure()
+    local t = setmetatable({}, mt)
+    missing = t.missing
+    length = #t
+    t.new = 'new'
+    new = t.new
+  end)
+  assert(missing == nil and length == 0 and new == 'new', 'expected operations to succeed')
 end)
 
 case('settablesecurity: does nothing when called tainted', function()

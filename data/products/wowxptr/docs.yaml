@@ -53,10 +53,12 @@ lies:
           nilable: true
     canaccesstable:
       inputs:
-      - type:
+      - _add:
+          nilable: true
+        type:
           _change:
             from: unknown
-            to: table
+            to: any
     CreateSecureDelegate:
       inputs:
       - type:

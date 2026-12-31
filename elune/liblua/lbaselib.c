@@ -669,8 +669,7 @@ static int luaB_securecopy(lua_State *L) {
 }
 
 static int luaB_canaccesstable(lua_State *L) {
-  luaL_checktype(L, 1, LUA_TTABLE);
-  lua_pushboolean(L, lua_canaccesstable(L, 1));
+  lua_pushboolean(L, lua_istable(L, 1) && lua_canaccesstable(L, 1));
   return 1;
 }
 
