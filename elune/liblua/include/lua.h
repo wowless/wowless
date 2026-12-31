@@ -113,6 +113,7 @@ LUA_API void lua_remove(lua_State *L, int idx);
 LUA_API void lua_insert(lua_State *L, int idx);
 LUA_API void lua_replace(lua_State *L, int idx);
 LUA_API int lua_checkstack(lua_State *L, int sz);
+LUA_API void lua_growstack(lua_State *L, int sz);
 
 LUA_API void lua_xmove(lua_State *from, lua_State *to, int n);
 

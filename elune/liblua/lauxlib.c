@@ -1195,7 +1195,7 @@ LUALIB_API void luaL_createsecuredelegate(lua_State *L) {
  */
 static void pushhookcall(lua_State *L, int func, int nargs) {
   int argi;
-  lua_checkstack(L, nargs + 1); /* issue #944 */
+  lua_growstack(L, nargs + 1); /* issue #944 */
   lua_pushvalue(L, func);
   for (argi = 1; argi <= nargs; ++argi) {
     lua_pushvalue(L, argi); /* the last tainted argument wins, as copies do */
