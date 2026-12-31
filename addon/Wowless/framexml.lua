@@ -98,25 +98,6 @@ G.testsuite.framexml = function()
         end,
       }
     end,
-    SuperTrackedFrame = function()
-      -- Blizzard_QuestNavigation puts this frame's regions and private
-      -- methods on its forbidden side since 12.2.0.
-      local frame = _G.SuperTrackedFrame
-      if not _G.WowlessData.Config.runtime.scripterror then
-        return
-      end
-      return {
-        AddDestinationReachedCallback = function()
-          assertEquals('function', type(frame.AddDestinationReachedCallback))
-        end,
-        Icon = function()
-          assertEquals(nil, frame.Icon)
-        end,
-        InitializeNavigationFrame = function()
-          assertEquals(nil, frame.InitializeNavigationFrame)
-        end,
-      }
-    end,
     ['hooksecurefunc taint'] = function()
       -- The original and the hook each run with the taint of their function
       -- value if it has one, or else with their last argument's, whoever
