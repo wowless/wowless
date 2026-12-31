@@ -348,6 +348,7 @@ LUA_API size_t lua_objlen(lua_State *L, int idx) {
     case LUA_TUSERDATA:
       return uvalue(o)->len;
     case LUA_TTABLE:
+      luaH_checkaccess(L, hvalue(o), "get length of");
       return luaH_getn(hvalue(o));
     case LUA_TNUMBER: {
       size_t l;
@@ -534,6 +535,7 @@ LUA_API void lua_rawget(lua_State *L, int idx) {
   tbl = index2adr(L, idx);
   key = L->top - 1;
   api_check(L, ttistable(tbl));
+  luaH_checkaccess(L, hvalue(tbl), "index");
   setobjt2s(L, tbl, key, key, luaH_get(hvalue(tbl), key));
   lua_unlock(L);
 }
@@ -544,6 +546,7 @@ LUA_API void lua_rawgeti(lua_State *L, int idx, int n) {
   lua_lock(L);
   tbl = index2adr(L, idx);
   api_check(L, ttistable(tbl));
+  luaH_checkaccess(L, hvalue(tbl), "index");
   rawsetnvalue(&k, n);
   setobjt2s(L, tbl, &k, L->top, luaH_getnum(hvalue(tbl), n));
   api_incr_top(L);
@@ -647,6 +650,7 @@ LUA_API void lua_rawset(lua_State *L, int idx) {
   key = L->top - 2;
   src = L->top - 1;
   api_check(L, ttistable(tbl));
+  luaH_checkaccess(L, hvalue(tbl), "perform indexed assignment on");
   setobj2t(L, tbl, key, luaH_set(L, hvalue(tbl), key), src);
   luaC_barriert(L, hvalue(tbl), src);
   L->top -= 2;
@@ -662,6 +666,7 @@ LUA_API void lua_rawseti(lua_State *L, int idx, int n) {
   tbl = index2adr(L, idx);
   src = L->top - 1;
   api_check(L, ttistable(tbl));
+  luaH_checkaccess(L, hvalue(tbl), "perform indexed assignment on");
   rawsetnvalue(&key, n);
   setobj2t(L, tbl, &key, luaH_setnum(L, hvalue(tbl), n), src);
   luaC_barriert(L, hvalue(tbl), src);
@@ -941,6 +946,7 @@ LUA_API int lua_next(lua_State *L, int idx) {
   lua_lock(L);
   t = index2adr(L, idx);
   api_check(L, ttistable(t));
+  luaH_checkaccess(L, hvalue(t), "iterate");
   more = luaH_next(L, hvalue(t), L->top - 1);
   if (more) {
     api_incr_top(L);
@@ -1095,6 +1101,26 @@ LUA_API int lua_isfrozen(lua_State *L, int idx) {
   frozen = hvalue(o)->frozen;
   lua_unlock(L);
   return frozen;
+}
+
+LUA_API void lua_disallowtaintedaccess(lua_State *L, int idx) {
+  StkId o;
+  lua_lock(L);
+  o = index2adr(L, idx);
+  api_check(L, ttistable(o));
+  hvalue(o)->disallowtainted = 1;
+  lua_unlock(L);
+}
+
+LUA_API int lua_canaccesstable(lua_State *L, int idx) {
+  StkId o;
+  int res;
+  lua_lock(L);
+  o = index2adr(L, idx);
+  api_check(L, ttistable(o));
+  res = luaH_canaccess(L, hvalue(o));
+  lua_unlock(L);
+  return res;
 }
 
 LUA_API size_t lua_objsize(lua_State *L, int idx) {

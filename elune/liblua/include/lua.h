@@ -347,6 +347,8 @@ LUA_API int lua_absindex(lua_State *L, int idx);
 LUA_API void lua_copy(lua_State *L, int fromidx, int toidx);
 LUA_API void lua_freezetable(lua_State *L, int idx);
 LUA_API int lua_isfrozen(lua_State *L, int idx);
+LUA_API void lua_disallowtaintedaccess(lua_State *L, int idx);
+LUA_API int lua_canaccesstable(lua_State *L, int idx);
 LUA_API size_t lua_objsize(lua_State *L, int idx);
 LUA_API int lua_resumefrom(lua_State *L, lua_State *from, int nargs);
 LUA_API int lua_toint(lua_State *L, int idx);

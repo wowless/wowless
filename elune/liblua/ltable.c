@@ -349,6 +349,7 @@ Table *luaH_new(lua_State *L, int narray, int nhash) {
   t->metatable = NULL;
   t->flags = cast_byte(~0);
   t->frozen = 0;
+  t->disallowtainted = 0;
   /* temporary values (kept only if some malloc fails) */
   t->array = NULL;
   t->sizearray = 0;
@@ -483,6 +484,13 @@ const TValue *luaH_get(Table *t, const TValue *key) {
       return luaO_nilobject;
     }
   }
+}
+
+void luaH_accesserror(lua_State *L, const char *op) {
+  luaG_runerror(L,
+                "attempted to %s a table that cannot be accessed while tainted "
+                "(execution tainted by '%s')",
+                op, getstr(L->stacktaint));
 }
 
 void luaH_checkmutable(lua_State *L, const Table *t) {

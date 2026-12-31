@@ -35028,9 +35028,10 @@ canaccesssecrets:
   - name: canAccessSecrets
     type: boolean
 canaccesstable:
+  impl: canaccesstable
   inputs:
   - name: table
-    type: unknown
+    type: table
   outputs:
   - name: canAccessTable
     type: boolean
@@ -41841,6 +41842,7 @@ SetSendMailShowing:
   outputs:
 SetSpellbookPetAction:
 settablesecurity:
+  impl: settablesecurity
   inputs:
   - name: table
     type: table

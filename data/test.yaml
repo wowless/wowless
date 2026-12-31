@@ -36,6 +36,8 @@ C_Traits.GetConfigInfo_Forever:
   C_ClassTalents.GetActiveConfigID:
   C_ClassTalents.GetTraitTreeForSpec_Forever:
   C_Traits.GetConfigInfo_Forever:
+canaccesstable:
+  canaccesstable:
 ClassicExpansionAtLeast:
   ClassicExpansionAtLeast:
 ClassicTalents:
@@ -204,6 +206,8 @@ secureexecuterange:
   secureexecuterange:
 secureget:
   secureget:
+settablesecurity:
+  settablesecurity:
 string.contains:
   string.contains:
 string.endswith:

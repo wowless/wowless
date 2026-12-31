@@ -260,6 +260,8 @@ C_XMLUtil.GetTemplateInfo_10_2:
   moduledelegate:
     function: GetTemplateInfo
     name: templates
+canaccesstable:
+  stdlib: canaccesstable
 ClassicExpansionAtLeast:
   impl:
     modules:
@@ -683,6 +685,8 @@ setmetatable:
   stdlib: setmetatable
 SetPortraitTexture:
   impl:
+settablesecurity:
+  stdlib: settablesecurity
 strcmputf8i:
   stdlib: strcmputf8i
 strconcat:
