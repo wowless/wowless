@@ -292,6 +292,81 @@ G.testsuite.sync = function()
 
     ['button textures'] = function()
       return {
+        ['disabled checked'] = function()
+          local tests = {}
+          for _, enabled in ipairs({ false, true }) do
+            for _, checked in ipairs({ false, true }) do
+              local shown = checked and not enabled
+              local function init()
+                local b = CreateFrame('CheckButton')
+                return b, b:CreateTexture()
+              end
+              local name = (enabled and 'enabled ' or 'disabled ') .. (checked and 'checked ' or 'unchecked ')
+              tests[name .. 'before'] = function()
+                local b, t = init()
+                b:SetEnabled(enabled)
+                b:SetChecked(checked)
+                b:SetDisabledCheckedTexture(t)
+                assertEquals(shown, t:IsShown())
+              end
+              tests[name .. 'then checked'] = function()
+                local b, t = init()
+                b:SetDisabledCheckedTexture(t)
+                b:SetEnabled(enabled)
+                b:SetChecked(checked)
+                assertEquals(shown, t:IsShown())
+              end
+              tests[name .. 'then enabled'] = function()
+                local b, t = init()
+                b:SetDisabledCheckedTexture(t)
+                b:SetChecked(checked)
+                b:SetEnabled(enabled)
+                assertEquals(shown, t:IsShown())
+              end
+            end
+          end
+          return tests
+        end,
+        ['draw layers'] = function()
+          local cases = {
+            CheckButton = {
+              CheckedTexture = 'OVERLAY',
+              DisabledCheckedTexture = 'OVERLAY',
+              DisabledTexture = 'ARTWORK',
+              HighlightTexture = 'HIGHLIGHT',
+              NormalTexture = 'ARTWORK',
+              PushedTexture = 'ARTWORK',
+            },
+            ColorSelect = {
+              ColorValueThumbTexture = 'OVERLAY',
+              ColorWheelThumbTexture = 'OVERLAY',
+            },
+            Slider = {
+              ThumbTexture = 'OVERLAY',
+            },
+          }
+          local tests = {}
+          for ftype, layers in pairs(cases) do
+            for field, layer in pairs(layers) do
+              tests[field] = function()
+                return {
+                  ['from asset'] = function()
+                    local f = CreateFrame(ftype)
+                    f['Set' .. field](f, 136235)
+                    assertEquals(layer, (f['Get' .. field](f):GetDrawLayer()))
+                  end,
+                  ['from texture'] = function()
+                    local f = CreateFrame(ftype)
+                    local t = f:CreateTexture()
+                    f['Set' .. field](f, t)
+                    assertEquals(layer, (t:GetDrawLayer()))
+                  end,
+                }
+              end
+            end
+          end
+          return tests
+        end,
         ['parent'] = function()
           local function init()
             local b = CreateFrame('Button')
@@ -341,6 +416,45 @@ G.testsuite.sync = function()
               assertEquals(2, b:GetNumRegions())
               assertEquals(t2, b:GetNormalTexture())
               assertEquals(b, t:GetParent())
+            end,
+          }
+        end,
+        ['replaced'] = function()
+          local function init(field)
+            local b = CreateFrame('Button')
+            local t1, t2 = b:CreateTexture(), b:CreateTexture()
+            b['Set' .. field](b, t1)
+            b['Set' .. field](b, t2)
+            return t1, t2
+          end
+          return {
+            HighlightTexture = function()
+              local t1, t2 = init('HighlightTexture')
+              return {
+                ['new layer'] = function()
+                  assertEquals('HIGHLIGHT', (t2:GetDrawLayer()))
+                end,
+                ['new shown'] = function()
+                  assertEquals(true, t2:IsShown())
+                end,
+                ['old layer'] = function()
+                  assertEquals('ARTWORK', (t1:GetDrawLayer()))
+                end,
+                ['old shown'] = function()
+                  assertEquals(false, t1:IsShown())
+                end,
+              }
+            end,
+            NormalTexture = function()
+              local t1, t2 = init('NormalTexture')
+              return {
+                ['new shown'] = function()
+                  assertEquals(true, t2:IsShown())
+                end,
+                ['old shown'] = function()
+                  assertEquals(false, t1:IsShown())
+                end,
+              }
             end,
           }
         end,

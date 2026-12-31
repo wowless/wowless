@@ -384,6 +384,28 @@
     </Scripts>
   </CheckButton>
 
+  <CheckButton>
+    <CheckedTexture parentKey='Checked' file='Interface\Icons\Temp' />
+    <DisabledCheckedTexture parentKey='DisabledChecked' file='Interface\Icons\Temp' />
+    <HighlightTexture parentKey='OldHighlight' file='Interface\Icons\Temp' />
+    <HighlightTexture parentKey='NewHighlight' file='Interface\Icons\Temp' />
+    <NormalTexture parentKey='OldNormal' file='Interface\Icons\Temp' />
+    <NormalTexture parentKey='NewNormal' file='Interface\Icons\Temp' />
+    <Scripts>
+      <OnLoad>
+        assertEquals('OVERLAY', (self.Checked:GetDrawLayer()))
+        assertEquals('OVERLAY', (self.DisabledChecked:GetDrawLayer()))
+        assertEquals(false, self.DisabledChecked:IsShown())
+        assertEquals('HIGHLIGHT', (self.NewHighlight:GetDrawLayer()))
+        assertEquals(true, self.NewHighlight:IsShown())
+        assertEquals('ARTWORK', (self.OldHighlight:GetDrawLayer()))
+        assertEquals(false, self.OldHighlight:IsShown())
+        assertEquals(true, self.NewNormal:IsShown())
+        assertEquals(false, self.OldNormal:IsShown())
+      </OnLoad>
+    </Scripts>
+  </CheckButton>
+
   <Script>
     _G.WowlessLog = {}
   </Script>

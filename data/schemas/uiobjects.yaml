@@ -56,11 +56,13 @@ type:
                               type: string
                       settexture:
                         record:
-                          extra:
+                          drawlayer:
                             type: string
                           field:
                             required: true
                             type: string
+                          hidesreplaced:
+                            type: flag
                           return:
                             type: flag
                           shown:
