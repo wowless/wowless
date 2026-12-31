@@ -48,6 +48,14 @@ lies:
       outputs:
       - _add:
           nilable: true
+    canaccesstable:
+      inputs:
+      - _add:
+          nilable: true
+        type:
+          _change:
+            from: unknown
+            to: any
     CreateSecureDelegate:
       inputs:
       - type:

@@ -101,8 +101,10 @@ void luaV_gettable(lua_State *L, const TValue *t, TValue *key, StkId val) {
     const TValue *tm;
     if (ttistable(t)) { /* `t' is a table? */
       Table *h = hvalue(t);
-      const TValue *res = luaH_get(h, key); /* do a primitive get */
-      if (!ttisnil(res) ||                  /* result is no nil? */
+      const TValue *res;
+      luaH_checkaccess(L, h, "index");
+      res = luaH_get(h, key); /* do a primitive get */
+      if (!ttisnil(res) ||    /* result is no nil? */
           (tm = fasttm(L, h->metatable, TM_INDEX)) == NULL) { /* or no TM? */
         setobjt2s(L, t, key, val, res);
         return;
@@ -127,6 +129,7 @@ void luaV_settable(lua_State *L, const TValue *t, TValue *key, StkId val) {
     const TValue *tm;
     if (ttistable(t)) { /* `t' is a table? */
       Table *h = hvalue(t);
+      luaH_checkaccess(L, h, "perform indexed assignment on");
       if (h->frozen) {
         tm = fasttm(L, h->metatable, TM_NEWINDEX);
         if (tm == NULL) {
@@ -613,6 +616,7 @@ reentry: /* entry point */
         const TValue *rb = RB(i);
         switch (ttype(rb)) {
           case LUA_TTABLE: {
+            Protect(luaH_checkaccess(L, hvalue(rb), "get length of"));
             setnvalue(L, ra, cast_num(luaH_getn(hvalue(rb))));
             break;
           }

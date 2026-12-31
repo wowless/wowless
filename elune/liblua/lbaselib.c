@@ -668,6 +668,29 @@ static int luaB_securecopy(lua_State *L) {
   return 1;
 }
 
+static int luaB_canaccesstable(lua_State *L) {
+  lua_pushboolean(L, lua_istable(L, 1) && lua_canaccesstable(L, 1));
+  return 1;
+}
+
+/* Values of the client's Enum.TableSecurityOption. */
+enum {
+  TABLESECURITY_DISALLOWTAINTEDACCESS = 0,
+};
+
+static int luaB_settablesecurity(lua_State *L) {
+  /* In the client, a tainted call does nothing, not even check arguments. */
+  if (!luaL_issecure(L)) {
+    return 0;
+  }
+  luaL_checktype(L, 1, LUA_TTABLE);
+  /* TODO support DisallowSecretKeys and SecretWrapContents */
+  if (luaL_checkint(L, 2) == TABLESECURITY_DISALLOWTAINTEDACCESS) {
+    lua_disallowtaintedaccess(L, 1);
+  }
+  return 0;
+}
+
 static int luaB_geterrorhandler(lua_State *L) {
   lua_pushvalue(L, LUA_ERRORHANDLERINDEX);
   lua_getfenv(L, -1);
@@ -913,6 +936,7 @@ static const luaL_Reg baselib_shared[] = {
     {"CreateFromMixins",        luaB_createfrommixins       },
     {"Mixin",                   luaB_mixin                  },
     {"assert",                  luaB_assert                 },
+    {"canaccesstable",          luaB_canaccesstable         },
     {"collectgarbage",          luaB_collectgarbage         },
     {"dumpobject",              luaB_dumpobject             },
     {"error",                   luaB_error                  },
@@ -947,6 +971,7 @@ static const luaL_Reg baselib_shared[] = {
     {"seterrorhandler",         luaB_seterrorhandler        },
     {"setfenv",                 luaB_setfenv                },
     {"setmetatable",            luaB_setmetatable           },
+    {"settablesecurity",        luaB_settablesecurity       },
     {"SwapToGlobalEnvironment", luaB_swaptoglobalenvironment},
     {"tonumber",                luaB_tonumber               },
     {"tostring",                luaB_tostring               },

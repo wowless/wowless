@@ -20,7 +20,7 @@
 -- luacheck: globals date
 -- luacheck: globals dumpobject mapvalues Mixin CreateFromMixins securecallmethod
 -- luacheck: globals table.freeze table.isfrozen table.count table.wipe
--- luacheck: globals securecopy
+-- luacheck: globals securecopy canaccesstable settablesecurity
 -- luacheck: globals TestFrameUserdata
 
 local case = _G.case
@@ -2733,4 +2733,246 @@ case('tables: nan cannot be used as a table key', function()
   local ok, err = pcall(nantest)
   assert(not ok, 'expected \'nantest\' call to fail')
   assert(string.find(err, 'table index is NaN'), 'expected \'nantest\' call to fail because table index is a NaN')
+end)
+
+-- The option is the client's Enum.TableSecurityOption.DisallowTaintedAccess.
+-- The errors are what the client raises for a frame's forbidden table, checked
+-- from an addon. It has not been checked that settablesecurity gives any other
+-- table the same errors, since a client ignores a tainted call to it.
+do
+  local function T(op)
+    return 'attempted to ' .. op .. ' a table that cannot be accessed while tainted %(execution tainted by \'[^\']+\'%)'
+  end
+  local index = T('index')
+  local assign = T('perform indexed assignment on')
+  local length = T('get length of')
+  local iterate = T('iterate')
+  -- Operators name the line they are on; C functions do not.
+  local rejected = {
+    ['__index chain'] = {
+      ':%d+: ' .. index,
+      function(_, chained)
+        return chained.key
+      end,
+    },
+    ['__newindex chain'] = {
+      ':%d+: ' .. assign,
+      function(_, chained)
+        chained.key = 1
+      end,
+    },
+    ['assign'] = {
+      ':%d+: ' .. assign,
+      function(t)
+        t.key = 1
+      end,
+    },
+    ['get'] = {
+      ':%d+: ' .. index,
+      function(t)
+        return t.key
+      end,
+    },
+    ['get integer'] = {
+      ':%d+: ' .. index,
+      function(t)
+        return t[1]
+      end,
+    },
+    ['get missing'] = {
+      ':%d+: ' .. index,
+      function(t)
+        return t.missing
+      end,
+    },
+    ['ipairs'] = {
+      '^' .. index,
+      function(t)
+        for _ in ipairs(t) do
+        end
+      end,
+    },
+    ['getmetatable of a table it is the metatable of'] = {
+      '^' .. index,
+      function(t)
+        return getmetatable(setmetatable({}, t))
+      end,
+    },
+    ['length'] = {
+      ':%d+: ' .. length,
+      function(t)
+        return #t
+      end,
+    },
+    ['method'] = {
+      ':%d+: ' .. index,
+      function(t)
+        return t:key()
+      end,
+    },
+    ['next'] = {
+      '^' .. iterate,
+      function(t)
+        return next(t)
+      end,
+    },
+    ['pairs'] = {
+      '^' .. iterate,
+      function(t)
+        for _ in pairs(t) do
+        end
+      end,
+    },
+    ['rawget'] = {
+      '^' .. index,
+      function(t)
+        return rawget(t, 'key')
+      end,
+    },
+    ['rawset'] = {
+      '^' .. assign,
+      function(t)
+        rawset(t, 'key', 1)
+      end,
+    },
+    ['securecopy'] = {
+      '^securecopy%(%): ' .. iterate .. '\nLua Taint: ',
+      function(t)
+        return securecopy(t)
+      end,
+    },
+    ['table.concat'] = {
+      '^' .. length,
+      function(t)
+        return table.concat(t)
+      end,
+    },
+    ['table.insert'] = {
+      '^' .. length,
+      function(t)
+        table.insert(t, 1)
+      end,
+    },
+    ['table.remove'] = {
+      '^' .. length,
+      function(t)
+        return table.remove(t)
+      end,
+    },
+    ['table.sort'] = {
+      '^' .. length,
+      function(t)
+        table.sort(t)
+      end,
+    },
+    ['table.wipe'] = {
+      '^' .. iterate,
+      function(t)
+        table.wipe(t)
+      end,
+    },
+    ['tostring of a table it is the metatable of'] = {
+      '^' .. index,
+      function(t)
+        return tostring(setmetatable({}, t))
+      end,
+    },
+    ['unpack'] = {
+      '^' .. length,
+      function(t)
+        return unpack(t)
+      end,
+    },
+  }
+  for name, v in pairs(rejected) do
+    case('settablesecurity: rejects tainted ' .. name, function()
+      local t = { 'one', key = 'value' }
+      local chained = setmetatable({}, { __index = t, __newindex = t })
+      settablesecurity(t, 0)
+      local ok, err
+      securecall(function()
+        forceinsecure()
+        ok, err = pcall(v[2], t, chained)
+      end)
+      -- Reading the results taints this function, so it reads the table first.
+      assert(table.count(t) == 2 and t[1] == 'one' and t.key == 'value', 'expected an unchanged table')
+      assert(ok == false, 'expected an error')
+      assert(string.find(err, v[1]), err)
+    end)
+  end
+end
+
+case('settablesecurity: allows secure access', function()
+  local t = { 'one', key = 'value' }
+  assert(select('#', settablesecurity(t, 0)) == 0, 'expected no return values')
+  t.key = 'changed'
+  rawset(t, 'new', 'new')
+  table.insert(t, 'two')
+  assert(t.key == 'changed' and rawget(t, 'new') == 'new' and #t == 2, 'expected writes to be readable')
+  assert(table.count(t) == 4 and next(t) ~= nil, 'expected to iterate')
+  assert(canaccesstable(t), 'expected secure code to have access')
+end)
+
+case('settablesecurity: allows tainted operations on the table itself', function()
+  local t = {}
+  settablesecurity(t, 0)
+  local accessible, kind, equal, frozen, iterated
+  securecall(function()
+    forceinsecure()
+    accessible = canaccesstable(t)
+    kind = type(t)
+    equal = rawequal(t, t) and t == t -- luacheck: ignore 581
+    frozen = table.isfrozen(t)
+    iterated = select(2, pairs(t))
+  end)
+  assert(accessible == false, 'expected tainted code not to have access')
+  assert(kind == 'table' and equal and not frozen and iterated == t, 'expected operations to succeed')
+end)
+
+case('settablesecurity: allows tainted getmetatable, which respects __metatable', function()
+  local mt = {}
+  local plain = setmetatable({}, mt)
+  local protected = setmetatable({}, { __metatable = 'Forbidden' })
+  settablesecurity(plain, 0)
+  settablesecurity(protected, 0)
+  local plainmt, protectedmt, ok, err
+  securecall(function()
+    forceinsecure()
+    plainmt = getmetatable(plain)
+    protectedmt = getmetatable(protected)
+    ok, err = pcall(function()
+      setmetatable(protected, {})
+    end)
+  end)
+  assert(plainmt == mt, 'expected the metatable')
+  assert(protectedmt == 'Forbidden', 'expected the __metatable field')
+  assert(ok == false and string.find(err, 'cannot change a protected metatable'), err)
+end)
+
+case('settablesecurity: allows tainted use of a table with it as its metatable', function()
+  local mt = {}
+  settablesecurity(mt, 0)
+  local missing, length, new
+  securecall(function()
+    forceinsecure()
+    local t = setmetatable({}, mt)
+    missing = t.missing
+    length = #t
+    t.new = 'new'
+    new = t.new
+  end)
+  assert(missing == nil and length == 0 and new == 'new', 'expected operations to succeed')
+end)
+
+case('settablesecurity: does nothing when called tainted', function()
+  local t = { key = 'value' }
+  local count, value, accessible
+  securecall(function()
+    forceinsecure()
+    count = select('#', settablesecurity(t, 0)) + select('#', settablesecurity())
+    value = t.key
+    accessible = canaccesstable(t)
+  end)
+  assert(count == 0, 'expected no return values')
+  assert(value == 'value' and accessible, 'expected tainted code to keep access')
 end)

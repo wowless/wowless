@@ -1016,22 +1016,21 @@ typedef struct SecureCopyState {
 
 /*
  * Raises a securecopy error as the retail client words it: prefixed with
- * "securecopy(): " and, when the stack is tainted, followed by a
- * "Lua Taint: " line naming the stack taint.
+ * "securecopy(): " rather than the caller's position and, when the stack is
+ * tainted, followed by a "Lua Taint: " line naming the stack taint.
  */
 static int aux_securecopyerror(lua_State *L, const char *fmt, ...) {
   const char *taint = lua_getstacktaint(L);
   va_list argp;
   va_start(argp, fmt);
-  luaL_where(L, 1);
   lua_pushliteral(L, "securecopy(): ");
   lua_pushvfstring(L, fmt, argp);
   va_end(argp);
   if (taint != NULL) {
     lua_pushfstring(L, "\nLua Taint: %s", taint);
-    lua_concat(L, 4);
-  } else {
     lua_concat(L, 3);
+  } else {
+    lua_concat(L, 2);
   }
   return lua_error(L);
 }
@@ -1043,6 +1042,12 @@ static void aux_securecopyvalue(lua_State *L, int idx, int depth,
   lua_restoretaint(L, &state->taint);
 
   if (lua_istable(L, idx)) {
+    if (!lua_canaccesstable(L, idx)) {
+      aux_securecopyerror(L,
+                          "attempted to iterate a table that cannot be "
+                          "accessed while tainted (execution tainted by '%s')",
+                          lua_getstacktaint(L));
+    }
     lua_rawgeti(L, idx, 0);
     /*
      * ======================================================================

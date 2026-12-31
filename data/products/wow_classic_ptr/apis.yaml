@@ -21720,9 +21720,11 @@ canaccesssecrets:
   - name: canAccessSecrets
     type: boolean
 canaccesstable:
+  impl: canaccesstable
   inputs:
   - name: table
-    type: unknown
+    nilable: true
+    type: any
   outputs:
   - name: canAccessTable
     type: boolean
