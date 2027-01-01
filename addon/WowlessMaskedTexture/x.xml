@@ -1,0 +1,321 @@
+<Ui>
+  <Frame name="WowlessMaskedTextureTemplate" virtual="true">
+    <Layers>
+      <Layer level="BACKGROUND">
+        <Texture name="$parentFoo" parentKey="Foo" />
+        <Texture parentKey="Bar" />
+        <FontString parentKey="Str" />
+      </Layer>
+    </Layers>
+  </Frame>
+  <Texture name="WowlessMaskedTextureTextureTemplate" virtual="true">
+    <Size x="7" y="9" />
+  </Texture>
+  <MaskTexture name="WowlessMaskedTextureMaskTemplate" virtual="true" />
+  <Frame name="WowlessMaskedTextureInherits">
+    <Layers>
+      <Layer>
+        <MaskTexture parentKey="Mask" inherits="WowlessMaskedTextureTextureTemplate" />
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureOther" inherits="WowlessMaskedTextureTemplate" />
+  <Frame name="WowlessMaskedTextureCaseMismatch" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureCaseMismatchMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="foo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureChildFrame" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureChildFrameMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Kid.Foo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+    <Frames>
+      <Frame parentKey="Kid">
+        <Layers>
+          <Layer>
+            <Texture parentKey="Foo" />
+          </Layer>
+        </Layers>
+      </Frame>
+    </Frames>
+  </Frame>
+  <Frame name="WowlessMaskedTextureEmpty" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureEmptyMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureFirstMissing" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureFirstMissingMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Nonsense" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureFontString" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureFontStringMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Str" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureFound" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureFoundMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Foo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureFrame" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureFrameMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="$parent" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureLaterLayer" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureLaterLayerMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Later" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+      <Layer level="OVERLAY">
+        <Texture parentKey="Later" />
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureMask" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureMaskMask" parentKey="Mask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Mask" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureNoChildKey" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureNoChildKeyMask">
+          <MaskedTextures>
+            <MaskedTexture />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureOtherFrame" inherits="WowlessMaskedTextureTemplate">
+    <KeyValues>
+      <KeyValue key="Other" value="WowlessMaskedTextureOther" type="global" />
+    </KeyValues>
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureOtherFrameMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Other.Foo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureParentParent">
+    <Layers>
+      <Layer>
+        <Texture parentKey="Up" />
+      </Layer>
+    </Layers>
+    <Frames>
+      <Frame name="WowlessMaskedTextureParent" inherits="WowlessMaskedTextureTemplate">
+        <Layers>
+          <Layer level="ARTWORK">
+            <MaskTexture name="WowlessMaskedTextureParentMask">
+              <MaskedTextures>
+                <MaskedTexture childKey="$parent.Up" />
+              </MaskedTextures>
+            </MaskTexture>
+          </Layer>
+        </Layers>
+      </Frame>
+    </Frames>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTargetEmpty" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTargetEmptyMask">
+          <MaskedTextures>
+            <MaskedTexture target="" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTargetFrame" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTargetFrameMask">
+          <MaskedTextures>
+            <MaskedTexture target="WowlessMaskedTextureTargetFrame" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTargetKey" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTargetKeyMask">
+          <MaskedTextures>
+            <MaskedTexture target="Foo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTargetKeyPath" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTargetKeyPathMask">
+          <MaskedTextures>
+            <MaskedTexture target="$parent.Foo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTargetLowerCase" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTargetLowerCaseMask">
+          <MaskedTextures>
+            <MaskedTexture target="wowlessmaskedtexturetargetlowercasefoo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTargetName" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTargetNameMask">
+          <MaskedTextures>
+            <MaskedTexture target="WowlessMaskedTextureTargetNameFoo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTargetOtherFrame" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTargetOtherFrameMask">
+          <MaskedTextures>
+            <MaskedTexture target="WowlessMaskedTextureOtherFoo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTargetParent" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTargetParentMask">
+          <MaskedTextures>
+            <MaskedTexture target="$parent" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTargetParentName" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTargetParentNameMask">
+          <MaskedTextures>
+            <MaskedTexture target="$parentFoo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTargetWithChildKey" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTargetWithChildKeyMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Foo" target="$parentFoo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTopParentParent">
+    <Layers>
+      <Layer>
+        <Texture parentKey="Up" />
+      </Layer>
+    </Layers>
+    <Frames>
+      <Frame name="WowlessMaskedTextureTopParent" inherits="WowlessMaskedTextureTemplate">
+        <Layers>
+          <Layer level="ARTWORK">
+            <MaskTexture name="WowlessMaskedTextureTopParentMask">
+              <MaskedTextures>
+                <MaskedTexture childKey="$parent.$parent.Up" />
+              </MaskedTextures>
+            </MaskTexture>
+          </Layer>
+        </Layers>
+      </Frame>
+    </Frames>
+  </Frame>
+  <Frame name="WowlessMaskedTextureTwice" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureTwiceMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Foo" />
+            <MaskedTexture childKey="Foo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+</Ui>

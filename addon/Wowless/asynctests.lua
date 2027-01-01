@@ -578,6 +578,203 @@ G.asynctests = {
       end)
     end)
   end,
+  MaskedTexture = function(done)
+    local function key(name)
+      return 'WowlessMaskedTexture' .. name
+    end
+    local function expect(name, childKey)
+      local fmt = 'Texture %sMask: Can\'t find child texture to be masked %s'
+      G.ExpectRuntimeError(fmt:format(key(name), childKey))
+    end
+    -- The client hasn't found any target we've tried.
+    local function expectTarget(name, target)
+      local fmt = 'Texture %sMask: Can\'t find texture to be masked %s'
+      G.ExpectRuntimeError(fmt:format(key(name), target))
+    end
+    local loaded = _G.C_AddOns.LoadAddOn('WowlessMaskedTexture')
+    -- A MaskTexture can't be a template, but it can inherit a Texture one.
+    G.ExpectRuntimeError('Unrecognized XML: MaskTexture')
+    G.ExpectRuntimeError('Unrecognized XML attribute: name')
+    G.ExpectRuntimeError('Unrecognized XML attribute: virtual')
+    expect('CaseMismatch', 'foo')
+    expect('ChildFrame', 'Kid.Foo')
+    expect('Empty', '')
+    expect('FirstMissing', 'Nonsense')
+    expect('FontString', 'Str')
+    expect('Frame', '$parent')
+    expect('LaterLayer', 'Later')
+    expectTarget('TargetEmpty', '')
+    expectTarget('TargetFrame', 'WowlessMaskedTextureTargetFrame')
+    expectTarget('TargetKey', 'Foo')
+    expectTarget('TargetKeyPath', '$parent.Foo')
+    expectTarget('TargetLowerCase', 'wowlessmaskedtexturetargetlowercasefoo')
+    expectTarget('TargetName', 'WowlessMaskedTextureTargetNameFoo')
+    expectTarget('TargetOtherFrame', 'WowlessMaskedTextureOtherFoo')
+    expectTarget('TargetParent', '$parent')
+    expectTarget('TargetParentName', '$parentFoo')
+    expectTarget('TargetWithChildKey', '$parentFoo')
+    expect('TopParent', '$parent.$parent.Up')
+    -- The textures that have the named frame's mask.
+    local function masked(name)
+      local f = _G[key(name)]
+      local mask = _G[key(name) .. 'Mask']
+      local parent = f:GetParent()
+      local textures = {
+        Bar = f.Bar,
+        Foo = f.Foo,
+        KidFoo = f.Kid and f.Kid.Foo,
+        Later = f.Later,
+        OtherFoo = _G.WowlessMaskedTextureOther.Foo,
+        Up = parent and parent.Up,
+      }
+      local t = {}
+      for k, v in pairs(textures) do
+        for i = 1, v:GetNumMaskTextures() do
+          if v:GetMaskTexture(i) == mask then
+            table.insert(t, k)
+          end
+        end
+      end
+      table.sort(t)
+      return table.concat(t, ',')
+    end
+    local expected = {
+      CaseMismatch = '',
+      ChildFrame = '',
+      Empty = '',
+      FirstMissing = '',
+      FontString = '',
+      Found = 'Foo',
+      Frame = '',
+      LaterLayer = '',
+      Mask = '',
+      NoChildKey = '',
+      OtherFrame = 'OtherFoo',
+      Parent = 'Up',
+      TargetEmpty = '',
+      TargetFrame = '',
+      TargetKey = '',
+      TargetKeyPath = '',
+      TargetLowerCase = '',
+      TargetName = '',
+      TargetOtherFrame = '',
+      TargetParent = '',
+      TargetParentName = '',
+      TargetWithChildKey = '',
+      TopParent = '',
+      Twice = 'Foo',
+    }
+    done(function()
+      local tests = {
+        loaded = function()
+          assertEquals(true, loaded)
+        end,
+        ['mask template'] = function()
+          assertEquals(nil, _G.C_XMLUtil.GetTemplateInfo('WowlessMaskedTextureMaskTemplate'))
+        end,
+        ['mask template in CreateMaskTexture'] = function()
+          local f = CreateFrame('Frame')
+          local msg = 'Frame:CreateMaskTexture(): Couldn\'t find inherited node "WowlessMaskedTextureMaskTemplate"'
+          G.check2(
+            false,
+            msg .. '\nLua Taint: Wowless',
+            pcall(f.CreateMaskTexture, f, nil, nil, 'WowlessMaskedTextureMaskTemplate')
+          )
+        end,
+        ['texture template'] = function()
+          G.check2(7, 9, _G.WowlessMaskedTextureInherits.Mask:GetSize())
+        end,
+        ['texture template in CreateMaskTexture'] = function()
+          local mask = CreateFrame('Frame'):CreateMaskTexture(nil, nil, 'WowlessMaskedTextureTextureTemplate')
+          assertEquals('MaskTexture', mask:GetObjectType())
+          G.check2(7, 9, mask:GetSize())
+        end,
+      }
+      for name, want in pairs(expected) do
+        tests[name] = function()
+          assertEquals(want, masked(name))
+        end
+      end
+      return tests
+    end)
+  end,
+  ['MaskedTexture on a full texture'] = function(done)
+    local function masks(f)
+      return function()
+        local t = f.Foo
+        G.check1(3, t:GetNumMaskTextures())
+        G.check3(f.Mask1, f.Mask2, f.Mask3, t:GetMaskTexture(1), t:GetMaskTexture(2), (t:GetMaskTexture(3)))
+      end
+    end
+    local function summarize(...)
+      local ok, v = ...
+      return ok and 'ok' or v
+    end
+    local load = summarize(pcall(_G.C_AddOns.LoadAddOn, 'WowlessFullMaskedTexture'))
+    local function createFull(name)
+      return summarize(pcall(CreateFrame, 'Frame', name, nil, 'WowlessFullMaskedTextureTemplate'))
+    end
+    local f = CreateFrame('Frame')
+    local create = {
+      createFull('WowlessFullMaskedTextureCreated'),
+      summarize(pcall(CreateFrame, 'Frame')),
+      summarize(pcall(f.CreateTexture, f, 'WowlessFullMaskedTextureCreated1')),
+      summarize(pcall(f.CreateTexture, f)),
+    }
+    local named = CreateFrame('Frame', 'WowlessFullMaskedTextureNamed')
+    local createNamed = {
+      createFull(),
+      summarize(pcall(named.CreateTexture, named)),
+    }
+    local scene = CreateFrame('ModelScene')
+    local createActor = {
+      createFull(),
+      summarize(pcall(scene.CreateActor, scene)),
+      summarize(pcall(f.CreateTexture, f)),
+    }
+    local full = 'Texture already has the maximum number of mask textures (3)\nLua Taint: '
+    done(function()
+      return {
+        ['CreateFrame calls'] = function()
+          local err = 'Frame:CreateTexture(): ' .. full .. 'WowlessFullMaskedTexture'
+          return G.assertRecursivelyEqual({ 'ok', 'ok', err, 'ok' }, create)
+        end,
+        ['CreateFrame then CreateActor'] = function()
+          return G.assertRecursivelyEqual({ 'ok', full .. 'WowlessFullMaskedTexture', 'ok' }, createActor)
+        end,
+        ['CreateFrame then named CreateTexture'] = function()
+          local err = 'WowlessFullMaskedTextureNamed:CreateTexture(): ' .. full .. 'WowlessFullMaskedTexture'
+          return G.assertRecursivelyEqual({ 'ok', err }, createNamed)
+        end,
+        ['CreateTexture texture'] = function()
+          assertEquals('Texture', _G.WowlessFullMaskedTextureCreated1:GetObjectType())
+        end,
+        ['CreateFrame masks'] = masks(_G.WowlessFullMaskedTextureCreated),
+        ['LoadAddOn after element'] = function()
+          assertEquals('Frame', _G.WowlessFullMaskedTextureAfter:GetObjectType())
+        end,
+        ['LoadAddOn after file'] = function()
+          assertEquals(true, _G.WowlessFullMaskedTextureAfterFile)
+        end,
+        ['LoadAddOn error'] = function()
+          assertEquals('LoadAddOn(): ' .. full .. 'WowlessFullMaskedTexture', load)
+        end,
+        ['LoadAddOn masks'] = masks(_G.WowlessFullMaskedTexture),
+        ['startup after element'] = function()
+          assertEquals('Frame', _G.WowlessFullMaskedTextureStartupAfter:GetObjectType())
+        end,
+        ['startup calls'] = function()
+          local calls = {}
+          for i, call in ipairs(_G.WowlessFullMaskedTextureStartupCalls) do
+            calls[i] = summarize(unpack(call))
+          end
+          local err = 'Frame:CreateTexture(): ' .. full .. 'WowlessFullMaskedTextureStartup'
+          return G.assertRecursivelyEqual({ err, 'ok' }, calls)
+        end,
+        ['startup masks'] = masks(_G.WowlessFullMaskedTextureStartup),
+      }
+    end)
+  end,
   ['Mixin source local'] = function(done)
     if not _G.WowlessData.Xml.Mixin then
       done(function() end)

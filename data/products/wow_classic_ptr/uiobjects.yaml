@@ -8564,29 +8564,41 @@ TabardModel:
       outputs:
 Texture:
   fields:
+    maskTextures:
+      init:
+      type: table
   inherits:
     TextureBase:
   methods:
     AddMaskTexture:
+      impl:
+        uiobjectimpl: Texture/AddMaskTexture
       inputs:
       - name: mask
         type:
           uiobject: MaskTexture
       outputs:
     GetMaskTexture:
+      impl:
+        uiobjectimpl: Texture/GetMaskTexture
       inputs:
       - name: index
         type: number
       outputs:
       - name: mask
+        nilable: true
         type:
           uiobject: MaskTexture
     GetNumMaskTextures:
+      impl:
+        uiobjectimpl: Texture/GetNumMaskTextures
       inputs:
       outputs:
       - name: count
         type: number
     RemoveMaskTexture:
+      impl:
+        uiobjectimpl: Texture/RemoveMaskTexture
       inputs:
       - name: mask
         type:

@@ -446,6 +446,11 @@ lies:
             to:
             - name: success
               type: boolean
+    Texture:
+      GetMaskTexture:
+        outputs:
+        - _add:
+            nilable: true
     TextureBase:
       GetAtlas:
         outputs:

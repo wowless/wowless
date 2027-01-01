@@ -1,0 +1,33 @@
+<Ui>
+  <Frame name="WowlessFullMaskedTextureTemplate" virtual="true">
+    <Layers>
+      <Layer level="BACKGROUND">
+        <Texture parentKey="Foo" />
+      </Layer>
+      <Layer level="ARTWORK">
+        <MaskTexture parentKey="Mask1">
+          <MaskedTextures>
+            <MaskedTexture childKey="Foo" />
+          </MaskedTextures>
+        </MaskTexture>
+        <MaskTexture parentKey="Mask2">
+          <MaskedTextures>
+            <MaskedTexture childKey="Foo" />
+          </MaskedTextures>
+        </MaskTexture>
+        <MaskTexture parentKey="Mask3">
+          <MaskedTextures>
+            <MaskedTexture childKey="Foo" />
+          </MaskedTextures>
+        </MaskTexture>
+        <MaskTexture parentKey="Mask4">
+          <MaskedTextures>
+            <MaskedTexture childKey="Foo" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessFullMaskedTexture" inherits="WowlessFullMaskedTextureTemplate" />
+  <Frame name="WowlessFullMaskedTextureAfter" />
+</Ui>

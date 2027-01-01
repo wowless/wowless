@@ -60,6 +60,20 @@ return function(
     return finishOperation(outer, mine, pcall(fn, ...))
   end
 
+  -- The client does not raise this kind of error while evaluating XML. It
+  -- stays pending until an API that checks for one raises it, even if that
+  -- API has nothing to do with the XML. CreateFrame does not check; the APIs
+  -- we know do are the ones which call this (client-verified).
+  local pendingError
+
+  local function RaisePendingError(prefix)
+    local err = pendingError
+    if err then
+      pendingError = nil
+      error(prefix .. err, 0)
+    end
+  end
+
   -- Reports msg as part of the running operation; on the SCRIPT_ERROR
   -- model, queue reports it now with its error type.
   local function reportOperationError(queue, msg)
@@ -497,12 +511,27 @@ return function(
       local a = e.attr
       obj[a.key] = parseTypedValue(a.type, a.value)
     end,
-    maskedtexture = function(_, e, parent)
-      local t = navigate(parent.parent, e.attr.childkey)
-      if t then
-        t:AddMaskTexture(parent)
-      else
-        log(1, 'cannot find maskedtexture childkey %s', e.attr.childkey)
+    maskedtexture = function(ctx, e, parent)
+      local childkey, target = e.attr.childkey, e.attr.target
+      if target then
+        -- The client ignores childKey, and hasn't found any target we've tried.
+        local fmt = 'Texture %s: Can\'t find texture to be masked %s'
+        QueueOperationError(fmt:format(GetDebugName(parent), target))
+        return
+      elseif not childkey then
+        return
+      end
+      local t = navigate(parent.parent, childkey)
+      if t and t:IsObjectType('texture') then
+        if t:GetNumMaskTextures() == 3 then
+          local taint = ctx.taint and '\nLua Taint: ' .. ctx.taint or ''
+          pendingError = 'Texture already has the maximum number of mask textures (3)' .. taint
+        else
+          t:AddMaskTexture(parent)
+        end
+      elseif not t or not t:IsObjectType('masktexture') then
+        local fmt = 'Texture %s: Can\'t find child texture to be masked %s'
+        QueueOperationError(fmt:format(GetDebugName(parent), childkey))
       end
     end,
     maxresize = function(_, e, parent)
@@ -1058,6 +1087,7 @@ return function(
     LoadFile = LoadFile,
     LoadSavedVariables = LoadSavedVariables,
     QueueOperationError = QueueOperationError,
+    RaisePendingError = RaisePendingError,
     RunOperation = RunOperation,
   }
 end

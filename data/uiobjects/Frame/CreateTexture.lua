@@ -1,4 +1,6 @@
-local api = ...
+local api, xmleval = ...
 return function(self, name, layer, inherits, sublevel)
-  return api.CreateChildUIObject('texture', self, name, inherits, layer, sublevel)
+  local texture = api.CreateChildUIObject('texture', self, name, inherits, layer, sublevel)
+  xmleval.RaisePendingError((self.name or self:GetObjectType()) .. ':CreateTexture(): ')
+  return texture
 end

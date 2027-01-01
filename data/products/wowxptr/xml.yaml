@@ -749,6 +749,7 @@ Layer:
     tags:
       FontString:
       Line:
+      MaskTexture:
       Texture:
   impl: transparent
 Layers:
@@ -837,6 +838,8 @@ MaskedTexture:
   attributes:
     childkey:
       type: string
+    target:
+      type: string
 MaskedTextures:
   contents:
     tags:
@@ -854,6 +857,7 @@ MaskTexture:
   extends: Texture
   impl:
     uiobject: MaskTexture
+  sealed: true
 MaxColor:
   extends: Color
 MaxResize:

@@ -363,6 +363,7 @@ return function(addons, datalua, envmodule, events, loadercfg, log, vfs, xmleval
     else
       -- An on-demand load is an operation of its own.
       xmleval.RunOperation(doLoadAddon, addon)
+      xmleval.RaisePendingError('LoadAddOn(): ')
       return true, nil
     end
   end
