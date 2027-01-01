@@ -75,6 +75,20 @@ WowlessErrorQueue:
   - bad.lua
   - x.xml
   - lua.lua
+WowlessFullMaskedTexture:
+  attributes:
+    LoadOnDemand: '1'
+  description: Gives one texture more masks than the client allows, which makes its
+    LoadAddOn raise an error.
+  toc:
+  - x.xml
+  - after.lua
+WowlessFullMaskedTextureStartup:
+  description: Gives one texture more masks than the client allows during startup
+    loading, and records which later call raises the error.
+  toc:
+  - x.xml
+  - after.lua
 WowlessImportDep:
   attributes:
     Dependencies: WowlessImportTransitive
@@ -122,6 +136,13 @@ WowlessLoadOrderC:
   description: Tests addon load order, with WowlessLoadOrderA and WowlessLoadOrderb.
   toc:
   - WowlessLoadOrderC.lua
+WowlessMaskedTexture:
+  attributes:
+    LoadOnDemand: '1'
+  description: Names masked textures in ways that do and do not find one. It is LoadOnDemand,
+    so its messages do not count toward the startup limit.
+  toc:
+  - x.xml
 WowlessPartitions:
   attributes:
     LoadOnDemand: '1'

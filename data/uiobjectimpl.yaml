@@ -77,6 +77,7 @@ Frame/CreateTexture:
   luafile:
     modules:
       api:
+      xmleval:
 Frame/ExecuteAttribute:
   luafile:
     modules:
@@ -138,6 +139,7 @@ ModelScene/CreateActor:
   luafile:
     modules:
       api:
+      xmleval:
 MouseMixin/EnableMouse:
   luafile:
 MouseMixin/IsMouseEnabled:
@@ -288,10 +290,18 @@ StatusBar/SetStatusBarColor:
 StatusBar/SetValue:
   moduledelegate:
     name: statusbar
+Texture/AddMaskTexture:
+  luafile:
+Texture/GetMaskTexture:
+  luafile:
+Texture/GetNumMaskTextures:
+  luafile:
 Texture/GetTexture:
   luafile:
     modules:
       datalua:
+Texture/RemoveMaskTexture:
+  luafile:
 Texture/SetAtlas:
   luafile:
     modules:

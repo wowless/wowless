@@ -584,6 +584,11 @@ lies:
         outputs:
         - _add:
             nilable: true
+    Texture:
+      GetMaskTexture:
+        outputs:
+        - _add:
+            nilable: true
     TextureBase:
       GetAtlas:
         outputs:

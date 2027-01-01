@@ -1756,8 +1756,153 @@ G.testsuite.uiobjects = function()
           }
           return G.checkStateMachine(states, transitions, 'init')
         end,
+        masks = function()
+          local function check(t, ...)
+            local n = select('#', ...)
+            check1(n, t:GetNumMaskTextures())
+            check1(nil, t:GetMaskTexture(0))
+            for i = 1, n do
+              check1((select(i, ...)), t:GetMaskTexture(i))
+            end
+            check1(nil, t:GetMaskTexture(n + 1))
+          end
+          local f = CreateFrame('Frame')
+          local a = f:CreateMaskTexture()
+          local b = f:CreateMaskTexture()
+          local c = f:CreateMaskTexture()
+          local function new(...)
+            local t = f:CreateTexture()
+            for i = 1, select('#', ...) do
+              check0(t:AddMaskTexture((select(i, ...))))
+            end
+            return t
+          end
+          local function full(mask)
+            local t = new(a, b, c)
+            local msg = 'Texture:AddMaskTexture(): Texture already has the maximum number of mask textures (3)'
+            check2(false, msg .. '\nLua Taint: ' .. addonName, pcall(t.AddMaskTexture, t, mask))
+            check(t, a, b, c)
+          end
+          return {
+            ['add again'] = function()
+              check(new(a, b, a), a, b)
+            end,
+            ['add another frame\'s'] = function()
+              local mask = CreateFrame('Frame'):CreateMaskTexture()
+              check(new(mask), mask)
+            end,
+            ['add fourth'] = function()
+              full(f:CreateMaskTexture())
+            end,
+            ['add fourth to named'] = function()
+              local t = f:CreateTexture('WowlessFullNamedTexture')
+              for _, mask in ipairs({ a, b, c }) do
+                t:AddMaskTexture(mask)
+              end
+              local msg = 'WowlessFullNamedTexture:AddMaskTexture(): '
+                .. 'Texture already has the maximum number of mask textures (3)'
+              check2(false, msg .. '\nLua Taint: ' .. addonName, pcall(t.AddMaskTexture, t, a))
+            end,
+            ['add hidden'] = function()
+              local mask = f:CreateMaskTexture()
+              mask:Hide()
+              check(new(mask), mask)
+            end,
+            ['add in order'] = function()
+              check(new(b, a), b, a)
+            end,
+            ['add present to full'] = function()
+              full(a)
+            end,
+            ['add to two textures'] = function()
+              local t = new(a)
+              local u = new(a)
+              check(t, a)
+              check(u, a)
+            end,
+            ['bad arguments'] = function()
+              if _G.__wowless then -- TODO match the client's messages for bad arguments to methods
+                return
+              end
+              local t = new(a)
+              local usage = 'bad argument #2 to \'?\' (%sUsage: %s)'
+              local get = 'local mask = self:GetMaskTexture(index)'
+              local range = 'outside of expected range 0 to 4294967295 - '
+              local wrong = 'Wrong object type for function - '
+              local function bad(detail, call, method, arg)
+                return function()
+                  check2(false, usage:format(detail, call), pcall(t[method], t, arg))
+                end
+              end
+              return {
+                ['add nil'] = bad('', 'self:AddMaskTexture(mask)', 'AddMaskTexture', nil),
+                ['add texture'] = bad(wrong, 'self:AddMaskTexture(mask)', 'AddMaskTexture', f:CreateTexture()),
+                ['get negative'] = bad(range, get, 'GetMaskTexture', -1),
+                ['get nil'] = bad('', get, 'GetMaskTexture', nil),
+                ['remove nil'] = bad('', 'self:RemoveMaskTexture(mask)', 'RemoveMaskTexture', nil),
+                ['remove texture'] = bad(wrong, 'self:RemoveMaskTexture(mask)', 'RemoveMaskTexture', f:CreateTexture()),
+              }
+            end,
+            fresh = function()
+              check(new())
+            end,
+            ['index conversion'] = function()
+              local t = new(a, b)
+              check1(a, t:GetMaskTexture('1'))
+              check1(a, t:GetMaskTexture(0.5))
+              check1(a, t:GetMaskTexture(1.5))
+            end,
+            ['only textures'] = function()
+              for _, obj in ipairs({ a, f:CreateLine() }) do
+                check4(
+                  nil,
+                  nil,
+                  nil,
+                  nil,
+                  obj.AddMaskTexture,
+                  obj.GetMaskTexture,
+                  obj.GetNumMaskTextures,
+                  obj.RemoveMaskTexture
+                )
+              end
+            end,
+            ['remove absent'] = function()
+              local t = new(a)
+              check0(t:RemoveMaskTexture(b))
+              check(t, a)
+            end,
+            ['remove and add'] = function()
+              local t = new(a, b)
+              check0(t:RemoveMaskTexture(a))
+              check0(t:AddMaskTexture(a))
+              check(t, b, a)
+            end,
+            ['remove first'] = function()
+              local t = new(a, b, c)
+              check0(t:RemoveMaskTexture(a))
+              check(t, b, c)
+            end,
+            ['remove middle'] = function()
+              local t = new(a, b, c)
+              check0(t:RemoveMaskTexture(b))
+              check(t, a, c)
+            end,
+            ['reparent mask'] = function()
+              local mask = f:CreateMaskTexture()
+              local t = new(mask)
+              mask:SetParent(CreateFrame('Frame'))
+              check(t, mask)
+            end,
+            ['set texture'] = function()
+              local t = new(a)
+              t:SetTexture(nil)
+              check(t, a)
+            end,
+          }
+        end,
       }
     end,
+
     TextureCoordTranslation = function()
       -- The XML name doesn't work from Lua.
       local ag = retn(1, CreateFrame('Frame'):CreateAnimationGroup())
