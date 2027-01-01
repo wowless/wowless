@@ -1821,7 +1821,7 @@ G.testsuite.uiobjects = function()
               check(u, a)
             end,
             ['bad arguments'] = function()
-              if _G.__wowless then -- TODO match the client's messages for bad arguments to methods
+              if _G.__wowless then -- issue #974
                 return
               end
               local t = new(a)
