@@ -394,19 +394,21 @@ return function(
 
   local parentMatch = '^$[pP][aA][rR][eE][nN][tT]'
 
-  local function navigate(obj, key)
-    local orig = obj
+  -- Returns the last object key reaches, stopping before avoid, if given.
+  local function navigate(obj, key, avoid)
     for p in key:gmatch('([^.]+)') do
+      local step
       if p:match(parentMatch) then
-        obj = obj.parent
+        step = obj.parent
       else
         local v = obj.luarep[p]
-        obj = v and uiobjects.UserData(v)
+        step = v and uiobjects.UserData(v)
       end
-      if not obj or obj == orig then
+      if not step or step == avoid then
         log(1, 'invalid relativeKey %q', key)
-        return nil
+        return obj
       end
+      obj = step
     end
     return obj
   end
@@ -437,8 +439,9 @@ return function(
         if not anchor.attr.relativekey:match(parentMatch) then
           return anchorWarning(parent, 'anchored to itself', anchor.attr.relativekey)
         end
-        relativeTo = navigate(parent, anchor.attr.relativekey)
-        if not relativeTo or relativeTo == parent then
+        -- The client anchors to the last object it reached.
+        relativeTo = navigate(parent, anchor.attr.relativekey, parent)
+        if relativeTo == parent then
           relativeTo = parent.parent
         end
       else
@@ -521,15 +524,16 @@ return function(
       elseif not childkey then
         return
       end
+      -- The client masks the last object it reached.
       local t = navigate(parent.parent, childkey)
-      if t and t:IsObjectType('texture') then
+      if t:IsObjectType('texture') then
         if t:GetNumMaskTextures() == 3 then
           local taint = ctx.taint and '\nLua Taint: ' .. ctx.taint or ''
           pendingError = 'Texture already has the maximum number of mask textures (3)' .. taint
         else
           t:AddMaskTexture(parent)
         end
-      elseif not t or not t:IsObjectType('masktexture') then
+      elseif not t:IsObjectType('masktexture') then
         local fmt = 'Texture %s: Can\'t find child texture to be masked %s'
         QueueOperationError(fmt:format(GetDebugName(parent), childkey))
       end

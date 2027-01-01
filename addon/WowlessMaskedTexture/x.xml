@@ -106,6 +106,17 @@
       </Layer>
     </Layers>
   </Frame>
+  <Frame name="WowlessMaskedTextureLastMissing" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureLastMissingMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Foo.Nonsense" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
   <Frame name="WowlessMaskedTextureLaterLayer" inherits="WowlessMaskedTextureTemplate">
     <Layers>
       <Layer level="ARTWORK">
@@ -126,6 +137,17 @@
         <MaskTexture name="WowlessMaskedTextureMaskMask" parentKey="Mask">
           <MaskedTextures>
             <MaskedTexture childKey="Mask" />
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessMaskedTextureMiddleMissing" inherits="WowlessMaskedTextureTemplate">
+    <Layers>
+      <Layer level="ARTWORK">
+        <MaskTexture name="WowlessMaskedTextureMiddleMissingMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Foo.$parent.Bar.Nonsense.$parent" />
           </MaskedTextures>
         </MaskTexture>
       </Layer>

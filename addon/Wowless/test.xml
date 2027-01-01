@@ -1024,14 +1024,20 @@
               <Anchor point='TOP' relativeKey='$pArEnT$PaReNt.foo' />
               <Anchor point='TOPRIGHT' relativeKey='$parent.frob.$parent.$parent.foo' />
               <Anchor point='LEFT' relativeKey='$parent.quux.$parent.$parent.foo' />
+              <Anchor point='RIGHT' relativeKey='$parent.frob.nonsense' />
+              <Anchor point='BOTTOM' relativeKey='$parent.frob.nonsense.$parent' />
+              <Anchor point='BOTTOMLEFT' relativeKey='$parent.nonsense.frob' />
             </Anchors>
             <Scripts>
               <OnLoad>
-                Wowless.check1(4, self:GetNumPoints())
+                Wowless.check1(7, self:GetNumPoints())
                 Wowless.check5('TOPLEFT', self:GetParent():GetParent().foo, 'TOPLEFT', 0, 0, self:GetPoint(1))
                 Wowless.check5('TOP', self:GetParent(), 'TOP', 0, 0, self:GetPoint(2))
                 Wowless.check5('TOPRIGHT', self:GetParent():GetParent().foo, 'TOPRIGHT', 0, 0, self:GetPoint(3))
                 Wowless.check5('LEFT', self:GetParent(), 'LEFT', 0, 0, self:GetPoint(4))
+                Wowless.check5('RIGHT', self:GetParent().frob, 'RIGHT', 0, 0, self:GetPoint(5))
+                Wowless.check5('BOTTOMLEFT', self:GetParent(), 'BOTTOMLEFT', 0, 0, self:GetPoint(6))
+                Wowless.check5('BOTTOM', self:GetParent().frob, 'BOTTOM', 0, 0, self:GetPoint(7))
               </OnLoad>
             </Scripts>
           </Frame>
