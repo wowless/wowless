@@ -592,6 +592,10 @@ G.asynctests = {
       G.ExpectRuntimeError(fmt:format(key(name), target))
     end
     local loaded = _G.C_AddOns.LoadAddOn('WowlessMaskedTexture')
+    -- A MaskTexture can't be a template, but it can inherit a Texture one.
+    G.ExpectRuntimeError('Unrecognized XML: MaskTexture')
+    G.ExpectRuntimeError('Unrecognized XML attribute: name')
+    G.ExpectRuntimeError('Unrecognized XML attribute: virtual')
     expect('CaseMismatch', 'foo')
     expect('ChildFrame', 'Kid.Foo')
     expect('Empty', '')
@@ -664,6 +668,26 @@ G.asynctests = {
       local tests = {
         loaded = function()
           assertEquals(true, loaded)
+        end,
+        ['mask template'] = function()
+          assertEquals(nil, _G.C_XMLUtil.GetTemplateInfo('WowlessMaskedTextureMaskTemplate'))
+        end,
+        ['mask template in CreateMaskTexture'] = function()
+          local f = CreateFrame('Frame')
+          local msg = 'Frame:CreateMaskTexture(): Couldn\'t find inherited node "WowlessMaskedTextureMaskTemplate"'
+          G.check2(
+            false,
+            msg .. '\nLua Taint: Wowless',
+            pcall(f.CreateMaskTexture, f, nil, nil, 'WowlessMaskedTextureMaskTemplate')
+          )
+        end,
+        ['texture template'] = function()
+          G.check2(7, 9, _G.WowlessMaskedTextureInherits.Mask:GetSize())
+        end,
+        ['texture template in CreateMaskTexture'] = function()
+          local mask = CreateFrame('Frame'):CreateMaskTexture(nil, nil, 'WowlessMaskedTextureTextureTemplate')
+          assertEquals('MaskTexture', mask:GetObjectType())
+          G.check2(7, 9, mask:GetSize())
         end,
       }
       for name, want in pairs(expected) do

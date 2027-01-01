@@ -73,6 +73,7 @@ Frame/CreateMaskTexture:
   luafile:
     modules:
       api:
+      templates:
 Frame/CreateTexture:
   luafile:
     modules:

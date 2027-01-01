@@ -8,6 +8,17 @@
       </Layer>
     </Layers>
   </Frame>
+  <Texture name="WowlessMaskedTextureTextureTemplate" virtual="true">
+    <Size x="7" y="9" />
+  </Texture>
+  <MaskTexture name="WowlessMaskedTextureMaskTemplate" virtual="true" />
+  <Frame name="WowlessMaskedTextureInherits">
+    <Layers>
+      <Layer>
+        <MaskTexture parentKey="Mask" inherits="WowlessMaskedTextureTextureTemplate" />
+      </Layer>
+    </Layers>
+  </Frame>
   <Frame name="WowlessMaskedTextureOther" inherits="WowlessMaskedTextureTemplate" />
   <Frame name="WowlessMaskedTextureCaseMismatch" inherits="WowlessMaskedTextureTemplate">
     <Layers>
