@@ -31,7 +31,13 @@ type:
                       internal: tag
                       loadfile: tag
                       method: string
-                      scope: string
+                      scope:
+                        record:
+                          name:
+                            required: true
+                            type: string
+                          secureonly:
+                            type: flag
                 required:
                   type: flag
                 type:

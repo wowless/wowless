@@ -804,7 +804,7 @@ G.asynctests = {
       end)
     end)
   end,
-  ['Mixin targetPartition'] = function(done)
+  ['XML partitions'] = function(done)
     if not _G.WowlessData.Xml.Mixin then
       done(function() end)
       return
@@ -856,6 +856,16 @@ G.asynctests = {
           end,
           publicmixin = function()
             assertEquals('public', _G.WowlessPartitionsPublic.cow)
+          end,
+          -- The client ignores useForbiddenObjectTable in unsigned addons.
+          scopedkeyvalue = function()
+            assertEquals('neigh', _G.WowlessPartitionsScoped.horse)
+          end,
+          scopedmethod = function()
+            assertEquals(_G.WowlessPartitionsScoped, _G.WowlessPartitionsScoped.loaded)
+          end,
+          scopedmixin = function()
+            assertEquals('public', _G.WowlessPartitionsScoped.cow)
           end,
           securemixin = function()
             local tests = {}

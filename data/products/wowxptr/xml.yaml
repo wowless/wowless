@@ -738,12 +738,14 @@ Layer:
   attributes:
     level:
       impl:
-        scope: layer
+        scope:
+          name: layer
       required: true
       type: string
     texturesublevel:
       impl:
-        scope: sublevel
+        scope:
+          name: sublevel
       type: number
   contents:
     tags:
@@ -1414,11 +1416,14 @@ ScopedModifier:
       type: boolean
     scriptsusegivenenv:
       impl:
-        scope: useAddonEnv
+        scope:
+          name: useAddonEnv
       type: boolean
     useforbiddenobjecttable:
       impl:
-        scope: useForbiddenObjectTable
+        scope:
+          name: useForbiddenObjectTable
+          secureonly: true
       type: boolean
   contents:
     tags:

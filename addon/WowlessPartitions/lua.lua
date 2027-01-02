@@ -16,6 +16,11 @@ G.Inbound = {
   end,
 }
 
-G.Public = { cow = 'public' }
+G.Public = {
+  OnLoad = function(self)
+    self.loaded = self
+  end,
+  cow = 'public',
+}
 
 _G.WowlessPartitionsGlobalMixin = { cow = 'global' }

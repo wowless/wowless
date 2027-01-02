@@ -739,7 +739,8 @@ return function(
         ctx.scriptsOnly
       )
     elseif attr.impl.scope then
-      return { [attr.impl.scope] = v }
+      local scope = attr.impl.scope
+      return scope.secureonly and ctx.taint and {} or { [scope.name] = v }
     elseif attr.impl.method then
       local fn = assert(obj[attr.impl.method], attr.impl.method)
       if type(v) == 'table' then -- stringlist
