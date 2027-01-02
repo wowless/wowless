@@ -712,7 +712,16 @@ G.asynctests = {
       local ok, v = ...
       return ok and 'ok' or v
     end
+    -- On Mists, WarGamesFrame answers every event with an IsShown call. During
+    -- this LoadAddOn, that call would raise the error first.
+    local wargames = _G.WarGamesFrame
+    if wargames then
+      wargames:UnregisterAllEvents()
+    end
     local load = summarize(pcall(_G.C_AddOns.LoadAddOn, 'WowlessFullMaskedTexture'))
+    if wargames then
+      wargames:RegisterAllEvents()
+    end
     local function createFull(name)
       return summarize(pcall(CreateFrame, 'Frame', name, nil, 'WowlessFullMaskedTextureTemplate'))
     end
@@ -735,6 +744,16 @@ G.asynctests = {
       summarize(pcall(f.CreateTexture, f)),
     }
     local full = 'Texture already has the maximum number of mask textures (3)\nLua Taint: '
+    local raisers = {}
+    if not _G.__wowless then -- TODO raise the error from these too
+      for _, method in ipairs({ 'GetName', 'GetObjectType', 'Hide', 'IsShown', 'SetSize', 'Show' }) do
+        createFull()
+        raisers[method] = {
+          summarize(pcall(f[method], f, 1, 1)),
+          summarize(pcall(f.CreateTexture, f)),
+        }
+      end
+    end
     done(function()
       return {
         ['CreateFrame calls'] = function()
@@ -762,6 +781,16 @@ G.asynctests = {
           assertEquals('LoadAddOn(): ' .. full .. 'WowlessFullMaskedTexture', load)
         end,
         ['LoadAddOn masks'] = masks(_G.WowlessFullMaskedTexture),
+        ['other methods'] = function()
+          local tests = {}
+          for method, calls in pairs(raisers) do
+            tests[method] = function()
+              local err = ('Frame:%s(): %sWowlessFullMaskedTexture'):format(method, full)
+              return G.assertRecursivelyEqual({ err, 'ok' }, calls)
+            end
+          end
+          return tests
+        end,
         ['startup after element'] = function()
           assertEquals('Frame', _G.WowlessFullMaskedTextureStartupAfter:GetObjectType())
         end,
