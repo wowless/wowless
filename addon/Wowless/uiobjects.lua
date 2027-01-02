@@ -1828,7 +1828,8 @@ G.testsuite.uiobjects = function()
               local usage = 'bad argument #2 to \'?\' (%sUsage: %s)'
               local get = 'local mask = self:GetMaskTexture(index)'
               local range = 'outside of expected range 0 to 4294967295 - '
-              local wrong = 'Wrong object type for function - '
+              local wrong = _G.WowlessData.Config.runtime.wrongobjecttypedetail and 'Wrong object type for function - '
+                or ''
               local function bad(detail, call, method, arg)
                 return function()
                   check2(false, usage:format(detail, call), pcall(t[method], t, arg))
