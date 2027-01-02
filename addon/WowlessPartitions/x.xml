@@ -11,6 +11,19 @@
     </Mixins>
   </Frame>
   <ScopedModifier useForbiddenObjectTable="true">
+    <Frame name="WowlessPartitionsScoped">
+      <KeyValues>
+        <KeyValue key="horse" value="neigh"/>
+      </KeyValues>
+      <Mixins>
+        <Mixin key="Public" source="local"/>
+      </Mixins>
+      <Scripts>
+        <OnLoad method="OnLoad"/>
+      </Scripts>
+    </Frame>
+  </ScopedModifier>
+  <ScopedModifier useForbiddenObjectTable="true">
     <Frame name="WowlessPartitionsScopedSecurePrivate">
       <Mixins>
         <Mixin key="TargetFrameAuraButtonPrivateMixin" source="secure"/>
