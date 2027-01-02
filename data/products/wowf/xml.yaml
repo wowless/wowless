@@ -780,6 +780,9 @@ LayoutFrame:
     parentkey:
       impl: internal
       type: string
+    parentpartition:
+      type:
+        stringenum: ScriptObjectPartition
     scale:
       impl:
         method: SetScale

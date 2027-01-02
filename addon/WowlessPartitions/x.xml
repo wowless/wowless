@@ -10,6 +10,48 @@
       <Mixin key="Public" source="local" targetPartition="public"/>
     </Mixins>
   </Frame>
+  <Frame name="WowlessPartitionsParent">
+    <Size x="10" y="10"/>
+    <Layers>
+      <Layer>
+        <Texture name="WowlessPartitionsForbiddenChild" parentKey="ForbiddenChild" parentPartition="forbidden"/>
+        <Texture name="WowlessPartitionsPublicChild" parentKey="PublicChild" parentPartition="public"/>
+        <Texture name="WowlessPartitionsSibling">
+          <Anchors>
+            <Anchor point="TOP" relativeKey="$parent.ForbiddenChild" relativePoint="BOTTOM"/>
+          </Anchors>
+        </Texture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessPartitionsSigned">
+    <KeyValues>
+      <KeyValue key="signed" value="SuperTrackedFrame" type="global"/>
+    </KeyValues>
+    <Layers>
+      <Layer>
+        <Texture name="WowlessPartitionsSignedKey">
+          <Anchors>
+            <Anchor point="TOP" relativeKey="$parent.signed.Icon.$parent.$parent"/>
+          </Anchors>
+        </Texture>
+        <Texture name="WowlessPartitionsSignedParent">
+          <Anchors>
+            <Anchor point="TOP" relativeKey="$parent.signed.$parent"/>
+          </Anchors>
+        </Texture>
+      </Layer>
+    </Layers>
+  </Frame>
+  <Frame name="WowlessPartitionsNested">
+    <Frames>
+      <Frame name="WowlessPartitionsOuter" parentKey="Outer" parentPartition="forbidden">
+        <Frames>
+          <Frame name="WowlessPartitionsInner" parentKey="Inner"/>
+        </Frames>
+      </Frame>
+    </Frames>
+  </Frame>
   <ScopedModifier useForbiddenObjectTable="true">
     <Frame name="WowlessPartitionsScoped">
       <KeyValues>
@@ -18,6 +60,12 @@
       <Mixins>
         <Mixin key="Public" source="local"/>
       </Mixins>
+      <Layers>
+        <Layer>
+          <Texture name="WowlessPartitionsScopedDefaultChild" parentKey="DefaultChild"/>
+          <Texture name="WowlessPartitionsScopedPublicChild" parentKey="PublicChild" parentPartition="public"/>
+        </Layer>
+      </Layers>
       <Scripts>
         <OnLoad method="OnLoad"/>
       </Scripts>
@@ -54,5 +102,16 @@
     <Mixins>
       <Mixin key="WowlessPartitionsGlobalMixin" source="secure"/>
     </Mixins>
+  </Frame>
+  <Frame name="WowlessPartitionsMaskTemplate" virtual="true">
+    <Layers>
+      <Layer level="OVERLAY">
+        <MaskTexture name="WowlessPartitionsMask">
+          <MaskedTextures>
+            <MaskedTexture childKey="Icon"/>
+          </MaskedTextures>
+        </MaskTexture>
+      </Layer>
+    </Layers>
   </Frame>
 </Ui>
