@@ -929,6 +929,23 @@ G.testsuite.uiobjects = function()
           local gt = CreateFrame('GameTooltip')
           check0(gt:SetText('x'))
         end,
+        SetToDefaults = function()
+          local gt = f(1, CreateFrame('GameTooltip'))
+          local owner = f(1, CreateFrame('Frame'))
+          f(0, gt:SetOwner(owner, 'ANCHOR_CURSOR'))
+          f(0, gt:SetToDefaults())
+          return {
+            GetAnchorType = function()
+              assertEquals('ANCHOR_CURSOR', f(1, gt:GetAnchorType()))
+            end,
+            GetOwner = function()
+              assertEquals(owner, f(1, gt:GetOwner()))
+            end,
+            IsShown = function()
+              assertEquals(true, f(1, gt:IsShown()))
+            end,
+          }
+        end,
       }
     end,
 
