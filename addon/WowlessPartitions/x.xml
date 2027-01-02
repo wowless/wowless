@@ -10,4 +10,36 @@
       <Mixin key="Public" source="local" targetPartition="public"/>
     </Mixins>
   </Frame>
+  <ScopedModifier useForbiddenObjectTable="true">
+    <Frame name="WowlessPartitionsScopedSecurePrivate">
+      <Mixins>
+        <Mixin key="TargetFrameAuraButtonPrivateMixin" source="secure"/>
+      </Mixins>
+    </Frame>
+    <Frame name="WowlessPartitionsScopedSecureShared">
+      <Mixins>
+        <Mixin key="CallbackRegistryMixin" source="secure"/>
+      </Mixins>
+    </Frame>
+    <Frame name="WowlessPartitionsScopedSecureGlobal">
+      <Mixins>
+        <Mixin key="WowlessPartitionsGlobalMixin" source="secure"/>
+      </Mixins>
+    </Frame>
+  </ScopedModifier>
+  <Frame name="WowlessPartitionsSecurePrivate">
+    <Mixins>
+      <Mixin key="TargetFrameAuraButtonPrivateMixin" source="secure"/>
+    </Mixins>
+  </Frame>
+  <Frame name="WowlessPartitionsSecureShared">
+    <Mixins>
+      <Mixin key="CallbackRegistryMixin" source="secure"/>
+    </Mixins>
+  </Frame>
+  <Frame name="WowlessPartitionsSecureGlobal">
+    <Mixins>
+      <Mixin key="WowlessPartitionsGlobalMixin" source="secure"/>
+    </Mixins>
+  </Frame>
 </Ui>
