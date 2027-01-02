@@ -626,6 +626,8 @@ Actor:
         type: boolean
       outputs:
   objectType: ModelSceneActor
+  pendingerrors:
+    GetItemTransmogInfoList: unprefixed
   scripts:
     OnAnimFinished:
     OnLoad:
@@ -4839,6 +4841,9 @@ Frame:
       outputs:
       - name: registered
         type: boolean
+  pendingerrors:
+    GetAttribute: unprefixed
+    SetAttribute: unprefixed
   scripts:
     OnAttributeChanged:
     OnChar:
@@ -5026,6 +5031,28 @@ GameTooltip:
         name: wrap
         type: boolean
       outputs:
+  pendingerrors:
+    AddAtlas: ignored
+    AddDoubleLine: ignored
+    AddLine: ignored
+    AddTexture: ignored
+    AppendText: ignored
+    ClearLines: ignored
+    CopyTooltip: ignored
+    FadeOut: ignored
+    GetAnchorType: ignored
+    GetCustomLineSpacing: ignored
+    GetOwner: ignored
+    IsOwned: ignored
+    NumLines: ignored
+    SetAllowShowWithNoLines: ignored
+    SetAnchorType: ignored
+    SetCustomLineSpacing: ignored
+    SetCustomWordWrapMinWidth: ignored
+    SetFrameStack: ignored
+    SetObjectTooltipPosition: ignored
+    SetOwner: ignored
+    SetShrinkToFitWrapped: ignored
   scripts:
     OnTooltipCleared:
     OnTooltipSetDefaultAnchor:
@@ -5222,6 +5249,9 @@ Line:
       - name: thickness
         type: number
       outputs:
+  pendingerrors:
+    GetEndPoint: unprefixed
+    GetStartPoint: unprefixed
 LineScale:
   fields:
   inherits:
@@ -6516,6 +6546,8 @@ ModelScene:
     TakeActor:
       inputs:
       outputs:
+  pendingerrors:
+    CreateActor: unprefixed
   scripts:
     OnDressModel:
 MovieFrame:
@@ -7665,6 +7697,8 @@ Region:
       - name: shouldPassThrough
         type: boolean
   objectType: Region
+  pendingerrors:
+    SetPoint: unprefixed
   scripts:
     OnEnter:
     OnHide:
@@ -9413,6 +9447,9 @@ TextureBase:
         type: boolean
       outputs:
   objectType: Texture
+  pendingerrors:
+    GetTexture: unprefixed
+    GetTextureFilePath: unprefixed
   virtual: true
 TextureCoord:
   fields:

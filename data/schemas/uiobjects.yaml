@@ -116,6 +116,14 @@ type:
                   type: number
       objectType:
         type: string
+      pendingerrors:
+        type:
+          mapof:
+            key: string
+            value:
+              taggedunion:
+                ignored: tag
+                unprefixed: tag
       scripts:
         type:
           setof:

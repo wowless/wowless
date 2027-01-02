@@ -10,6 +10,9 @@ return function(datalua)
   end
 
   local function GetParentKey(obj)
+    if not obj.parent then
+      return nil
+    end
     for k, v in pairs(obj.parent.luarep) do
       if obj.luarep == v then
         return k

@@ -755,6 +755,37 @@ G.testsuite.generated = function()
             end
             return mtests
           end,
+          -- An error which XML leaves pending is raised by the next method.
+          pendingerrors = function()
+            -- These fail on a Line, and raise that error instead.
+            local linefails = { GetNumPoints = true, GetPoint = true }
+            local err = 'Texture already has the maximum number of mask textures (3)'
+              .. '\nLua Taint: WowlessFullMaskedTextureStartup'
+            local prefix = (obj:GetName() or cfg.objtype) .. ':%s(): '
+            local checker = CreateFrame('Frame')
+            local function pend()
+              CreateFrame('Frame', nil, nil, 'WowlessFullMaskedTextureStartupTemplate')
+            end
+            local ptests = {}
+            for mname, m in pairs(cfg.methods) do
+              local getter = mname:match('^Can') or mname:match('^Get') or mname:match('^Has') or mname:match('^Is')
+              if getter and not m.required and not (name == 'Line' and linefails[mname]) then
+                ptests[mname] = function()
+                  pend()
+                  local ok, msg = pcall(__index[mname], obj)
+                  local stillpending = not pcall(checker.IsShown, checker)
+                  if m.pendingerror == 'ignored' then
+                    assertEquals(true, ok)
+                    assertEquals(true, stillpending)
+                  else
+                    assertEquals((m.pendingerror == 'prefixed' and prefix:format(mname) or '') .. err, msg)
+                    assertEquals(false, stillpending)
+                  end
+                end
+              end
+            end
+            return ptests
+          end,
           scripts = obj.HasScript and function()
             local stests = {}
             for k, v in pairs(cfg.scripts) do

@@ -61,16 +61,17 @@ return function(
   end
 
   -- The client does not raise this kind of error while evaluating XML. It
-  -- stays pending until an API that checks for one raises it, even if that
-  -- API has nothing to do with the XML. CreateFrame does not check; every
-  -- frame method we have tried does (client-verified).
-  -- TODO raise it from more than the few APIs which call this
-  local pendingError
+  -- stays pending, at index 1 here, until an API that checks for one raises
+  -- it, even if that API has nothing to do with the XML. UI object methods
+  -- check as they return, in wowless_call_method; CreateFrame does not check
+  -- (client-verified).
+  -- TODO raise it from documented functions other than LoadAddOn
+  local pendingErrors = {}
 
   local function RaisePendingError(prefix)
-    local err = pendingError
+    local err = pendingErrors[1]
     if err then
-      pendingError = nil
+      pendingErrors[1] = nil
       error(prefix .. err, 0)
     end
   end
@@ -540,7 +541,7 @@ return function(
       if t:IsObjectType('texture') then
         if t:GetNumMaskTextures() == 3 then
           local taint = ctx.taint and '\nLua Taint: ' .. ctx.taint or ''
-          pendingError = 'Texture already has the maximum number of mask textures (3)' .. taint
+          pendingErrors[1] = 'Texture already has the maximum number of mask textures (3)' .. taint
         else
           t:AddMaskTexture(parent)
         end
@@ -1120,6 +1121,7 @@ return function(
     frames = frames,
     LoadFile = LoadFile,
     LoadSavedVariables = LoadSavedVariables,
+    pendingErrors = pendingErrors,
     QueueOperationError = QueueOperationError,
     RaisePendingError = RaisePendingError,
     RunOperation = RunOperation,

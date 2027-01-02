@@ -20,4 +20,10 @@ void wowless_bubblewrap(lua_State *L);
  */
 int wowless_bubblewrap_call(lua_State *L);
 
+/*
+ * Like wowless_bubblewrap_call, but returns lua_pcall's status, and leaves the
+ * function's error on top of the stack instead of throwing it.
+ */
+int wowless_bubblewrap_pcall(lua_State *L);
+
 #endif /* WOWLESS_BUBBLEWRAP_H */

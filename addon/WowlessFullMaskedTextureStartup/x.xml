@@ -1,5 +1,5 @@
 <Ui>
-  <Frame name="WowlessFullMaskedTextureStartup">
+  <Frame name="WowlessFullMaskedTextureStartupTemplate" virtual="true">
     <Layers>
       <Layer level="BACKGROUND">
         <Texture parentKey="Foo" />
@@ -28,5 +28,6 @@
       </Layer>
     </Layers>
   </Frame>
+  <Frame name="WowlessFullMaskedTextureStartup" inherits="WowlessFullMaskedTextureStartupTemplate" />
   <Frame name="WowlessFullMaskedTextureStartupAfter" />
 </Ui>

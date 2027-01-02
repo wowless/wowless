@@ -2,7 +2,7 @@
 
 #include "lauxlib.h"
 
-int wowless_bubblewrap_call(lua_State *L) {
+int wowless_bubblewrap_pcall(lua_State *L) {
   int inmode = lua_gettaintmode(L);
   if (inmode != LUA_TAINTRDRW) {
     luaL_error(L, "wowless bug: sandbox taint mode %d", inmode);
@@ -39,6 +39,11 @@ int wowless_bubblewrap_call(lua_State *L) {
   if (outtaint) {
     luaL_error(L, "wowless bug: host stack taint %s", outtaint);
   }
+  return err;
+}
+
+int wowless_bubblewrap_call(lua_State *L) {
+  int err = wowless_bubblewrap_pcall(L);
   return err == 0 ? lua_gettop(L) : lua_error(L);
 }
 

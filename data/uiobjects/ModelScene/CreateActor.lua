@@ -1,6 +1,4 @@
-local api, xmleval = ...
+local api = ...
 return function(self, name, template)
-  local actor = api.CreateChildUIObject('actor', self, name, template)
-  xmleval.RaisePendingError('')
-  return actor
+  return api.CreateChildUIObject('actor', self, name, template)
 end

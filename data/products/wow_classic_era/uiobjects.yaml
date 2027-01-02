@@ -564,6 +564,8 @@ Actor:
         type: boolean
       outputs:
   objectType: ModelSceneActor
+  pendingerrors:
+    GetItemTransmogInfoList: unprefixed
   scripts:
     OnAnimFinished:
     OnLoad:
@@ -4674,6 +4676,9 @@ Frame:
       outputs:
       - name: registered
         type: boolean
+  pendingerrors:
+    GetAttribute: unprefixed
+    SetAttribute: unprefixed
   scripts:
     OnAttributeChanged:
     OnChar:
@@ -4894,6 +4899,96 @@ GameTooltip:
     SetUnitDebuff:
     SetUnitDebuffByAuraInstanceID:
     SetUpgradeItem:
+  pendingerrors:
+    AddDoubleLine: ignored
+    AddFontStrings: ignored
+    AddLine: ignored
+    AddSpellByID: ignored
+    AddTexture: ignored
+    AdvanceSecondaryCompareItem: ignored
+    AppendText: ignored
+    ClearLines: ignored
+    CopyTooltip: ignored
+    FadeOut: ignored
+    GetAnchorType: ignored
+    GetItem: ignored
+    GetOwner: ignored
+    GetPadding: ignored
+    GetSpell: ignored
+    GetUnit: ignored
+    IsEquippedItem: ignored
+    IsOwned: ignored
+    IsUnit: ignored
+    NumLines: ignored
+    ResetSecondaryCompareItem: ignored
+    SetAchievementByID: ignored
+    SetAction: ignored
+    SetAnchorType: ignored
+    SetAuctionItem: ignored
+    SetAuctionSellItem: ignored
+    SetBackpackToken: ignored
+    SetBagItem: ignored
+    SetBagItemChild: ignored
+    SetBuybackItem: ignored
+    SetCompareItem: ignored
+    SetCraftItem: ignored
+    SetCraftSpell: ignored
+    SetCurrencyByID: ignored
+    SetCurrencyToken: ignored
+    SetCurrencyTokenByID: ignored
+    SetEngravingRune: ignored
+    SetEquipmentSet: ignored
+    SetExistingSocketGem: ignored
+    SetFrameStack: ignored
+    SetGuildBankItem: ignored
+    SetHeirloomByItemID: ignored
+    SetHyperlink: ignored
+    SetInboxItem: ignored
+    SetInstanceLockEncountersComplete: ignored
+    SetInventoryItem: ignored
+    SetInventoryItemByID: ignored
+    SetItemByID: ignored
+    SetItemKey: ignored
+    SetLFGDungeonReward: ignored
+    SetLFGDungeonShortageReward: ignored
+    SetLootCurrency: ignored
+    SetLootItem: ignored
+    SetLootRollItem: ignored
+    SetMerchantCostItem: ignored
+    SetMerchantItem: ignored
+    SetOutfit: ignored
+    SetOwner: ignored
+    SetPadding: ignored
+    SetPetAction: ignored
+    SetPossession: ignored
+    SetQuestCurrency: ignored
+    SetQuestItem: ignored
+    SetQuestLogCurrency: ignored
+    SetQuestLogItem: ignored
+    SetQuestLogSpecialItem: ignored
+    SetReforgeItem: ignored
+    SetSendMailItem: ignored
+    SetShapeshift: ignored
+    SetSocketedItem: ignored
+    SetSocketGem: ignored
+    SetSpellBookItem: ignored
+    SetSpellByID: ignored
+    SetTalent: ignored
+    SetTotem: ignored
+    SetToyByItemID: ignored
+    SetTrackingSpell: ignored
+    SetTradePlayerItem: ignored
+    SetTradeSkillItem: ignored
+    SetTradeTargetItem: ignored
+    SetTrainerService: ignored
+    SetTransmogrifyItem: ignored
+    SetUnitAura: ignored
+    SetUnitAuraByAuraInstanceID: ignored
+    SetUnitBuff: ignored
+    SetUnitBuffByAuraInstanceID: ignored
+    SetUnitDebuff: ignored
+    SetUnitDebuffByAuraInstanceID: ignored
+    SetUpgradeItem: ignored
   scripts:
     OnTooltipAddMoney:
     OnTooltipCleared:
@@ -5097,6 +5192,9 @@ Line:
       - name: thickness
         type: number
       outputs:
+  pendingerrors:
+    GetEndPoint: unprefixed
+    GetStartPoint: unprefixed
 LineScale:
   fields:
   inherits:
@@ -6299,6 +6397,8 @@ ModelScene:
     TakeActor:
       inputs:
       outputs:
+  pendingerrors:
+    CreateActor: unprefixed
   scripts:
     OnDressModel:
 MovieFrame:
@@ -7252,6 +7352,8 @@ Region:
       - name: shouldPassThrough
         type: boolean
   objectType: Region
+  pendingerrors:
+    SetPoint: unprefixed
   scripts:
     OnEnter:
     OnHide:
@@ -7539,6 +7641,9 @@ ScriptObject:
         nilable: true
         type: function
       outputs:
+  pendingerrors:
+    HookScript: unprefixed
+    SetScript: unprefixed
   virtual: true
 ScriptObjectBase:
   fields:
@@ -8857,6 +8962,9 @@ TextureBase:
         type: boolean
       outputs:
   objectType: Texture
+  pendingerrors:
+    GetTexture: unprefixed
+    GetTextureFilePath: unprefixed
   virtual: true
 TextureCoord:
   fields:
@@ -8977,6 +9085,8 @@ UIObject:
     SetToDefaults:
       inputs:
       outputs:
+  pendingerrors:
+    IsForbidden: unprefixed
   virtual: true
 UnitPositionFrame:
   fields:

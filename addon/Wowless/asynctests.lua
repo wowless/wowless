@@ -744,16 +744,79 @@ G.asynctests = {
       summarize(pcall(f.CreateTexture, f)),
     }
     local full = 'Texture already has the maximum number of mask textures (3)\nLua Taint: '
-    local raisers = {}
-    if not _G.__wowless then -- TODO raise the error from these too
-      for _, method in ipairs({ 'GetName', 'GetObjectType', 'Hide', 'IsShown', 'SetSize', 'Show' }) do
-        createFull()
-        raisers[method] = {
-          summarize(pcall(f[method], f, 1, 1)),
-          summarize(pcall(f.CreateTexture, f)),
-        }
-      end
+    local unprefixed = full .. 'WowlessFullMaskedTexture'
+    local function isShown()
+      return summarize(pcall(f.IsShown, f))
     end
+    local function prefixed(method)
+      return 'Frame:' .. method .. '(): ' .. unprefixed
+    end
+    -- On some clients, the script methods don't name themselves in the error.
+    local function scriptMethod(method)
+      return _G.WowlessData.UIObjectApis.Frame.methods[method].pendingerror == 'unprefixed' and unprefixed
+        or prefixed(method)
+    end
+    local nop = function() end
+    -- Each case is the expected error, then the method and its arguments.
+    local raiserCases = {
+      ClearAllPoints = { prefixed('ClearAllPoints') },
+      CreateAnimationGroup = { prefixed('CreateAnimationGroup') },
+      CreateFontString = { prefixed('CreateFontString') },
+      CreateLine = { prefixed('CreateLine') },
+      CreateMaskTexture = { prefixed('CreateMaskTexture') },
+      GetAttribute = { unprefixed, 'a' },
+      GetName = { prefixed('GetName') },
+      GetObjectType = { prefixed('GetObjectType') },
+      Hide = { prefixed('Hide') },
+      HookScript = { scriptMethod('HookScript'), 'OnShow', nop },
+      IsShown = { prefixed('IsShown') },
+      Raise = { prefixed('Raise') },
+      RegisterEvent = { prefixed('RegisterEvent'), 'PLAYER_LOGIN' },
+      SetAlpha = { prefixed('SetAlpha'), 1 },
+      SetAttribute = { unprefixed, 'a', 1 },
+      SetParent = { prefixed('SetParent'), _G.UIParent },
+      SetPoint = { unprefixed, 'CENTER' },
+      SetScript = { scriptMethod('SetScript'), 'OnShow', nop },
+      SetSize = { prefixed('SetSize'), 1, 1 },
+      Show = { prefixed('Show') },
+      StopMovingOrSizing = { prefixed('StopMovingOrSizing') },
+      UnregisterAllEvents = { prefixed('UnregisterAllEvents') },
+    }
+    local raisers = {}
+    for method, case in pairs(raiserCases) do
+      local g = CreateFrame('Frame')
+      createFull()
+      raisers[method] = { summarize(pcall(g[method], g, unpack(case, 2))), isShown() }
+    end
+    local g = CreateFrame('Frame')
+    createFull()
+    local hide = { summarize(pcall(g.Hide, g)), g:IsShown() }
+    g:SetScript('OnShow', createFull)
+    local handlerPends = { summarize(pcall(g.Show, g)), isShown() }
+    g:Hide()
+    local inHandler
+    g:SetScript('OnShow', function()
+      inHandler = isShown()
+    end)
+    createFull()
+    local handlerRaises = { summarize(pcall(g.Show, g)), isShown() }
+    createFull()
+    createFull()
+    local twice = { isShown(), isShown() }
+    createFull()
+    local badArgument = { (pcall(f.SetAlpha, f, 'x')), isShown() }
+    createFull()
+    local ownError = { summarize(pcall(f.SetPoint, f, 'nonsense')), isShown() }
+    createFull()
+    local luaError = { summarize(pcall(error, 'mine', 0)), isShown() }
+    local inCoroutine
+    createFull()
+    coroutine.wrap(function()
+      inCoroutine = isShown()
+    end)()
+    local coroutineRaises = { inCoroutine, isShown() }
+    coroutine.wrap(createFull)()
+    local coroutinePends = { isShown(), isShown() }
     done(function()
       return {
         ['CreateFrame calls'] = function()
@@ -781,15 +844,45 @@ G.asynctests = {
           assertEquals('LoadAddOn(): ' .. full .. 'WowlessFullMaskedTexture', load)
         end,
         ['LoadAddOn masks'] = masks(_G.WowlessFullMaskedTexture),
-        ['other methods'] = function()
+        ['method in coroutine'] = function()
+          return G.assertRecursivelyEqual({ prefixed('IsShown'), 'ok' }, coroutineRaises)
+        end,
+        ['method in handler'] = function()
+          return G.assertRecursivelyEqual({ 'ok', 'ok', prefixed('IsShown') }, {
+            handlerRaises[1],
+            handlerRaises[2],
+            inHandler,
+          })
+        end,
+        ['method takes effect'] = function()
+          return G.assertRecursivelyEqual({ prefixed('Hide'), false }, hide)
+        end,
+        ['method with a bad argument'] = function()
+          return G.assertRecursivelyEqual({ false, prefixed('IsShown') }, badArgument)
+        end,
+        ['method with its own error'] = function()
+          return G.assertRecursivelyEqual({ 'Frame:SetPoint(): Invalid region point nonsense', 'ok' }, ownError)
+        end,
+        methods = function()
           local tests = {}
           for method, calls in pairs(raisers) do
             tests[method] = function()
-              local err = ('Frame:%s(): %sWowlessFullMaskedTexture'):format(method, full)
-              return G.assertRecursivelyEqual({ err, 'ok' }, calls)
+              return G.assertRecursivelyEqual({ raiserCases[method][1], 'ok' }, calls)
             end
           end
           return tests
+        end,
+        ['pending from coroutine'] = function()
+          return G.assertRecursivelyEqual({ prefixed('IsShown'), 'ok' }, coroutinePends)
+        end,
+        ['pending from handler'] = function()
+          return G.assertRecursivelyEqual({ prefixed('Show'), 'ok' }, handlerPends)
+        end,
+        ['pending over Lua error'] = function()
+          return G.assertRecursivelyEqual({ 'mine', prefixed('IsShown') }, luaError)
+        end,
+        ['pending twice'] = function()
+          return G.assertRecursivelyEqual({ prefixed('IsShown'), 'ok' }, twice)
         end,
         ['startup after element'] = function()
           assertEquals('Frame', _G.WowlessFullMaskedTextureStartupAfter:GetObjectType())

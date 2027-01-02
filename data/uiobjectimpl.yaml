@@ -78,7 +78,6 @@ Frame/CreateTexture:
   luafile:
     modules:
       api:
-      xmleval:
 Frame/ExecuteAttribute:
   luafile:
     modules:
@@ -140,7 +139,6 @@ ModelScene/CreateActor:
   luafile:
     modules:
       api:
-      xmleval:
 MouseMixin/EnableMouse:
   luafile:
 MouseMixin/IsMouseEnabled:

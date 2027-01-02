@@ -3,11 +3,54 @@
 #include "lauxlib.h"
 #include "wowless/bubblewrap.h"
 #include "wowless/luaobject.h"
+#include "wowless/uiobject.h"
+
+/*
+ * Runs f, the body of a UI object method, in this frame, then raises the
+ * pending error if there is one. The client prefixes the error with the
+ * object and method, except for the few methods which pass NULL here.
+ */
+int wowless_call_method(lua_State *L, lua_CFunction f, const char *method) {
+  int id = 0;
+  if (lua_type(L, 1) == LUA_TTABLE) {
+    lua_rawgeti(L, 1, 0);
+    id = wowless_uiobject_getid(L, -1);
+    lua_pop(L, 1);
+  }
+  int n = f(L);
+  luaL_checkstack(L, 3, method);
+  lua_rawgeti(L, lua_upvalueindex(1), 2);
+  lua_rawgeti(L, -1, 1);
+  if (lua_isnil(L, -1)) {
+    lua_pop(L, 2);
+    return n;
+  }
+  if (method) {
+    lua_getfield(L, lua_upvalueindex(1), "RaisePendingMethodError");
+    lua_pushinteger(L, id);
+    lua_pushstring(L, method);
+    lua_call(L, 2, 0);
+  } else {
+    lua_getfield(L, lua_upvalueindex(1), "RaiseUnprefixedPendingError");
+    lua_call(L, 0, 0);
+  }
+  return luaL_error(L, "wowless bug: pending error not raised");
+}
 
 int wowless_impl_stub(lua_State *L) {
   lua_pushvalue(L, lua_upvalueindex(2));
   lua_insert(L, 1);
-  return wowless_bubblewrap_call(L);
+  if (wowless_bubblewrap_pcall(L) == 0) {
+    return lua_gettop(L);
+  }
+  /* The function's own error replaces the pending one (client-verified). */
+  lua_settaintmode(L, LUA_TAINTDISABLED);
+  lua_rawgeti(L, lua_upvalueindex(1), 2);
+  lua_pushnil(L);
+  lua_rawseti(L, -2, 1);
+  lua_pop(L, 1);
+  lua_settaintmode(L, LUA_TAINTRDRW);
+  return lua_error(L);
 }
 
 int wowless_impl_stub_nobubblewrap(lua_State *L) {

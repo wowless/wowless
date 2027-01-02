@@ -17,10 +17,21 @@ return function(addons, events, log, luaobjects, uiobjects, units, xmleval)
     events.SendEvent('ADDON_ACTION_FORBIDDEN', taint, 'UNKNOWN()')
   end
 
-  -- Index 1 is accessed from C via lua_rawgeti for hot-path array-part
-  -- lookups (no hashing). Keep uiobjects.userdata at 1.
+  local function RaisePendingMethodError(id, method)
+    local obj = uiobjects.userdata[id]
+    xmleval.RaisePendingError(('%s:%s(): '):format(obj.name or obj:GetObjectType(), method))
+  end
+
+  local function RaiseUnprefixedPendingError()
+    xmleval.RaisePendingError('')
+  end
+
+  -- Indexes 1 and 2 are accessed from C via lua_rawgeti for hot-path
+  -- array-part lookups (no hashing). Keep uiobjects.userdata at 1 and
+  -- xmleval.pendingErrors at 2.
   return {
     uiobjects.userdata,
+    xmleval.pendingErrors,
     FireProtected = bubblewrap(FireProtected),
     GetUiAddon = GetUiAddon,
     GetUnit = units.GetUnit,
@@ -29,5 +40,7 @@ return function(addons, events, log, luaobjects, uiobjects, units, xmleval)
     CreateProxy = luaobjects.CreateProxy,
     CreateUiObject = CreateUiObject,
     log = log,
+    RaisePendingMethodError = bubblewrap(RaisePendingMethodError),
+    RaiseUnprefixedPendingError = bubblewrap(RaiseUnprefixedPendingError),
   }
 end

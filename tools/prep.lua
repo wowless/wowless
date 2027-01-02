@@ -1385,7 +1385,10 @@ for k, t in sorted(uimethodimpls) do
   for mk, e in sorted(t) do
     local key = k .. ':' .. mk
     local mv, implimpl = e.mv, e.implimpl
-    emit('static int uiobject_method_%s_%s(lua_State *L) {', safename(k), safename(mk))
+    local sn = safename(k) .. '_' .. safename(mk)
+    local pending = (uiobjectdata[k].pendingerrors or {})[mk]
+    local fname = (pending == 'ignored' and 'uiobject_method_' or 'uiobject_methodbody_') .. sn
+    emit('static int %s(lua_State *L) {', fname)
     if mv.secureonly then
       emit('  if (wowless_forbidden(L)) return 0;')
     end
@@ -1397,6 +1400,12 @@ for k, t in sorted(uimethodimpls) do
     end
     emit('}')
     emit('')
+    if pending ~= 'ignored' then
+      emit('static int uiobject_method_%s(lua_State *L) {', sn)
+      emit('  return wowless_call_method(L, %s, %s);', fname, pending == 'unprefixed' and 'NULL' or cstring(mk))
+      emit('}')
+      emit('')
+    end
   end
 end
 

@@ -222,7 +222,11 @@ local function computeUiobjectApis(p)
         cfg.fields[n] = f
       end
       for n, m in pairs(inh.methods) do
-        cfg.methods[n] = cfg.methods[n] or m -- overrides
+        if not cfg.methods[n] then -- overrides
+          cfg.methods[n] = m
+          cfg.pendingerrors = cfg.pendingerrors or {}
+          cfg.pendingerrors[n] = inh.pendingerrors and inh.pendingerrors[n]
+        end
       end
       if inh.scripts then
         cfg.scripts = cfg.scripts or {}
@@ -257,7 +261,14 @@ local function computeUiobjectApis(p)
     end
     local mt = {}
     for mk, mv in pairs(v.methods) do
-      mt[mk] = true
+      local required = mv.inputs == nil
+      for _, inp in ipairs(mv.inputs or {}) do
+        required = required or not inp.nilable and inp.default == nil
+      end
+      mt[mk] = {
+        pendingerror = v.pendingerrors and v.pendingerrors[mk] or 'prefixed',
+        required = required,
+      }
       for gk, gv in ipairs(mv.impl and mv.impl.getter or {}) do
         table.insert(ft[gv.name].getters, { index = gk, method = mk })
       end
