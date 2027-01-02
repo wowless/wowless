@@ -816,6 +816,9 @@ G.asynctests = {
         .. ' attempted to perform indexed assignment on'
         .. suffix
     )
+    local badkey = '%s: Cannot assign to parent key \'%s\' (parent object table is inaccessible from this context)'
+    G.ExpectRuntimeError(badkey:format('WowlessPartitionsForbiddenChild', 'ForbiddenChild'))
+    G.ExpectRuntimeError(badkey:format('WowlessPartitionsOuter', 'Outer'))
     -- Nor can it use a mixin from the secure environment.
     local secure = {
       { 'Private', 'TargetFrameAuraButtonPrivateMixin' },
@@ -828,10 +831,22 @@ G.asynctests = {
       end
     end
     local loaded = _G.C_AddOns.LoadAddOn('WowlessPartitions')
+    -- A signed template puts its button's Icon on the forbidden side, where our
+    -- own template's mask can't find it.
+    local button
+    local template = 'TargetFrameAuraButtonTemplate'
+    if _G.C_XMLUtil.GetTemplateInfo(template) then
+      button = CreateFrame('AuraButton', nil, nil, template .. ',WowlessPartitionsMaskTemplate')
+      G.ExpectRuntimeError('Texture WowlessPartitionsMask: Can\'t find child texture to be masked Icon')
+    end
     _G.C_Timer.After(0, function()
       done(function()
         local forbidden = _G.WowlessPartitionsForbidden
+        local parent = _G.WowlessPartitionsParent
         return {
+          forbiddenchild = function()
+            assertEquals(nil, parent.ForbiddenChild)
+          end,
           forbiddenmixin = function()
             assertEquals(nil, forbidden.cow)
           end,
@@ -854,10 +869,25 @@ G.asynctests = {
           loaded = function()
             assertEquals(true, loaded)
           end,
+          nestedinner = function()
+            assertEquals(_G.WowlessPartitionsInner, _G.WowlessPartitionsOuter.Inner)
+          end,
+          nestedouter = function()
+            assertEquals(nil, _G.WowlessPartitionsNested.Outer)
+          end,
+          publicchild = function()
+            assertEquals(_G.WowlessPartitionsPublicChild, parent.PublicChild)
+          end,
           publicmixin = function()
             assertEquals('public', _G.WowlessPartitionsPublic.cow)
           end,
+          relativekey = function()
+            G.check5('TOP', parent, 'BOTTOM', 0, 0, _G.WowlessPartitionsSibling:GetPoint())
+          end,
           -- The client ignores useForbiddenObjectTable in unsigned addons.
+          scopeddefaultchild = function()
+            assertEquals(_G.WowlessPartitionsScopedDefaultChild, _G.WowlessPartitionsScoped.DefaultChild)
+          end,
           scopedkeyvalue = function()
             assertEquals('neigh', _G.WowlessPartitionsScoped.horse)
           end,
@@ -866,6 +896,9 @@ G.asynctests = {
           end,
           scopedmixin = function()
             assertEquals('public', _G.WowlessPartitionsScoped.cow)
+          end,
+          scopedpublicchild = function()
+            assertEquals(_G.WowlessPartitionsScopedPublicChild, _G.WowlessPartitionsScoped.PublicChild)
           end,
           securemixin = function()
             local tests = {}
@@ -885,6 +918,59 @@ G.asynctests = {
               end
             end
             return tests
+          end,
+          signedkey = function()
+            -- The anchor goes through SuperTrackedFrame's Icon and back up to
+            -- SuperTrackedFrame's parent. Where Icon is on the forbidden side,
+            -- we can't find it, and the anchor stops at SuperTrackedFrame.
+            local signed = _G.SuperTrackedFrame
+            local texture = _G.WowlessPartitionsSignedKey
+            if signed and not signed.Icon and not _G.__wowless then -- issue #976
+              return {
+                getpoint = function()
+                  local call = 'WowlessPartitionsSignedKey:GetPoint()'
+                  local err = call
+                    .. ': Action[FrameMeasurement] failed because[Can\'t measure restricted regions]: attempted from: '
+                    .. call
+                    .. '.\nLua Taint: Wowless'
+                  G.check2(false, err, pcall(texture.GetPoint, texture))
+                end,
+                parent = function()
+                  G.check1(false, texture:GetParent():IsAnchoringRestricted())
+                end,
+                region = function()
+                  G.check1(true, texture:IsAnchoringRestricted())
+                end,
+                sibling = function()
+                  G.check1(false, _G.WowlessPartitionsSignedParent:IsAnchoringRestricted())
+                end,
+              }
+            else
+              local relativeTo = not signed and _G.WowlessPartitionsSigned
+                or signed.Icon and signed:GetParent()
+                or signed
+              G.check5('TOP', relativeTo, 'TOP', 0, 0, texture:GetPoint())
+            end
+          end,
+          signedparent = function()
+            local signed = _G.SuperTrackedFrame
+            local relativeTo = signed and signed:GetParent() or _G.WowlessPartitionsSigned
+            G.check5('TOP', relativeTo, 'TOP', 0, 0, _G.WowlessPartitionsSignedParent:GetPoint())
+          end,
+          signedscope = function()
+            if button then
+              return {
+                forbidden = function()
+                  assertEquals('Texture', button:GetIcon():GetObjectType())
+                end,
+                mask = function()
+                  G.check1(0, button:GetIcon():GetNumMaskTextures())
+                end,
+                public = function()
+                  assertEquals(nil, button.Icon)
+                end,
+              }
+            end
           end,
         }
       end)

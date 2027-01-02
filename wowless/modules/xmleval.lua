@@ -395,13 +395,14 @@ return function(
   local parentMatch = '^$[pP][aA][rR][eE][nN][tT]'
 
   -- Returns the last object key reaches, stopping before avoid, if given.
-  local function navigate(obj, key, avoid)
+  -- Tainted code can't find keys on the forbidden side.
+  local function navigate(ctx, obj, key, avoid)
     for p in key:gmatch('([^.]+)') do
       local step
       if p:match(parentMatch) then
         step = obj.parent
       else
-        local v = obj.luarep[p]
+        local v = obj.luarep[p] or not ctx.taint and obj.forbiddenrep[p]
         step = v and uiobjects.UserData(v)
       end
       if not step or step == avoid then
@@ -424,7 +425,7 @@ return function(
     -- TODO wire up AddAccessRestrictions once something depends on it; for
     -- now this just keeps the tag from being flagged as unimplemented.
     accessrestrictions = function() end,
-    anchor = function(_, anchor, parent)
+    anchor = function(ctx, anchor, parent)
       local point = anchor.attr.point or 'TOPLEFT'
       local relativeTo
       if anchor.attr.relativeto then
@@ -440,7 +441,7 @@ return function(
           return anchorWarning(parent, 'anchored to itself', anchor.attr.relativekey)
         end
         -- The client anchors to the last object it reached.
-        relativeTo = navigate(parent, anchor.attr.relativekey, parent)
+        relativeTo = navigate(ctx, parent, anchor.attr.relativekey, parent)
         if relativeTo == parent then
           relativeTo = parent.parent
         end
@@ -525,7 +526,7 @@ return function(
         return
       end
       -- The client masks the last object it reached.
-      local t = navigate(parent.parent, childkey)
+      local t = navigate(ctx, parent.parent, childkey)
       if t:IsObjectType('texture') then
         if t:GetNumMaskTextures() == 3 then
           local taint = ctx.taint and '\nLua Taint: ' .. ctx.taint or ''
@@ -683,12 +684,6 @@ return function(
         table.insert(p[value], obj.luarep)
       end
     end,
-    parentkey = function(_, obj, value)
-      local p = obj.parent
-      if p then
-        p.luarep[value] = obj.luarep
-      end
-    end,
     securemixin = function(ctx, obj, value)
       local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
       for _, m in ipairs(value) do
@@ -719,6 +714,23 @@ return function(
       end
     end,
   }
+
+  -- Not in xmlattrlang because it depends on two attributes.
+  local function setParentKey(ctx, e, obj)
+    local p = obj.parent
+    if p then
+      local key = e.attr.parentkey
+      local partition = e.attr.parentpartition or ctx.useForbiddenObjectTable and 'FORBIDDEN' or 'PUBLIC'
+      local forbidden = partition == 'FORBIDDEN'
+      if forbidden and ctx.taint then
+        local fmt = '%s: Cannot assign to parent key \'%s\' (parent object table is inaccessible from this context)'
+        QueueOperationError(fmt:format(uiobjects.GetDebugName(obj), key))
+        return
+      end
+      local rep = forbidden and p.forbiddenrep or p.luarep
+      rep[key] = obj.luarep
+    end
+  end
 
   local loadElement
   local LoadFile
@@ -817,7 +829,9 @@ return function(
       for i, template in ipairs(tmpls) do
         local ctx, e = template.ctx, template.elem
         for _, step in ipairs(steps[i][rank] or {}) do
-          if step.impl then
+          if step.name == 'parentkey' then
+            setParentKey(ctx, e, obj)
+          elseif step.impl then
             processAttr(ctx, step, obj, e.attr[step.name])
           elseif rank == xmlranks.scripts then
             bindScripts(ctx, step, obj)
