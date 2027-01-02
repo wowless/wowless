@@ -150,6 +150,7 @@ WowlessPartitions:
     of a frame.
   toc:
   - lua.lua
+  - ops.lua
   - x.xml
 WowlessRepeatLoad:
   description: Lists files repeatedly. A comment line and two blank lines precede

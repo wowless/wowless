@@ -850,6 +850,32 @@ G.asynctests = {
         local forbidden = _G.WowlessPartitionsForbidden
         local parent = _G.WowlessPartitionsParent
         return {
+          canaccesstable = function()
+            if _G.__wowless then -- TODO implement canaccesstable
+              return
+            end
+            local canaccesstable = _G.canaccesstable
+            return {
+              frame = function()
+                G.check1(true, canaccesstable(forbidden))
+              end,
+              framemetatable = function()
+                G.check1(true, canaccesstable(getmetatable(forbidden)))
+              end,
+              noarguments = function()
+                G.check1(false, canaccesstable())
+              end,
+              number = function()
+                G.check1(false, canaccesstable(42))
+              end,
+              owntable = function()
+                G.check1(true, canaccesstable({}))
+              end,
+              string = function()
+                G.check1(false, canaccesstable('moo'))
+              end,
+            }
+          end,
           forbiddenchild = function()
             assertEquals(nil, parent.ForbiddenChild)
           end,
@@ -872,6 +898,60 @@ G.asynctests = {
                     assertEquals(nil, frame.loaded)
                   end,
                 }
+              end
+            end
+            return tests
+          end,
+          forbiddentable = function()
+            if _G.__wowless then -- TODO reject tainted access to forbidden tables
+              return
+            end
+            local ops = 'Interface/AddOns/WowlessPartitions/ops.lua'
+            local caller = 'the calling function (expected \'WowlessPartitions\')'
+            local iterate = 'attempted to iterate' .. suffix
+            local expected = {
+              canaccesstable = { true, false },
+              chainget = { false, ops .. ':7: attempted to index' .. suffix },
+              chainset = { false, ops .. ':10: attempted to perform indexed assignment on' .. suffix },
+              concat = { false, 'attempted to get length of' .. suffix },
+              equal = { true, true, false },
+              freeze = { false, ops .. ':19: attempted to freeze a table not owned by ' .. caller },
+              get = { false, ops .. ':22: attempted to index' .. suffix },
+              getmetatable = { true, 'Forbidden' },
+              getmissing = { false, ops .. ':28: attempted to index' .. suffix },
+              insert = { false, 'attempted to get length of' .. suffix },
+              ipairs = { true, 'function' },
+              ipairsnext = { false, 'attempted to index' .. suffix },
+              isfrozen = { true, false },
+              length = { false, ops .. ':44: attempted to get length of' .. suffix },
+              metaget = { false, 'attempted to index' .. suffix },
+              metaindex = { true, nil },
+              metalength = { true, 0 },
+              metaset = { true },
+              metatostring = { false, 'attempted to index' .. suffix },
+              next = { false, iterate },
+              pairs = { true, 'function' },
+              pairsnext = { false, iterate },
+              rawequal = { true, true },
+              rawget = { false, 'attempted to index' .. suffix },
+              rawset = { false, 'attempted to perform indexed assignment on' .. suffix },
+              remove = { false, 'attempted to get length of' .. suffix },
+              securecopy = { false, 'securecopy(): ' .. iterate .. '\nLua Taint: WowlessPartitions' },
+              set = { false, ops .. ':87: attempted to perform indexed assignment on' .. suffix },
+              setmetatable = { false, ops .. ':90: cannot change a protected metatable' },
+              setnew = { false, ops .. ':93: attempted to perform indexed assignment on' .. suffix },
+              sort = { false, 'attempted to get length of' .. suffix },
+              tostring = { true, 'string' },
+              type = { true, 'table' },
+              unpack = { false, 'attempted to get length of' .. suffix },
+              wipe = { false, iterate },
+            }
+            forbidden:CaptureInbound()
+            local t = _G.WowlessPartitionsInbound
+            local tests = {}
+            for name, op in pairs(_G.WowlessPartitionsTableOps) do
+              tests[name] = function()
+                return G.assertRecursivelyEqual(expected[name], { pcall(op, t) })
               end
             end
             return tests
@@ -951,6 +1031,34 @@ G.asynctests = {
               end
             end
             return tests
+          end,
+          settablesecurity = function()
+            if _G.__wowless then -- TODO implement settablesecurity
+              return
+            end
+            -- Tainted calls do nothing, not even check their arguments.
+            local option = _G.Enum.TableSecurityOption.DisallowTaintedAccess
+            local settablesecurity = _G.settablesecurity
+            return {
+              badoption = function()
+                G.check0(settablesecurity({}, 99))
+              end,
+              keepsaccess = function()
+                local t = setmetatable({ cow = 'moo' }, { __index = { pig = 'oink' } })
+                G.check0(settablesecurity(t, option))
+                t.horse = 'neigh'
+                G.check4(true, 'moo', 'neigh', 'oink', _G.canaccesstable(t), t.cow, t.horse, t.pig)
+              end,
+              noarguments = function()
+                G.check0(settablesecurity())
+              end,
+              nooption = function()
+                G.check0(settablesecurity({}))
+              end,
+              nottable = function()
+                G.check0(settablesecurity(42, option))
+              end,
+            }
           end,
           signedkey = function()
             -- The anchor goes through SuperTrackedFrame's Icon and back up to
