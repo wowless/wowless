@@ -136,6 +136,10 @@ end
 
 local function renderXml(x)
   local function doRenderXml(y, n, t)
+    if type(y) == 'string' then
+      table.insert(t, y)
+      return
+    end
     local attrs = {}
     for k in pairs(y) do
       if type(k) == 'string' and k ~= 'tag' then
@@ -551,6 +555,171 @@ local function batchSlice(items, batchIndex, batchSize)
   return slice
 end
 
+-- Top-level elements for the addon's regions tests: for each type that
+-- xml.yaml gives elements that create a region and set it on their parent, a
+-- frame that uses a template that inherits another one. Each of the two
+-- templates has a texture in <Layers>, a child frame, and then all of those
+-- elements, in reverse alphabetical order in the base template and in
+-- alphabetical order in the derived one, but always those of an ancestor type
+-- first and a thumb right after its texture. In the base template that is the
+-- order of FrameXML's own ColorSelect, wheel first. A version with the two
+-- orders swapped and no special case for thumbs crashed the wow_classic_era
+-- 1.15.9.71313 client (issue #978).
+--
+-- KeyValues hold what the order in xml.yaml leads to, so what these tests
+-- check is that xml.yaml matches the client. The client's order can't be
+-- expressed there for elements above <Layers> (issue #968), so there are none.
+local function regionTestElements(p)
+  local xml = perproduct(p, 'xml')
+  local ranks = require('tools.xmlorder').ranks(xml)
+  local tagsByType = {}
+  for tag, def in sorted(xml) do
+    local call = type(def.impl) == 'table' and def.impl.call
+    -- TODO ask whether the type is a region instead of naming types -- issue #978
+    if call and call.argument == 'self' and (def.extends == 'Texture' or def.extends == 'FontString') then
+      tagsByType[call.parenttype] = tagsByType[call.parenttype] or {}
+      table.insert(tagsByType[call.parenttype], tag)
+    end
+  end
+
+  local frames = { tag = 'Frames' }
+  local elements = {}
+  for ty in sorted(tagsByType) do
+    local function template(prefix, reverse)
+      local steps = { { region = prefix .. 'Layers', tag = 'Layers' }, { kid = prefix .. 'Frames', tag = 'Frames' } }
+      local chain = {}
+      local t = ty
+      while t do
+        table.insert(chain, 1, t)
+        t = xml[t].extends
+      end
+      for _, ancestor in ipairs(chain) do
+        local tags = {}
+        for i, tag in ipairs(tagsByType[ancestor] or {}) do
+          tags[i] = tag
+        end
+        -- TODO sort alphabetically with the wheel explicitly first -- issue #978
+        table.sort(tags, function(a, b)
+          local ka, kb = a:gsub('Thumb', ''), b:gsub('Thumb', '')
+          if ka == kb then
+            return a < b
+          end
+          return (ka < kb) ~= reverse
+        end)
+        for _, tag in ipairs(tags) do
+          table.insert(steps, { region = prefix .. tag, tag = tag })
+        end
+      end
+      return steps
+    end
+    local templates = { Base = template('Base', true), Derived = template('Derived', false) }
+
+    -- Steps run by rank, then base template first, then in document order.
+    local order = {}
+    for _, prefix in ipairs({ 'Base', 'Derived' }) do
+      for _, step in ipairs(templates[prefix]) do
+        step.index = #order + 1
+        step.rank = ranks[step.tag] or ranks.rest
+        table.insert(order, step)
+      end
+    end
+    table.sort(order, function(a, b)
+      if a.rank ~= b.rank then
+        return a.rank < b.rank
+      end
+      return a.index < b.index
+    end)
+
+    local regions, created = {}, {}
+    for _, step in ipairs(order) do
+      if step.kid then
+        step.seen = #regions
+      else
+        table.insert(regions, step.region)
+        created[step.region] = #regions
+      end
+    end
+    local keyvalues = {
+      tag = 'KeyValues',
+      { key = 'expectedOrder', tag = 'KeyValue', value = table.concat(regions, ' ') },
+    }
+
+    for prefix, steps in sorted(templates) do
+      local name = 'WowlessGeneratedRegions' .. ty .. prefix
+      local e = { name = name, tag = ty, virtual = true }
+      if prefix == 'Derived' then
+        e.inherits = 'WowlessGeneratedRegions' .. ty .. 'Base'
+      end
+      table.insert(e, { tag = 'Size', x = 100, y = 50 })
+      local layers = prefix .. 'Layers'
+      local previous = layers
+      for _, step in ipairs(steps) do
+        if step.tag == 'Layers' then
+          table.insert(e, {
+            tag = 'Layers',
+            {
+              tag = 'Layer',
+              {
+                name = '$parent' .. step.region,
+                parentKey = step.region,
+                tag = 'Texture',
+                { tag = 'Size', x = 10, y = 10 },
+              },
+            },
+          })
+        elseif step.tag == 'Frames' then
+          table.insert(e, {
+            tag = 'Frames',
+            {
+              parentKey = step.kid,
+              tag = 'Frame',
+              { tag = 'KeyValues', { key = 'expectedSeen', tag = 'KeyValue', type = 'number', value = step.seen } },
+              {
+                tag = 'Scripts',
+                { tag = 'OnLoad', 'self.seen = select(\'#\', self:GetParent():GetRegions())' },
+              },
+            },
+          })
+        else
+          local region = { name = '$parent' .. step.region, parentKey = step.region, tag = step.tag }
+          -- TODO ask whether the tag accepts file instead -- issue #978
+          if xml[step.tag].extends == 'Texture' then
+            region.file = 'Interface\\Icons\\Temp'
+          end
+          -- The client ignores a thumb's anchors, which wowless doesn't model, so
+          -- thumbs have none here and nothing is anchored to one.
+          -- TODO model where the client puts thumbs and test it -- issue #978
+          if not step.tag:find('Thumb') then
+            local function target(other)
+              return created[other] < created[step.region] and other or nil
+            end
+            local key, to = target(layers), target(previous)
+            if key and to then
+              table.insert(region, {
+                tag = 'Anchors',
+                { point = 'TOPLEFT', relativeKey = '$parent.' .. key, tag = 'Anchor' },
+                { point = 'BOTTOMRIGHT', relativeTo = '$parent' .. to, tag = 'Anchor' },
+              })
+              table.insert(keyvalues, { key = step.region .. 'Anchors', tag = 'KeyValue', value = key .. ' ' .. to })
+            end
+            previous = step.region
+          end
+          table.insert(e, region)
+        end
+      end
+      table.insert(elements, e)
+    end
+    table.insert(frames, {
+      inherits = 'WowlessGeneratedRegions' .. ty .. 'Derived',
+      name = 'WowlessGeneratedRegions' .. ty,
+      tag = ty,
+      keyvalues,
+    })
+  end
+  table.insert(elements, { name = 'WowlessGeneratedRegionTests', tag = 'Frame', frames })
+  return elements
+end
+
 -- Builds the WowlessGeneratedXmlTests root shared by the 'templatexml'
 -- file (rendered to text as templates.xml) and the templates ptablemap
 -- entry. Also appends, as sibling top-level elements (no wrapper/nesting
@@ -578,6 +747,9 @@ local function buildTemplatesXml(p, uiobjectApis)
     if def.impl == 'unknowntype' then
       table.insert(ui, { tag = name })
     end
+  end
+  for _, e in ipairs(regionTestElements(p)) do
+    table.insert(ui, e)
   end
   return renderXml(ui)
 end

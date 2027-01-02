@@ -38,6 +38,7 @@ Wowless:
   - uiobjects.lua
   - templates.lua
   - framexml.lua
+  - regions.lua
   - asynctests.lua
   - test.lua
   - lateimport.lua
