@@ -24,3 +24,7 @@ G.Public = {
 }
 
 _G.WowlessPartitionsGlobalMixin = { cow = 'global' }
+
+_G.WowlessPartitionsScript = function(self)
+  self.loaded = self
+end

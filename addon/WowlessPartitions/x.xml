@@ -103,6 +103,51 @@
       <Mixin key="WowlessPartitionsGlobalMixin" source="secure"/>
     </Mixins>
   </Frame>
+  <Frame name="WowlessPartitionsForbiddenScriptFunction">
+    <Scripts>
+      <OnLoad function="WowlessPartitionsScript" targetPartition="forbidden"/>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessPartitionsForbiddenScriptMethod">
+    <Mixins>
+      <Mixin key="Public" source="local"/>
+    </Mixins>
+    <Scripts>
+      <OnLoad method="OnLoad" targetPartition="forbidden"/>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessPartitionsForbiddenScriptMissing">
+    <Scripts>
+      <OnLoad method="Missing" targetPartition="forbidden"/>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessPartitionsForbiddenScriptText">
+    <Scripts>
+      <OnLoad targetPartition="forbidden">
+        self.loaded = self
+      </OnLoad>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessPartitionsPublicScriptFunction">
+    <Scripts>
+      <OnLoad function="WowlessPartitionsScript" targetPartition="public"/>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessPartitionsPublicScriptMethod">
+    <Mixins>
+      <Mixin key="Public" source="local"/>
+    </Mixins>
+    <Scripts>
+      <OnLoad method="OnLoad" targetPartition="public"/>
+    </Scripts>
+  </Frame>
+  <Frame name="WowlessPartitionsPublicScriptText">
+    <Scripts>
+      <OnLoad targetPartition="public">
+        self.loaded = self
+      </OnLoad>
+    </Scripts>
+  </Frame>
   <Frame name="WowlessPartitionsMaskTemplate" virtual="true">
     <Layers>
       <Layer level="OVERLAY">

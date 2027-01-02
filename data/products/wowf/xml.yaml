@@ -1445,6 +1445,9 @@ ScriptType:
       type: string
     method:
       type: string
+    targetpartition:
+      type:
+        stringenum: ScriptObjectPartition
   contents: text
   virtual: true
 ScrollChild:
