@@ -28,3 +28,8 @@ _G.WowlessPartitionsGlobalMixin = { cow = 'global' }
 _G.WowlessPartitionsScript = function(self)
   self.loaded = self
 end
+
+-- After the functions above because tests expect errors from their lines.
+G.Inbound.CaptureInbound = function(self)
+  _G.WowlessPartitionsInbound = self
+end
