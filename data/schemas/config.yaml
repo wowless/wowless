@@ -112,6 +112,8 @@ type:
           warners:
             type:
               setof: string
+          wrongobjecttypedetail:
+            type: flag
     toc:
       required: true
       type:

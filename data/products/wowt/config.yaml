@@ -127,6 +127,7 @@ runtime:
     texture:
     vectorgraphics:
     worldframe:
+  wrongobjecttypedetail: true
 toc:
   excludedgametypes:
     camelot:
