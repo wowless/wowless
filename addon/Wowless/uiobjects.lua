@@ -808,6 +808,8 @@ G.testsuite.uiobjects = function()
         init = function()
           local gt = f(1, CreateFrame('GameTooltip'))
           return {
+            -- The client gives a new tooltip whichever anchor type an earlier one
+            -- left behind, even across a /reload, so the value is unpredictable.
             GetAnchorType = function()
               assertEquals('ANCHOR_', f(1, gt:GetAnchorType()):sub(1, 7))
             end,
@@ -828,6 +830,26 @@ G.testsuite.uiobjects = function()
             end,
             NumLines = function()
               assertEquals(0, f(1, gt:NumLines()))
+            end,
+          }
+        end,
+        Hide = function()
+          if _G.__wowless then
+            return
+          end
+          local gt = f(1, CreateFrame('GameTooltip'))
+          f(0, gt:SetOwner(f(1, CreateFrame('Frame')), 'ANCHOR_CURSOR'))
+          check0(gt:SetText('x'))
+          f(0, gt:Show())
+          local before = f(1, gt:GetAnchorType())
+          f(0, gt:Hide())
+          local after = f(1, gt:GetAnchorType())
+          return {
+            after = function()
+              assertEquals('ANCHOR_NONE', after)
+            end,
+            before = function()
+              assertEquals('ANCHOR_CURSOR', before)
             end,
           }
         end,
@@ -857,6 +879,23 @@ G.testsuite.uiobjects = function()
                 end
               end
               return tests
+            end,
+            HidesEmpty = function()
+              if _G.__wowless then
+                return
+              end
+              local gt = f(1, CreateFrame('GameTooltip'))
+              local before = f(1, gt:IsShown())
+              f(0, gt:SetOwner(f(1, CreateFrame('Frame')), 'ANCHOR_CURSOR'))
+              local after = f(1, gt:IsShown())
+              return {
+                after = function()
+                  assertEquals(false, after)
+                end,
+                before = function()
+                  assertEquals(true, before)
+                end,
+              }
             end,
             InvalidAnchorType = function()
               local gt = f(1, CreateFrame('GameTooltip'))

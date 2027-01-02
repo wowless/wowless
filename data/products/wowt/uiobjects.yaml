@@ -4871,6 +4871,7 @@ Frame:
 GameTooltip:
   fields:
     tooltipAnchorType:
+      dynamicinit: true
       init: ANCHOR_NONE
       type: string
     tooltipLines:
