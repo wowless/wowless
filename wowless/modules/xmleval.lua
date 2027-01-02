@@ -62,8 +62,9 @@ return function(
 
   -- The client does not raise this kind of error while evaluating XML. It
   -- stays pending until an API that checks for one raises it, even if that
-  -- API has nothing to do with the XML. CreateFrame does not check; the APIs
-  -- we know do are the ones which call this (client-verified).
+  -- API has nothing to do with the XML. CreateFrame does not check; every
+  -- frame method we have tried does (client-verified).
+  -- TODO raise it from more than the few APIs which call this
   local pendingError
 
   local function RaisePendingError(prefix)
