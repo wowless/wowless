@@ -328,13 +328,20 @@ return function(
     scriptCache[env][script] = fn or false
   end
 
-  local function bindScript(script, obj, env, intrinsic)
+  local function bindScript(script, obj, env, intrinsic, taint)
     if not scripts.HasScript(obj, script.type) then
       local prefix = datalua.config.runtime.bareScriptWarning and '' or 'Frame '
       local fmt = prefix .. '%s: Unknown script element %s'
       QueueRuntimeError(fmt:format(uiobjecttypes.GetObjectType(obj), script.name))
       return
     end
+    local target = script.attr.targetpartition
+    if target == 'FORBIDDEN' and taint then
+      local fmt = '%s: Cannot assign script handler for \'%s\' (execution tainted by %s)'
+      QueueOperationError(fmt:format(uiobjects.GetDebugName(obj), script.type:lower(), taint))
+      return
+    end
+    assert(target ~= 'FORBIDDEN' or script.attr.method, 'unsupported: forbidden script without method')
     local fn
     if script.attr['function'] then
       local fnattr = script.attr['function']
@@ -344,8 +351,10 @@ return function(
       end
     elseif script.attr.method then
       local mattr = script.attr.method
-      fn = obj.luarep[mattr]
-      if not fn and obj.forbiddenrep[mattr] then
+      if target ~= 'FORBIDDEN' then
+        fn = obj.luarep[mattr]
+      end
+      if not fn and target ~= 'PUBLIC' and obj.forbiddenrep[mattr] then
         local ffn = obj.forbiddenrep[mattr]
         fn = function(_, ...)
           return ffn(obj.forbiddenrep, ...)
@@ -785,7 +794,7 @@ return function(
   local function bindScripts(ctx, e, obj)
     local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
     for _, script in ipairs(e.kids) do
-      bindScript(script, obj, env, ctx.intrinsic)
+      bindScript(script, obj, env, ctx.intrinsic, ctx.taint)
     end
   end
 

@@ -830,6 +830,12 @@ G.asynctests = {
         G.ExpectRuntimeError(('WowlessPartitions%sSecure%s: Has bad mixin: %s'):format(scope, case[1], case[2]))
       end
     end
+    for _, kind in ipairs({ 'Function', 'Method', 'Missing', 'Text' }) do
+      G.ExpectRuntimeError(
+        ('WowlessPartitionsForbiddenScript%s: Cannot assign script handler for \'onload\''):format(kind)
+          .. ' (execution tainted by WowlessPartitions)'
+      )
+    end
     local loaded = _G.C_AddOns.LoadAddOn('WowlessPartitions')
     -- A signed template puts its button's Icon on the forbidden side, where our
     -- own template's mask can't find it.
@@ -852,6 +858,23 @@ G.asynctests = {
           end,
           forbiddenmixinmethod = function()
             assertEquals(nil, forbidden.GetCow)
+          end,
+          forbiddenscript = function()
+            local tests = {}
+            for _, kind in ipairs({ 'Function', 'Method', 'Missing', 'Text' }) do
+              local frame = _G['WowlessPartitionsForbiddenScript' .. kind]
+              tests[kind] = function()
+                return {
+                  getscript = function()
+                    G.check1(nil, frame:GetScript('OnLoad'))
+                  end,
+                  loaded = function()
+                    assertEquals(nil, frame.loaded)
+                  end,
+                }
+              end
+            end
+            return tests
           end,
           inboundget = function()
             if not _G.__wowless then -- TODO reject tainted access to forbidden tables
@@ -880,6 +903,16 @@ G.asynctests = {
           end,
           publicmixin = function()
             assertEquals('public', _G.WowlessPartitionsPublic.cow)
+          end,
+          publicscript = function()
+            local tests = {}
+            for _, kind in ipairs({ 'Function', 'Method', 'Text' }) do
+              local frame = _G['WowlessPartitionsPublicScript' .. kind]
+              tests[kind] = function()
+                assertEquals(frame, frame.loaded)
+              end
+            end
+            return tests
           end,
           relativekey = function()
             G.check5('TOP', parent, 'BOTTOM', 0, 0, _G.WowlessPartitionsSibling:GetPoint())
