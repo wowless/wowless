@@ -17,3 +17,5 @@ G.Inbound = {
 }
 
 G.Public = { cow = 'public' }
+
+_G.WowlessPartitionsGlobalMixin = { cow = 'global' }

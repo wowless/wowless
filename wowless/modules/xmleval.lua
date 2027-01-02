@@ -559,6 +559,11 @@ return function(
         local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
         m = assert(env[a.key], a.key)
       elseif a.source == 'SECURE' then
+        -- An unsigned addon can't get any mixin from the secure environment.
+        if ctx.taint then
+          reportBadMixin(parent, a.key)
+          return
+        end
         assert(ctx.useForbiddenObjectTable)
         m = assert(secureenv[a.key], a.key)
       elseif a.source == 'LOCAL' then

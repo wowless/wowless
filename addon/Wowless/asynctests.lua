@@ -816,6 +816,17 @@ G.asynctests = {
         .. ' attempted to perform indexed assignment on'
         .. suffix
     )
+    -- Nor can it use a mixin from the secure environment.
+    local secure = {
+      { 'Private', 'TargetFrameAuraButtonPrivateMixin' },
+      { 'Shared', 'CallbackRegistryMixin' },
+      { 'Global', 'WowlessPartitionsGlobalMixin' },
+    }
+    for _, scope in ipairs({ 'Scoped', '' }) do
+      for _, case in ipairs(secure) do
+        G.ExpectRuntimeError(('WowlessPartitions%sSecure%s: Has bad mixin: %s'):format(scope, case[1], case[2]))
+      end
+    end
     local loaded = _G.C_AddOns.LoadAddOn('WowlessPartitions')
     _G.C_Timer.After(0, function()
       done(function()
@@ -845,6 +856,25 @@ G.asynctests = {
           end,
           publicmixin = function()
             assertEquals('public', _G.WowlessPartitionsPublic.cow)
+          end,
+          securemixin = function()
+            local tests = {}
+            for _, scope in ipairs({ 'Scoped', '' }) do
+              for _, case in ipairs(secure) do
+                local name = scope .. 'Secure' .. case[1]
+                tests[name] = function()
+                  local keys = {}
+                  for k in pairs(_G['WowlessPartitions' .. name]) do
+                    if k ~= 0 then
+                      table.insert(keys, tostring(k))
+                    end
+                  end
+                  table.sort(keys)
+                  assertEquals('', table.concat(keys, ','))
+                end
+              end
+            end
+            return tests
           end,
         }
       end)
